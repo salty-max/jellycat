@@ -62,7 +62,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 - Wordmarks use the existing VT323 in outlined form; the live site's studio name remains DOM text with its bundled font.
 - The preferred favicon is `/brand/favicon.svg`, with an ICO fallback, an Apple touch icon and 192px/512px browser bookmark icons.
   The favicon has a dark plate so the green mark is legible on either browser-bar background. Amber and white SVG variants are
-  also exported. The web manifest uses `display: browser`; it adds bookmark artwork, not an app shell or offline behaviour.
+  also exported, into `branding/icons/` only. The web manifest uses `display: browser`; it adds bookmark artwork, not an app shell or offline behaviour.
 
 ## Desktop
 

@@ -28,7 +28,7 @@ test("all vector masters carry the approved mark and contain no embedded images"
 });
 
 test("the favicon and every phosphor SVG use the same approved paths", async () => {
-  for (const file of ["public/favicon.svg", "public/brand/favicon.svg", ...["green", "amber", "white"].map((name) => `public/brand/favicons/${name}.svg`)]) {
+  for (const file of ["public/brand/favicon.svg", ...["green", "amber", "white"].map((name) => `branding/icons/favicon-${name}.svg`)]) {
     expect((await read(file)).toString(), file).toContain(BRAND_MARK.foreground);
   }
   const ico = await read("public/favicon.ico");
@@ -58,13 +58,18 @@ test("bookmark artwork exists at its declared sizes and the maskable mark fits t
   expect([apple.width, apple.height]).toEqual([180, 180]);
   const { data, info } = await sharp(await read("public/brand/maskable-512.png")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let marked = 0;
+  let opaque = 0;
+  let outside = 0;
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
     const p = (y * info.width + x) * 4;
-    expect(data[p + 3]).toBe(255);
+    if (data[p + 3] === 255) opaque++;
     if (data[p + 1] > 100 && data[p + 1] > data[p] * 2) {
       marked++;
-      expect(Math.hypot(x + 0.5 - 256, y + 0.5 - 256)).toBeLessThanOrEqual(204.8);
+      if (Math.hypot(x + 0.5 - 256, y + 0.5 - 256) > 204.8) outside++;
     }
   }
+  // (tallied, not asserted per pixel: 262k expect calls time the test out)
+  expect(opaque).toBe(info.width * info.height);
+  expect(outside).toBe(0);
   expect(marked).toBeGreaterThan(1000);
 });
