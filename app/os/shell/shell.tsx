@@ -131,7 +131,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   const rows = () => {
     const view = terminal.current;
     if (!view) return 0;
-    return Math.floor(view.clientHeight / (parseFloat(getComputedStyle(view).lineHeight) || 24));
+    return Math.floor(view.clientHeight / (parseFloat(getComputedStyle(view).lineHeight) || 32));
   };
 
   const logout = () => {

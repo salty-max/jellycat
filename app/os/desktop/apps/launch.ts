@@ -42,7 +42,7 @@ export function openStudioReadme() {
   open({ app: "readme", title: "Readme", size: framed(body.w, body.h) });
 }
 export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(560, 196) });
-export const openTerminal = () => open({ app: "terminal", title: "Terminal", size: framed(460, 240) });
+export const openTerminal = () => open({ app: "terminal", title: "Terminal", size: framed(640, 320) });
 /**
  * Opens or raises the Lab. With a program (`gero run`), the window picks it, and runs it when `run` says so, however open it is.
  * A plain open of a closed Lab drops a request nothing took (a window that failed to load); raising a Lab still loading keeps it.

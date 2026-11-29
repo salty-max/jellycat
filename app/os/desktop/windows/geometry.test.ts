@@ -79,6 +79,7 @@ describe("opening", () => {
     expect(readme.type).toBe("large");
     expect(readme.w).toBe(studioBody("large", 2000).w + CHROME.w);
     expect(projects).toMatchObject(OPENING.projects);
+    expect(terminal).toMatchObject(OPENING.terminal);
     expect(terminal.x + terminal.w).toBeLessThanOrEqual(projects.x);
     expect(terminal.y).toBeGreaterThanOrEqual(readme.y + readme.h);
   });

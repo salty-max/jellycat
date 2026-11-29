@@ -4,11 +4,10 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-size: 20px;
-  /* 24px lines (1.2 of the 20px text, so the pitch follows the font): names stacked one above the other (`ls`, browse's rows, the
-     card's buttons) are 24px targets, where 23px lines fail the minimum target size. Nothing inside sets its own size but the
-     hidden input. */
-  line-height: 1.2;
+  /* The desktop's 28px, as its windows have it, on 32px lines: names stacked one above the other (`ls`, browse's rows, the card's
+     buttons) are 32px targets, past the 24px minimum. Nothing inside sets its own size but the hidden input. */
+  font-size: 28px;
+  line-height: 32px;
   font-variant-ligatures: none;
   cursor: text;
   text-align: left;
@@ -32,7 +31,7 @@
 /* The output: white-space keeps the double spaces between names; the scroll bar is hidden, the log follows its end. */
 .sh-term {
   position: absolute;
-  inset: 0 0 24px 0;
+  inset: 0 0 32px 0;
   padding: 14px 20px 6px;
   overflow-y: auto;
   scrollbar-width: none;
@@ -55,7 +54,7 @@
   cursor: pointer;
 }
 /* A name on a line of several (`ls`, the welcome's `Try:`) never breaks over two lines, as `ls` prints it: a name split across
-   lines covers its neighbours' space, and none of them is then a 24px target. A name alone on its line (a path `ls` echoes, a
+   lines covers its neighbours' space, and none of them is then a 32px target. A name alone on its line (a path `ls` echoes, a
    `tree` entry, a contact link), the card's README path and a link in a README's text still wrap. */
 .sh-term .sh-lk {
   white-space: nowrap;
@@ -103,7 +102,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 24px;
+  height: 32px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -126,8 +125,8 @@
 /* Full screen (the pager, and the host's browse): a double-bordered pane with its title set in the border, and a key bar. */
 .sh-full {
   position: absolute;
-  inset: 0 0 24px 0;
-  padding: 22px 16px 8px;
+  inset: 0 0 32px 0;
+  padding: 26px 16px 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -137,12 +136,13 @@
   position: relative;
   min-height: 0;
   border: 4px double var(--phosphor-fg);
-  padding: 10px 8px 4px;
+  padding: 14px 8px 4px;
   white-space: pre-wrap;
 }
+/* The title sits on the top border, its 32px line centred on the double line. */
 .sh-pt {
   position: absolute;
-  top: -15px;
+  top: -19px;
   left: 10px;
   padding: 0 6px;
   background: var(--phosphor-bg);
@@ -154,7 +154,7 @@
 }
 .sh-pager {
   flex: 1;
-  padding: 12px 4px 4px 10px;
+  padding: 16px 4px 4px 10px;
 }
 .sh-pt-path {
   max-width: calc(100% - 100px);

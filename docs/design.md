@@ -43,9 +43,9 @@ changes this file in the same pull request.
 
 - VT323, self-hosted (`@fontsource/vt323`), with ligatures off.
 - VT323 has no box-drawing characters: trees and frames are drawn in ASCII (`|--`, `` `-- ``) or with CSS borders.
-- Desktop UI text 28px on 32px lines (window titles, labels, info lines, menus, fields, buttons, the Control Panel, lists, the Lab):
-  of 26px to 30px, 28px renders VT323 cleanest in Chrome at 1:1 (the fewest grey edge pixels, 2.6px stems against 2.3px at 24px). Shell
-  text 20px, the desktop's Terminal included: its columns and its 24px rows are set by it.
+- Desktop text 28px on 32px lines (window titles, labels, info lines, menus, fields, buttons, the Control Panel, lists, the Lab, and the
+  Terminal's shell): of 26px to 30px, 28px renders VT323 cleanest in Chrome at 1:1 (the fewest grey edge pixels, 2.6px stems against
+  2.3px at 24px).
 - Double-struck only where VT323's pixel is 2px or more: the glyph is drawn twice, the second 1px to the right (`text-shadow: 1px 0 0
   currentColor`), as 1-bit screens drew bold, and a pixel of 2px leaves a counter at least 1px open under the second strike. Below that
   the counters are 1 to 2px and the strike fills them. Measured from 20px to 64px (the narrowest open run across the middle of the glyph,
@@ -108,15 +108,16 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   tube's black and never wraps. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
-  right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall
-  as its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 460x200,
-  the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the Terminal's windows, and the
-  Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for Projects to fit 160px under
-  the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at the top margin (768x520);
-  there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text stays clear (Projects gets
-  shorter first, and narrower so at least 88px of the Terminal shows at its left), and the Terminal sits behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt
-  doesn't take the focus (so a tablet's keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is
-  460x240. A desktop that remounts keeps its windows.
+  right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall as
+  its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
+  five opening lines whole), the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the
+  Terminal's windows, and the Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for
+  Projects to fit 160px under the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at
+  the top margin (768x520); there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text
+  stays clear (Projects gets shorter first, and narrower so at least 88px of the Terminal shows at its left), and the Terminal sits
+  behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't take the focus (so a tablet's
+  keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is 640x320. A desktop that remounts keeps
+  its windows.
 - The studio Readme leads the composition: its name at 64px (double-struck), the rest of the file at 32px on 40px lines, in a
   10px by 20px margin, each sentence on its own line as the file writes them (`app/core/studio.ts`) where the window has the width, wrapped
   at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which places the
@@ -187,13 +188,14 @@ asks for it and has no boot.
   warming up, two black bars closing the picture, a brightness layer (the phosphor at up to 32% inside the raster's band, settling over
   700 ms, with the text's glow widening to `0 0 8px` for as long), a beam (a 2px line, a 4px dot, with a bloom of its own) and the log.
   Layers with no text but the log; nothing is scaled or warped, and the log is DOM text.
-- **The log**: the shell's 20px on 24px lines, in one corner, 22px from the top and 28px from the left. A `Jelly-OS 1.0 tty1` banner
-  (the shell's own login line) typed at 16 ms a character, then a label (dim, padded to 12) and its value, one line after another:
-  `Memory` (`navigator.deviceMemory`), `Processors` (`navigator.hardwareConcurrency`), `Screen` (`screen.width x screen.height`) and
-  `Clock` (the shell's `date`), which are the visitor's own machine, read once when the boot starts and kept nowhere (the two counts are
-  floors: `at least 8 GB`, `at least 10`); `Jelly HD` (the file system's own files and directories, counted node by node as the walk
-  goes: 21 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value the browser
-  doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed: nothing is tested.
+- **The log**: 20px on 24px lines (the shell's size before the desktop's 28px), in one corner, 22px from the top and 28px from the left.
+  A `Jelly-OS 1.0 tty1` banner (the shell's own login line) typed at 16 ms a character, then a label (dim, padded to 12) and its value,
+  one line after another: `Memory` (`navigator.deviceMemory`), `Processors` (`navigator.hardwareConcurrency`), `Screen` (`screen.width x
+  screen.height`) and `Clock` (the shell's `date`), which are the visitor's own machine, read once when the boot starts and kept nowhere
+  (the two counts are floors: `at least 8 GB`, `at least 10`); `Jelly HD` (the file system's own files and directories, counted node by
+  node as the walk goes: 21 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value
+  the browser doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed:
+  nothing is tested.
 - **Largest and first contentful paint are the boot's, honestly.** The first paint is the dark tube, so nothing is painted until the
   log's first character, about 1.1 to 1.2 s from the navigation in real Chrome, and the largest contentful paint is the desktop's first
   large text (the studio Readme's name, `Jellycat Studio`, in the opening composition) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
@@ -216,8 +218,9 @@ On a phone Jelly-OS is a page that scrolls like any site, in the same phosphor (
 `docs/phone-plan.md`). The document scrolls, not a box inside the screen, so the browser's bars hide on scroll and back restores the
 position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the README's text is the shared `app/os/readme/`.
 
-- Text 20px on 24px lines, as the shell. The page is the tube's black (`--phosphor-bg`), the text the phosphor, the glow on all of it.
-  It sits outside `Crt`: `Crt`'s `overflow: hidden` makes it a scroll container, and a sticky header sticks to its nearest one.
+- Text 20px on 24px lines (the shell's size before the desktop's 28px). The page is the tube's black (`--phosphor-bg`), the text the
+  phosphor, the glow on all of it. It sits outside `Crt`: `Crt`'s `overflow: hidden` makes it a scroll container, and a sticky header
+  sticks to its nearest one.
 - The page's CRT layer (scanlines, vignette, flicker) is `position: fixed` over the viewport, `100lvh` tall so it still covers while
   iOS hides its toolbar, so the page scrolls under it. It has no rounded corners (the screen has its own), takes no clicks and is
   hidden from screen readers. The desktop's layer stays absolute inside the rounded `Crt`. While a dialog is open the page's layer
@@ -271,9 +274,9 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 
 ## Shell
 
-- Text 20px on 24px lines (a line height of 1.2, so the pitch follows the font), where the mockup has 23px: names one above the other
-  (`ls`, `tree`, browse's rows, the `open` card's buttons) are then 24px targets. A name on a line of several (`ls`, the welcome's
-  `Try:`) never breaks over two lines.
+- Text 28px on 32px lines, the desktop's windows' size, where the mockup has 20px on 23px: names one above the other (`ls`, `tree`,
+  browse's rows, the `open` card's buttons) are then 32px targets. The status bar is 32px; a full-screen view's pane title sits on its
+  double border, its 32px line centred on it. A name on a line of several (`ls`, the welcome's `Try:`) never breaks over two lines.
 - Prompt `guest@jellycat:<path>$`, a block cursor (hollow when the shell isn't focused), a status bar in inverse video:
   `[jellycat] 0:jsh*` on the left, the path and the clock on the right.
 - The input is a real, labelled `<input>`, 1px and clear, with a font size of 16px so iOS doesn't zoom in; the prompt's own text is

@@ -111,7 +111,7 @@ export function studioTextEnd(type: StudioType, bodyWidth: number): number {
 /** Projects' and the Terminal's sizes in the composition on a desktop of 1280x754 (a 1280x800 screen). */
 export const OPENING = {
   projects: framed(600, 280),
-  terminal: framed(460, 200),
+  terminal: framed(484, 216),
 } as const;
 
 export type Opening = { readme: Rect & { type: StudioType }; projects: Rect; terminal: Rect };
