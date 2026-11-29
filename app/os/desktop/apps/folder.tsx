@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Icon } from "../../icons/icon";
+import { LARGE_ICON_GRIDS } from "../../icons/grids";
+import { Icon, LargeIcon } from "../../icons/icon";
 import { useReportSelection } from "../menubar/selection";
 import { useDesktop } from "./context";
 import { byName, FOLDER_TITLES, folderItems, type FolderId, type FolderItem } from "./folder-model";
@@ -17,6 +18,8 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
   const view = useFolderViews((state) => state.views[windowId] ?? "icon");
   const items = useMemo(() => folderItems(folder), [folder]);
   const shown = useMemo(() => (view === "name" ? byName(items) : items), [items, view]);
+  // Every icon in the icon view stands in a box as tall as the folder's tallest, on its foot, so the labels line up across a row.
+  const rows = useMemo(() => Math.max(0, ...items.map((item) => LARGE_ICON_GRIDS[item.icon].length)), [items]);
   const [selected, setSelected] = useState<string | null>(null);
   useReportSelection(windowId, selected, () => setSelected(null));
   // Whether the click that began this click sequence is the one that selected the item (so its second click opens).
@@ -94,7 +97,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
               const { key, ...rest } = props(item, index);
               return (
                 <div key={key} {...rest} className="app-item">
-                  <Icon name={item.icon} scale={3} inverted={selected !== item.key} className="app-icon" />
+                  <LargeIcon name={item.icon} scale={4} rows={rows} inverted={selected !== item.key} className="app-icon" />
                   <span>{item.name}</span>
                 </div>
               );
@@ -112,7 +115,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
                 return (
                   <div key={key} {...rest} className="app-row">
                     <span>
-                      <Icon name={item.icon} scale={1} inverted={selected !== item.key} className="app-icon" />
+                      <Icon name={item.icon} inverted={selected !== item.key} className="app-icon" />
                       {item.name}
                     </span>
                     <span>{item.kind}</span>

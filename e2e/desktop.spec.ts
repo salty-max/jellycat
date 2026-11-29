@@ -156,3 +156,40 @@ for (const viewport of [
     }
   });
 }
+
+// The icons' sizes (docs/design.md Icons and Desktop): the large icons at 3x in the column and 4x in a folder from 730px tall, at 2x and
+// 3x below, the column's on whole pixels, its seven in order with Trash at the foot and every label on one line.
+for (const { width, height, column, folder } of [
+  { width: 1600, height: 1000, column: 72, folder: 96 },
+  { width: 1280, height: 800, column: 72, folder: 96 },
+  { width: 1024, height: 768, column: 72, folder: 96 },
+  { width: 1280, height: 720, column: 48, folder: 72 },
+  { width: 768, height: 520, column: 48, folder: 72 },
+]) {
+  test(`draws the icons ${column}px across in the column and ${folder}px in a folder, the column whole (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await boot(page);
+    const desk = (await page.locator(".window-layer").boundingBox())!;
+    const items = page.locator(".desk-icon");
+    await expect(items).toHaveCount(7);
+    let bottom = desk.y;
+    for (const item of await items.all()) {
+      const icon = (await item.locator("svg").boundingBox())!;
+      const label = (await item.locator("span").boundingBox())!;
+      expect(icon.width).toBe(column);
+      for (const edge of [icon.x, icon.y, icon.height]) expect(Number.isInteger(edge)).toBe(true);
+      expect(icon.y).toBeGreaterThanOrEqual(bottom);
+      expect(label.height).toBeLessThanOrEqual(30);
+      bottom = label.y + label.height;
+    }
+    expect(bottom).toBeLessThanOrEqual(desk.y + desk.height);
+    const trash = (await items.last().boundingBox())!;
+    expect(desk.y + desk.height - (trash.y + trash.height)).toBeLessThanOrEqual(12);
+
+    // In a folder only the size is whole: the columns share out the window's width, so an icon's x can fall between pixels (555.5 at
+    // 1280x800), and Chrome draws the SVG snapped to the pixel grid.
+    const web = (await window(page, "Projects").getByRole("option", { name: "Web" }).locator("svg").boundingBox())!;
+    expect(web.width).toBe(folder);
+    expect(Number.isInteger(web.height)).toBe(true);
+  });
+}

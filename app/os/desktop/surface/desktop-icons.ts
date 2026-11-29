@@ -1,6 +1,6 @@
-import type { IconName } from "../../icons/names";
+import type { PixelIconName } from "../../icons/names";
 
-export type DesktopIcon = { id: string; label: string; icon: IconName };
+export type DesktopIcon = { id: string; label: string; icon: PixelIconName };
 
 /** The icons on the desktop, top to bottom, as the mockup lists them. Trash stands apart at the bottom of the column. */
 export const DESKTOP_ICONS: readonly DesktopIcon[] = [

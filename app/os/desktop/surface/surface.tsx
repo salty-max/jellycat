@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon } from "../../icons/icon";
+import { LargeIcon } from "../../icons/icon";
 import { useReportSelection } from "../menubar/selection";
 import { DESKTOP_ICONS, type DesktopIcon } from "./desktop-icons";
 import "../desktop.css";
@@ -80,7 +80,7 @@ export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: Surf
               }}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <Icon name={item.icon} inverted={on} />
+              <LargeIcon name={item.icon} inverted={on} />
               <span>{item.label}</span>
             </div>
           );

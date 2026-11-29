@@ -41,6 +41,12 @@
   align-items: center;
   gap: 14px;
 }
+/* A tall screen spaces them as the mockup does at its 992px, 24px apart. */
+@media (min-height: 900px) {
+  .desk-icons {
+    gap: 24px;
+  }
+}
 /* A short desktop (520px, the smallest) brings the icons closer, so Trash still stands clear at the foot. */
 @media (max-height: 700px) {
   .desk-icons {
@@ -65,6 +71,14 @@
 }
 .desk-icon[data-trash] {
   margin-top: auto;
+}
+/* The large icons at 3x (72px across) on a screen 730px tall or more, where the desktop under the menu bar is 684px and the seven need
+   672px, and at 2x (48px) below that: the width set here, the height following the icon's view box, so a cell stays two whole pixels. */
+@media (max-height: 729px) {
+  .desk-icon > svg {
+    width: 48px;
+    height: auto;
+  }
 }
 .desk-icon > span {
   padding: 0 4px;

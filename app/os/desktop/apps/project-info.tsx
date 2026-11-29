@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { projectBySlug } from "../../../core/projects";
-import { Icon } from "../../icons/icon";
+import { LargeIcon } from "../../icons/icon";
 import { CHROME } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { openProjectReadme, openViewer } from "./launch";
@@ -51,7 +51,8 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
   return (
     <div ref={root} className="app-sheet" tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="app-ihead">
-        <Icon name="app" inverted className="app-icon" />
+        {/* 16 rows (48px) beside the two 32px lines, so centring it leaves 8px above and below: whole pixels. */}
+        <LargeIcon name="app" rows={16} inverted className="app-icon" />
         <div className="app-head-text">
           <p>{project.name}</p>
           <p className="app-dim">{project.kind}</p>

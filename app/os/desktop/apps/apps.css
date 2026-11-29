@@ -159,6 +159,14 @@
   line-height: 30px;
   text-align: center;
 }
+/* The icons at 4x (96px across) on a screen 730px tall or more, at 3x (72px) below that, as the desktop's column steps down: the width
+   set here, the height following the icon's view box. */
+@media (max-height: 729px) {
+  .app-item > svg {
+    width: 72px;
+    height: auto;
+  }
+}
 .app-item[data-selected="true"],
 .app-row[data-selected="true"] {
   background: var(--ink);

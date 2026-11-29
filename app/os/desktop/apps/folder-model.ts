@@ -1,6 +1,6 @@
 import { nodeAt, type FsDir } from "../../../core/fs";
 import { FOLDER_NAMES, FOLDERS, type Folder } from "../../../core/projects";
-import type { IconName } from "../../icons/names";
+import type { PixelIconName } from "../../icons/names";
 
 /** The folders a window can show: the disk, its Projects folder, each project folder, and the Trash. */
 export type FolderId = "hd" | "projects" | "trash" | Folder;
@@ -10,7 +10,7 @@ export const FOLDER_TITLES: Record<FolderId, string> = { hd: "Jelly HD", project
 /** What opening an item does. */
 export type Target = { type: "folder"; id: FolderId } | { type: "app"; app: "readme" | "terminal" | "lab" | "panel" | "contact" } | { type: "project"; slug: string };
 
-export type FolderItem = { key: string; name: string; icon: IconName; kind: string; target: Target };
+export type FolderItem = { key: string; name: string; icon: PixelIconName; kind: string; target: Target };
 
 const HD: readonly FolderItem[] = [
   { key: "projects", name: "Projects", icon: "folder", kind: "Folder", target: { type: "folder", id: "projects" } },

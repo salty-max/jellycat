@@ -62,9 +62,16 @@ changes this file in the same pull request.
   live in `branding/source/mark.json`, rendered by `app/brand/mark.tsx`; it replaces the mockups' placeholder cat. It occupies
   the existing 16px and 32px icon slots, and the 64px boot slot, with its proportions preserved. Its foreground follows the
   selected phosphor, its counters are opaque tube black, and both swap for inverse video. No new features or smoothing.
-- Other icons are 1-bit pixel art, drawn on a 16×16 grid and shown at 2× (32px) on the desktop, 3× (48px) in a folder window's icon
-  view, 1× in lists and menus. The title-bar
-  glyphs (close, collapse, zoom, previous, next) are 8×8, shown at 2× in a window's boxes and 1× elsewhere.
+- Other icons are 1-bit pixel art in two sizes, each in our own drawing. The small ones, on a 16×16 grid (the mockups'), are shown at 2×
+  (32px) in a folder's list and on the phone. The large ones are the desktop's: the same things redrawn 24 cells across and as tall as
+  each one is (14 to 17 rows), at 3× (72px across, 3px lines) in the icon column and an Info window and at 4× (96px, 4px lines) in a
+  folder's icon view, the approved mockup's size and weight. On a screen under 730px tall they step down to 2× in the column and 3× in a
+  folder: CSS sets the width and the height follows the view box, so a cell stays whole pixels. Each is centred across its 24 cells, so
+  it sits on whole pixels in the column's slot; in a folder the columns share out the window's width, so an icon's x can fall between
+  pixels, and Chrome draws it snapped to them (measured at 1:1). In a folder's icon view every icon stands on the foot of a box as tall
+  as that folder's tallest, so the labels line up across a row; in an Info window the icon's box is 16 rows (48px), centred on whole pixels
+  beside the two 32px lines. The folder's, the disk's and the monitor's corners are cut by a cell, as the mockup rounds them. The
+  title-bar glyphs (close, collapse, zoom, previous, next) are 8×8, shown at 2× in a window's boxes and 1× elsewhere.
 - Two tones: the outline in the phosphor colour (`currentColor`), the inside in the tube's black (so the dithered desktop doesn't show
   through).
 - A selected icon is drawn inverted (outline in the black, inside in the phosphor), and its label turns to inverse video.
@@ -72,7 +79,7 @@ changes this file in the same pull request.
   (`inverted`, in the phosphor's colour), and back to phosphor on ink when selected. The cat on the menu bar is the approved mark drawn
   the same way (ink with paper counters), and turns with the bar's titles when its menu is open; it is never redrawn.
 - They are SVG components (`app/os/icons/`), one square path per pixel, never scaled to a fraction, and hidden from screen readers:
-  the label next to an icon names it. Their grids are the mockup's.
+  the label next to an icon names it.
 - All four project folders (web, addons, engines, tools) use the folder icon.
 - The Control Panel's icon is the one icon with no label beside it: in the phone's header it is a 44px button named Control Panel
   (`aria-label`), the 32px icon centred in it, and inverse video (its inside turned with it) while pressed and while its sheet is open.
@@ -104,8 +111,8 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - Restart closes every window and boots again (see Boot); Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
     screen, and a click restarts.
 - The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 104px
-  wide, 14px apart (2px, on 28px label lines, under 700px tall, so Trash still fits); Trash at the bottom. A label sits on a patch of the
-  tube's black and never wraps. Windows keep clear of the column's 120px.
+  wide, 14px apart (24px from 900px tall, as the mockup spaces them; 2px, on 28px label lines, under 700px tall, so Trash still fits);
+  Trash at the bottom. A label sits on a patch of the tube's black and never wraps. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
   right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall as
@@ -144,8 +151,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - Keyboard: arrows on the focused title bar move the window by 8px, Shift+arrows resize it by 8px.
   - A window is a non-modal dialog (`role="dialog"`, `aria-modal="false"`). Focus goes into it when it opens, unless its app has
     already put it inside, and back to what had it before when it closes. Esc is the app's to handle.
-- Folder windows have an info line (item count, view, over a 2px rule) and show their items by icon (48px), in the order the data lists
-  them, in columns of 120px at least that share out the window's width, or by name, a list sorted by name with its kind (View menu). A selected
+- Folder windows have an info line (item count, view, over a 2px rule) and show their items by icon (96px, 72px under 730px tall), in
+  the order the data lists them, in columns of 120px at least that share out the window's width, or by name, a list sorted by name with
+  its kind (View menu), each row's icon the small one at 32px. A selected
   item turns to inverse video whole, its icon with it. Both scroll bars are always there, as the mockup draws them, the grip where they
   meet (see Readme for the bar). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
 - Buttons are square: a 2px frame of ink on the paper, 36px tall; pressed, inverse video; dim ink when disabled. The default button has a
@@ -390,8 +398,8 @@ Gero's programs run in the browser (`mockups/phase-2.html`, `#d-lab`; the decisi
 only: it has no address and no phone version, where the home page has one card to Gero Lab (see Phone). Its code is `app/os/lab/`,
 a chunk of the desktop's loaded when the window first opens; the module it runs, `gero.wasm`, loads on the first Run (`app/lab/`).
 
-- The icon is a flask (the 16×16 grid the mockup draws), in the icon column under Terminal, and `Lab` in Jelly HD is an
-  Application. One window, its body 780×600, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
+- The icon is a flask (the 16×16 grid the mockup draws, and its large one), in the icon column under Terminal, and `Lab` in Jelly HD
+  is an Application. One window, its body 780×600, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
   a 2px frame of ink.
 - The info line holds the file the editor shows (`fizzbuzz.gr`, or `-` until the programs have come) on the left and
   `gero 0.5.5` on the right. Under it, in the body's 10px padding and 8px gaps: a row, the editor, `Output` with the run's state, and the
