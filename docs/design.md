@@ -10,7 +10,7 @@ changes this file in the same pull request.
 - One phosphor at a time: a screen colour (`--phosphor-fg`), its dim tone for secondary text (`--phosphor-dim`), and the tube's
   black (`--phosphor-bg`). Green, amber and white are defined in `app/app.css`; each dim tone keeps 4.5:1 against its black.
 - No other colours in the OS. Emphasis is the full colour against the dim one, or inverse video (dark text on a phosphor block).
-  Bold doesn't exist as a weight (VT323 has one): the desktop double-strikes its text instead (see Type).
+  Bold doesn't exist as a weight (VT323 has one): the desktop double-strikes its largest text instead (see Type).
 - The desktop's paper (`--paper`, `--ink`, `--ink-dim` in `app/app.css`): its windows, menus and menu bar are the phosphor itself with
   the tube's black for text and lines, as a 1-bit screen draws black on white. `--ink-dim` is the dim tone's counterpart on paper (the
   black with 30% of the phosphor in it), for secondary text; it keeps at least 5:1 against the paper in each phosphor. Only the desktop
@@ -44,10 +44,15 @@ changes this file in the same pull request.
 - VT323, self-hosted (`@fontsource/vt323`), with ligatures off.
 - VT323 has no box-drawing characters: trees and frames are drawn in ASCII (`|--`, `` `-- ``) or with CSS borders.
 - Desktop UI text 24px on 27px lines, shell text 20px (the desktop's Terminal included).
-- Double-struck: on the desktop, text is drawn twice, the second 1px to the right (`text-shadow: 1px 0 0 currentColor`), as 1-bit
-  screens drew bold; on the tube's black the glow stays beside it. Long text stays single-struck: a project's README, the Lab's program
-  and output, what is typed in a field, and the shell. The studio Readme's name is struck three times (1px and 2px). VT323 is condensed
-  (0.4em a character), so the text is as heavy as the approved mockup's and nearly as tall, but narrower.
+- Double-struck only where VT323's pixel is 2px or more: the glyph is drawn twice, the second 1px to the right (`text-shadow: 1px 0 0
+  currentColor`), as 1-bit screens drew bold, and a pixel of 2px leaves a counter at least 1px open under the second strike. Below that
+  the counters are 1 to 2px and the strike fills them. Measured from 20px to 64px (the narrowest open run across the middle of the glyph,
+  in Chrome at 1:1): struck across, the m stays open from 40px, the w from 36px and the M from 48px; struck 1px down instead, the w
+  closes at 24px. So on the desktop only the studio Readme's 64px name is double-struck (its m's counters 2px single, 1px struck). Every
+  other text, 20px to 52px, is single-struck: the compact 52px name too, whose pixel is about 1.6px and whose struck counters are
+  hairlines, so the name's weight changes with the Readme's type. The text is lighter than the approved mockup's lettering, with every
+  counter open. On the tube's black the glow stays beside the text; paper has none. VT323 is condensed (0.4em a character), so the text
+  is nearly as tall as the mockup's but narrower.
 
 ## Icons
 
@@ -108,7 +113,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   compact one; there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text stays clear
   (Projects gets shorter first, to 160px), and the Terminal sits behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't
   take the focus (so a tablet's keyboard doesn't come up); opened again, it does. A desktop that remounts keeps its windows.
-- The studio Readme leads the composition: its name at 64px (struck three times), the rest of the file at 32px on 40px lines, in a
+- The studio Readme leads the composition: its name at 64px (double-struck), the rest of the file at 32px on 40px lines, in a
   10px by 20px margin, each sentence on its own line as the file writes them (`app/core/studio.ts`) where the window has the width, wrapped
   at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which places the
   composition by them). Opened from its icon it takes the large type.
@@ -380,7 +385,7 @@ a chunk of the desktop's loaded when the window first opens; the module it runs,
 
 - The icon is a flask (the 16×16 grid the mockup draws), in the icon column under Terminal, and `Lab` in Jelly HD is an
   Application. One window, its body 696×528, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
-  a 2px frame of ink, single-struck.
+  a 2px frame of ink.
 - The info line holds the file the editor shows (`fizzbuzz.gr`, or `-` until the programs have come) on the left and
   `gero 0.5.5` on the right. Under it, in the body's 10px padding and 8px gaps: a row, the editor, `Output` with the run's state, and the
   output pane, 148px tall.

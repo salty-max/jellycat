@@ -122,11 +122,8 @@
   outline: 1px dashed var(--ink);
   outline-offset: -4px;
 }
-/* A README's text is long: single-struck, for reading. Its marks (`#`, `-`, the backticks) are the dim ink on paper, and a link's hover
-   is inverse video on paper as it is on the tube. */
-.app-doc .rd-md {
-  text-shadow: none;
-}
+/* A README's marks (`#`, `-`, the backticks) are the dim ink on paper, and a link's hover is inverse video on paper as it is on the
+   tube. */
 .app-doc .rd-md :is(h2, h3, li)::before,
 .app-doc .rd-md code::before,
 .app-doc .rd-md code::after {
@@ -299,9 +296,10 @@
   white-space: pre-wrap;
   user-select: text;
 }
-/* The studio's Readme: its first line, the studio's name, is the window's one large line (struck three times), the rest larger than the
-   desktop's other text, in a 10px by 20px margin: 64px and 32px on 40px lines, or on a short or narrow desktop 52px and 24px on 32px
-   (geometry.ts `STUDIO_TYPE`, which places the composition by them). */
+/* The studio's Readme: its first line, the studio's name, is the window's one large line, the rest larger than the desktop's other
+   text, in a 10px by 20px margin: 64px and 32px on 40px lines, or on a short or narrow desktop 52px and 24px on 32px (geometry.ts
+   `STUDIO_TYPE`, which places the composition by them). The 64px name is double-struck, the one size where VT323's pixel is 2px, so its
+   counters stay open under a second strike (docs/design.md Type); the compact one is single-struck. */
 .app-studio {
   padding: 10px 20px;
   font-size: 32px;
@@ -311,9 +309,7 @@
   margin: 0 0 4px;
   font-size: 64px;
   line-height: 68px;
-  text-shadow:
-    1px 0 0 currentColor,
-    2px 0 0 currentColor;
+  text-shadow: 1px 0 0 currentColor;
 }
 .app-studio[data-type="compact"] {
   font-size: 24px;
@@ -322,6 +318,7 @@
 .app-studio[data-type="compact"] .app-studio-name {
   font-size: 52px;
   line-height: 56px;
+  text-shadow: none;
 }
 
 /* The Control Panel's grid: a label and its controls (app/os/controls/), the label in the dim ink, the boxes the desktop's: a 2px frame,

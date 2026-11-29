@@ -27,7 +27,7 @@ export type DesktopProps = {
 };
 
 /**
- * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (24px, double-struck). A
+ * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (24px). A
  * chunk of its own, which the layout loads on wide screens only. It starts with the approved mockup's composition (the Readme, the
  * Terminal, Projects in front: `openDesktop`), and a page's address adds the window that page opens (`/projects/<slug>`, that
  * project's Info window); back and forward bring it to the front and, once the address leaves it, close it if it is an Info window.

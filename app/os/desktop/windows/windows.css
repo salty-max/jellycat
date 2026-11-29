@@ -11,14 +11,6 @@
   pointer-events: none;
 }
 
-/* Double-struck: VT323 has one weight, so text on paper is drawn twice, the second 1px to the right, as a 1-bit screen drew bold (the
-   desktop's other text: desktop.css). Long text stays single-struck: a project's README, the Lab's program and output, what is typed in a
-   field (apps.css, lab.css, contact.css). */
-.window,
-.alert {
-  --struck: 1px 0 0 currentColor;
-}
-
 /* The frame: a 2px ink line, a 4px band of paper, the title bar, then the body in a 2px ink line of its own; a hard shadow, 6px of ink,
    down and right. */
 .window {
@@ -32,7 +24,8 @@
   border: 2px solid var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
   pointer-events: auto;
-  text-shadow: var(--struck);
+  /* Paper has no glow; the text is single-struck (desktop.css says why). */
+  text-shadow: none;
 }
 .window:focus {
   outline: none;
@@ -191,7 +184,7 @@
     inset 0 0 0 3px var(--paper),
     inset 0 0 0 5px var(--ink),
     6px 6px 0 var(--ink);
-  text-shadow: var(--struck);
+  text-shadow: none;
 }
 .alert:focus {
   outline: none;

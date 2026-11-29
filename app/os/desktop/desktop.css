@@ -1,21 +1,13 @@
 /* The desktop's own look (docs/design.md Desktop): the menu bar, the icon column, the type, and the tube's layer over it. The
    windows are windows/windows.css, the apps apps.css. Only the desktop's chunk loads this file, so nothing here reaches the phone. */
 
-/* Double-struck: VT323 has one weight, so the desktop's text is drawn twice, the second 1px to the right, as a 1-bit screen drew bold.
-   On the tube's black the glow stays beside it; on paper (the menu bar, the windows, the menus and the alerts: their own CSS) there is
-   none. */
-.desk {
-  text-shadow:
-    1px 0 0 currentColor,
-    0 0 2px var(--phosphor-dim);
-}
-:root[data-glow="false"] .desk,
-.desk-bar {
-  text-shadow: 1px 0 0 currentColor;
-}
+/* The desktop's text is single-struck: at its sizes a second strike 1px over closes VT323's counters (m, w, M; docs/design.md Type). On
+   the tube's black it keeps the glow it inherits from Crt's `crt-glow`; paper has none (the menu bar here, the windows, menus and alerts
+   set `text-shadow: none` in their own CSS). */
 
 /* The menu bar: paper across the top, 40px over a 2px rule of ink; the clock on the right. */
 .desk-bar {
+  text-shadow: none;
   flex: none;
   box-sizing: content-box;
   height: 40px;
@@ -77,7 +69,7 @@
 .desk-icon[data-selected="true"] > span {
   background: var(--phosphor-fg);
   color: var(--phosphor-bg);
-  text-shadow: 1px 0 0 currentColor;
+  text-shadow: none;
 }
 .desk-icon:focus-visible {
   outline: 1px dashed var(--phosphor-fg);

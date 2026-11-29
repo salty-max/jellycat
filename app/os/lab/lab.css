@@ -1,6 +1,6 @@
 /* The Lab's window, from mockups/phase-2.html (.lab, .lrow, .pick, .ed, .ohead, .out, .scr; here every class is prefixed `app-`), on the
    window's paper (docs/design.md Desktop). The buttons, the info line and the 1-bit scroll bars are the apps' (app/os/desktop/apps/apps.css),
-   the menu the menu bar's. The program and its output are single-struck, for reading. */
+   the menu the menu bar's. */
 
 .app-lab {
   position: relative;

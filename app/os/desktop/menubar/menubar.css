@@ -46,7 +46,7 @@
   border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
   outline: none;
-  text-shadow: 1px 0 0 currentColor;
+  text-shadow: none;
 }
 
 .menubar-item {
