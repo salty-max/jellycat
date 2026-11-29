@@ -81,7 +81,8 @@ with axe failing the run on a violation. The others:
   which `e2e/boot.spec.ts` holds to 4.5 s in real Chrome (design.md, Boot).
 - `pnpm storybook`: the component stories on port 6006.
 - `pnpm preview`: serves the production build the way Vercel does (`scripts/serve.mjs`): a file at its path, a folder's
-  `index.html`, and `404.html` with a 404 status for anything else.
+  `index.html`, and `404.html` with a 404 status for anything else. It exits by itself once a process above it is gone (a probe
+  started through a wrapper and left running doesn't pile up); `SERVE_DETACH=1` keeps it running past its starter.
 - `node scripts/look.mjs`: screenshots a mockup's frame and a story at 652x480 and 1:1, and writes them side by side, with 4x crops,
   to `.cache/look/`. It starts its own mockups server and Storybook on free ports. `--mockup`, `--selector`, `--story`,
   `--phosphor`, `--size`, `--crop` and `--name` change what it compares (by default the desktop mockup's `#jd` and the boot screen).
