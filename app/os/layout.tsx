@@ -21,9 +21,6 @@ type LayoutName = "unknown" | "phone" | "boot" | "desktop" | "off";
 type Media = "unknown" | "narrow" | "wide";
 type DesktopComponent = ComponentType<DesktopProps>;
 
-/** The boot screen stays at least this long from the first paint when no boot animation plays (a later load in a tab, a window widened past the breakpoint), none under reduced motion. */
-const BOOT_MS = 1300;
-
 // Only the server snapshot ("unknown") renders this wrapper's value, so the rules on it hold until hydration and never after: a wide
 // screen whose desktop chunk failed falls back to the phone's page with nothing hiding it. Above the breakpoint the wrapper is one
 // screen tall from the first paint (the class takes over once hydrated), so nothing shifts when the desktop replaces the boot
@@ -112,13 +109,12 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// A boot on the page's first wide layout counts from the navigation (the prerendered boot screen was there since the first
-// paint); one after the window crossed the breakpoint, from the crossing.
+// The page's first wide layout is the one a load's boot belongs to; one after the window crossed the breakpoint never plays it.
 let firstLayout = true;
 
 /**
  * The OS, drawn by the root so moving between its pages never remounts it. The server renders both the phone's page and the boot
- * screen and the CSS shows one; once hydrated, a wide screen loads the desktop (the boot screen meanwhile, at least `BOOT_MS`) and
+ * screen and the CSS shows one; once hydrated, a wide screen loads the desktop (the dark tube meanwhile: the boot animation on a first load and on Restart, nothing else) and
  * a narrow one keeps the phone's page. A failed desktop chunk falls back to the phone's page; crossing the breakpoint swaps them,
  * unless a text field has the focus (the keyboard hold above).
  *
@@ -135,7 +131,7 @@ export function OsLayout() {
   const [off, setOff] = useState(false);
   const [boots, setBoots] = useState(0);
   // The boot animation playing, over the boot screen (`load`) or over the desktop first (`restart`); `playing` is the same, for the
-  // effect below, which must not start the still boot screen's timer under one.
+  // effect below, which must not start the no-boot path's timer under one.
   const [sequence, setSequence] = useState<BootMode | null>(null);
   const playing = useRef(false);
   // The boot has ended (played out or skipped) but its last frame holds until the desktop shows, so the old boot screen never comes back.
@@ -196,14 +192,15 @@ export function OsLayout() {
       playing.current = true;
       // Not guarded by `live`: a run of this effect that was cleaned up (StrictMode) leaves the decision to the next, which sees `playing`.
       loadSequence().then(
-        // Unless the window crossed the breakpoint meanwhile (that clears `playing`): a widened window keeps the still boot screen.
+        // Unless the window crossed the breakpoint meanwhile (that clears `playing`): a widened window plays no boot.
         () => playing.current && (setOver(false), setSequence("load")),
         () => played(),
       );
       return () => void (live = false);
     }
-    const wait = reducedMotion() ? 0 : Math.max(0, BOOT_MS - (first ? performance.now() : 0));
-    const timer = setTimeout(() => live && setBooted(true), wait);
+    // No boot animation (a later load in the tab, a window widened past the breakpoint, reduced motion): the dark tube until the
+    // desktop's code is there, with no wait of its own.
+    const timer = setTimeout(() => live && setBooted(true), 0);
     return () => {
       live = false;
       clearTimeout(timer);

@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// prefers-reduced-motion: the desktop's boot screen doesn't wait its 1.3s (the still one a later load in a tab gets, which is what these
+// prefers-reduced-motion: the desktop's dark tube doesn't wait for anything but the desktop (what a later load in a tab gets, which is what these
 // specs load: e2e/fixtures.ts; the boot animation's own are e2e/boot.spec.ts), the Terminal's typed login doesn't play, and the CRT's
 // flicker never runs (on the phone's page too). Each check runs with the setting and without it, so it also shows the motion is there when allowed.
 
@@ -13,8 +13,8 @@ for (const reduced of [true, false]) {
   test.describe(name, () => {
     test.use({ reducedMotion: reduced ? "reduce" : "no-preference" });
 
-    test(`the boot screen ${reduced ? "goes as soon as the desktop is ready" : "stays 1.3s"}`, async ({ page, isMobile }) => {
-      test.skip(isMobile, "the boot screen is the desktop's");
+    test("the dark tube goes as soon as the desktop is ready, with or without reduced motion", async ({ page, isMobile }) => {
+      test.skip(isMobile, "the boot is the desktop's");
       // The page's clock is paused from the start, so no timer of the boot fires on its own; the desktop's code still loads.
       // `install` starts the clock running from its time, so by the next line it is already past it: pausing at the same instant is a time in the past, and fails now and then. An hour later is always ahead.
       await page.clock.install({ time: new Date("2026-11-20T18:30:00") });
@@ -23,14 +23,8 @@ for (const reduced of [true, false]) {
       await expect(layout(page)).toHaveAttribute("data-layout", "boot");
       await page.waitForLoadState("networkidle");
       await page.clock.runFor(1);
-      if (reduced) {
-        await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-      } else {
-        await page.clock.runFor(1000);
-        await expect(layout(page)).toHaveAttribute("data-layout", "boot");
-        await page.clock.runFor(400);
-        await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-      }
+      // No wait of its own, a later load in a tab (what this loads: e2e/fixtures.ts) or not.
+      await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     });
 
     test(`the typed login ${reduced ? "doesn't play" : "plays"} on logout`, async ({ page, isMobile }) => {
@@ -95,7 +89,7 @@ for (const reduced of [true, false]) {
       test.skip(isMobile, "the desktop's windows");
       await page.goto("/");
       await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-      // The boot screen's own wait is the desktop's (see above): counted from here.
+      // Whatever the load did is over: counted from here.
       await page.evaluate(() => ((window as unknown as { motionSeen: string[] }).motionSeen.length = 0));
       await page.getByRole("option", { name: "Jelly HD" }).press("Enter");
       const hd = page.getByRole("dialog", { name: "Jelly HD" });

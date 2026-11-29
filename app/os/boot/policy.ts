@@ -1,4 +1,4 @@
-/** Set once a tab has started a boot: a later load in the same tab keeps the still boot screen. */
+/** Set once a tab has started a boot: a later load in the same tab plays none. */
 export const BOOTED_KEY = "jelly-os:booted";
 
 /**

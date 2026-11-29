@@ -1,6 +1,6 @@
 /* The boot's layers, over whatever the tube shows (the desktop, the shut-down screen or the boot screen, which stays mounted under
-   them). Layers with no text but the log: nothing here is warped, and the log is one block of inline text so the boot screen's own
-   `h1` stays the page's largest contentful paint (docs/boot-plan.md). Under the CRT's scanlines (z-index 9999), taking no clicks. */
+   them). Layers with no text but the log: nothing here is warped, and the log is one block of inline text so the log is never the
+   largest contentful paint (the desktop's text is) and CLS stays 0 (docs/design.md, Boot). Under the CRT's scanlines (z-index 9999), taking no clicks. */
 .boot-fx {
   position: absolute;
   inset: 0;

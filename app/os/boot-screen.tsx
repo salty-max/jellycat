@@ -1,15 +1,17 @@
 import { OS_NAME, OS_VERSION } from "../core/site";
-import { CatIcon } from "./icons/icon";
 import { playCue } from "./sound/sound";
 
-/** What the screen shows while Jelly-OS starts: the cat, the name and a line under it. */
+/**
+ * What the tube shows while Jelly-OS starts: nothing. The page's first paint is the dark tube, and the boot animation (app/os/boot/)
+ * or the desktop follows. The name and the line are in the page for readers, crawlers and the page's `h1`, visually hidden: text that
+ * is really not painted, so it is never the largest contentful paint (docs/boot-plan.md).
+ */
 export function BootScreen() {
   return (
-    <div className="flex size-full flex-col items-center justify-center gap-1.5 text-lg leading-[1.1]">
-      <CatIcon className="size-16" />
+    <div className="sr-only">
       {/* One string: two expressions would prerender as separate text nodes, and e2e/smoke.spec.ts looks for the whole name. */}
-      <h1 className="m-0 mt-2.5 text-lg font-normal">{`${OS_NAME} ${OS_VERSION}`}</h1>
-      <p className="m-0 text-phosphor-dim">Starting up</p>
+      <h1>{`${OS_NAME} ${OS_VERSION}`}</h1>
+      <p>Starting up</p>
     </div>
   );
 }

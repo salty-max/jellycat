@@ -18,6 +18,7 @@ const meta = {
 
 export default meta;
 
+// The boot screen paints nothing (its name and line are visually hidden text), so this story is the empty dark tube.
 export const Default: StoryObj<typeof meta> = {};
 
 export const ShutDown: StoryObj<typeof meta> = { render: () => <ShutDownScreen onRestart={() => {}} /> };

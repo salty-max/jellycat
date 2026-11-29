@@ -1,7 +1,11 @@
 # Boot
 
+> Written in stages: the sections below keep the plan as it was when each decision was taken. Where one still says "the still boot
+> screen" or the cat, the user's later answers ("After the user's first look", and "(a) Dark tube, full power-on") and design.md's Boot
+> section are what holds.
+
 The desktop's boot was a still screen: the cat at 4x, `Jelly-OS 1.0` as the page's `h1`, `Starting up` in the dim tone, held at least
-1.3 s from the first paint while the desktop's chunk loads (`app/os/layout.tsx`, `BOOT_MS`). Before Phase 3 the user wanted a real
+1.3 s from the first paint while the desktop's chunk loads (`app/os/layout.tsx`, `BOOT_MS`, now gone). Before Phase 3 the user wanted a real
 old-school boot animation. This is the plan, the user's answers, and what was built from them; the rules it left are in
 [design.md](design.md#boot).
 
@@ -106,6 +110,14 @@ visit's line). In (c) that tube is the banner line and a cursor; in (a) and (b) 
 **Recommendation: (c)**, with a Restart that keeps the full power-on and a page load whose "power-on" is the page arriving. If the
 user wants the power-on on loads too, (b) is the way, and its price is the (a) row.
 
+**The user's answer: "(a) Dark tube, full power-on (Recommended)".** So the page load keeps the full power-on (dark, dot, line,
+raster, log) and opens on the dark tube; the boot screen's text stays in the DOM, visually hidden; no CSS power-on before script.
+Built: `BootScreen` is the `sr-only` name and line and nothing else (the cat is gone from it), the 1300 ms floor and `BOOT_MS` are
+gone, and a no-animation case shows the dark tube until the desktop's code is there. The CI bound is moved to what real Chrome
+observes (design.md, Boot, "What CI holds"): `e2e/boot.spec.ts` holds the first load's largest contentful paint under 4.5 s and
+its first contentful paint after 0.5 s, and checks that no paint entry is the hidden text; Lighthouse's estimate stays at 1000 ms,
+with CLS at 0 on both presets. (The prototypes above were of (a), (b) as (a)'s variant and (c); only (a) is built.)
+
 ## The words
 
 The log, as the mockup prints it (this machine's values):
@@ -143,21 +155,21 @@ produce. The machine's values are read once, when the boot starts, shown in the 
 ## When it plays
 
 - **A page load**: once per tab session. The boot sets `jelly-os:booted` in `sessionStorage` as it starts (a reload mid-boot
-  doesn't replay it); a later load in the same tab gets today's still boot screen and its 1.3 s. A storage that throws (a private
+  doesn't replay it); a later load in the same tab plays none and shows the dark tube until the desktop's code is there. A storage that throws (a private
   window, blocked storage) plays it, as a first visit.
 - **Restart** and the shut-down screen's click: every time.
-- **A window widened past 768x520** (the layout crossing to the desktop): today's still boot screen, no animation. A resize isn't
+- **A window widened past 768x520** (the layout crossing to the desktop): no boot, the dark tube until the desktop is there. A resize isn't
   a start.
 - **The desktop's chunk failed**: the layout falls back to the phone's page at once, as today, whatever the boot was showing.
-- **Reduced motion**: none of it. The boot screen goes as soon as the desktop is ready, as today, on a page load and on Restart
+- **Reduced motion**: none of it. The desktop shows as soon as it is ready, on a page load and on Restart
   (where the boot screen shows at once and the desktop follows). The flicker rule is unchanged.
 
 ## Skip, focus, screen readers
 
 - Any key or click skips, at any point after hydration: `keydown` (a lone Shift, Control, Alt or Meta doesn't count, so browser
   shortcuts don't skip by accident) and `pointerdown` on the document, listened to only while the boot plays. Nothing is
-  `preventDefault`ed. A skip ends the animation; the desktop then shows as soon as its chunk is there, and until then the still boot
-  screen does. A key before hydration does nothing: there is no script yet, and the boot then plays.
+  `preventDefault`ed. A skip ends the animation; the desktop then shows as soon as its chunk is there, and until then the held log does (the dark tube, never the boot
+  screen). A key before hydration does nothing: there is no script yet, and the boot then plays.
 - The boot takes no focus and has nothing focusable, so it traps nothing; the desktop takes the focus as it does today.
 - The boot screen stays mounted underneath the whole time, untouched, so the page's `h1` stays `Jelly-OS 1.0` in the accessibility
   tree. The log and every effect layer are `aria-hidden="true"`, with no live region: a screen reader hears the OS's name, not the
@@ -179,12 +191,12 @@ needs noise, which the synth (square and triangle tones) doesn't make. Neither i
 
 ## How it fits the layout and the prerender
 
-- **The prerender doesn't change.** Every page still prerenders the phone's page and the still boot screen, and the CSS picks one
+- **The prerender doesn't change.** Every page still prerenders the phone's page and the boot screen (now the dark tube, its name as hidden text), and the CSS picks one
   before any script. No-script screens still get the phone's page. Nothing the boot shows is in the HTML: it is client-only and
   mounts after hydration, so the server snapshot (`unknown`) renders exactly what it does today and hydration can't mismatch.
 - **Its code is a chunk of its own** (`app/os/boot/`, `boot-sequence-*.js`), started with the desktop's at `layout.tsx`'s module level,
-  on wide screens only and not under reduced motion, so phones never fetch it. If it arrives after hydration the still boot screen
-  holds until it does, then the cut to dark.
+  on wide screens only and not under reduced motion, so phones never fetch it. If it arrives after hydration the dark tube
+  holds until it does, then the power-on.
 - **`layout.tsx`**: a `sequence` state (`load` or `restart`) mounts `BootSequence` as the last child of the tube, so it keeps its place
   whichever of the boot screen, the shut-down screen and the desktop shows under it. The boot phase ends when the sequence calls
   `onDone` (it ran out, or a key or a click skipped it) instead of at `BOOT_MS`, which stays for the loads that don't play one. The
@@ -199,6 +211,19 @@ needs noise, which the synth (square and triangle tones) doesn't make. Neither i
 - **Driving it**: one `requestAnimationFrame` loop sets the time since mount and `bootFrame(timeline, t)`, a pure function (the
   mockup's `render`), says what the layers show; `data-boot` on the layer names the phase. Playwright's clock fakes
   `requestAnimationFrame` and `performance.now`, so the e2e test steps it.
+
+## Superseded: LCP on the boot screen's `h1`
+
+The sections below this one (Lighthouse and the LCP probe) were written when the first paint was the boot screen and its `h1` the
+largest contentful paint. The user then chose the dark first paint ("(a)", above), so that no longer holds: see design.md, Boot, for
+what is held now. What still applies from them: the log is one block of inline text (never a block per line), the effects hold no
+text, the cursor is a new element for each place it stands, and CLS is 0.
+
+**Measured with (a) built** (`pnpm lighthouse:desktop` and `pnpm lighthouse`, three runs each of `/`, `/projects/hundo`, `/contact`;
+a first load in a fresh profile, so the boot plays): desktop performance 0.96 on all three, accessibility, best practices and SEO 1.00,
+FCP 0.25 to 0.29 s, LCP (the throttled estimate) 0.74 to 0.76 s, SI 1.9 s, TBT 0, CLS 0; phone `/` and `/contact` 1.00, `/projects/hundo`
+0.92 (LCP 3.4 s, a screenshot, which the boot doesn't touch), CLS 0. In real Chrome, unthrottled: FCP 1.1 to 1.2 s, LCP 3.3 s.
+`e2e/boot.spec.ts` holds the observed ones (LCP under 4.5 s, FCP after 0.5 s, no paint entry in the hidden text, CLS 0).
 
 ## Lighthouse: LCP, CLS and the score
 

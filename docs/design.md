@@ -104,9 +104,11 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
 - Arrows move between icons and select. A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
-- The boot screen is the cat at 4× (64px), the OS name as the page's `h1`, and "Starting up" in the dim tone; it is the page's first
-  paint, and what a later load in a tab shows for 1.3 s before the desktop. The first load in a tab and every Restart play the boot
-  over it (see Boot). The shut-down screen is one button, "Click to restart".
+- The boot screen is the dark tube: its name, `Jelly-OS 1.0` (the page's `h1`), and `Starting up` are in the page as visually hidden
+  text (`sr-only`), for readers and crawlers, and nothing is painted. It is the page's first paint on a computer, and what shows until
+  the desktop's code is there when no boot plays (a later load in a tab, a window widened past 768x520, reduced motion): no wait of its
+  own, the desktop shows as soon as it can. The first load in a tab and every Restart play the boot over it (see Boot). The shut-down
+  screen is one button, "Click to restart".
 
 ## Boot
 
@@ -114,21 +116,21 @@ The first load in a tab and every Restart play an old-school start-up over the t
 in `docs/boot-plan.md`). Its code is `app/os/boot/`, a chunk of its own that a wide screen fetches with the desktop's; a phone never
 asks for it and has no boot.
 
-- **The sequence.** From a page load, 3118 ms after the page has hydrated: the prerendered boot screen is the first paint and stays
-  until then; the picture cuts to dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the desktop. No boot
+- **The sequence.** From a page load, 3118 ms after the page has hydrated: the first paint is the dark tube and stays so until then
+  (the user chose the dark tube and the full power-on, "(a) Dark tube, full power-on"); dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the desktop. No boot
   screen after the log: if the desktop's code isn't there yet the log holds, complete, on the dark tube until it is. From Restart, 3638
   ms: the picture, the desktop or the shut-down screen, closes to a bright line and the line to a dot first (520 ms), then the same. A
-  restart swaps the desktop for the boot screen while the tube is dark, under the cover.
+  restart swaps the desktop for the dark boot screen while the tube is dark, under the cover.
 - **When.** Once per tab: the first load claims it (`jelly-os:booted` in `sessionStorage`; storage that throws plays it), so a reload,
-  a page opened from a link in the same tab and moving between the OS's pages don't replay it, and get the still boot screen. Restart
-  and the shut-down screen's click play it every time. A window widened past 768x520 keeps the still boot screen. Under
+  a page opened from a link in the same tab and moving between the OS's pages don't replay it, and get the dark tube until the desktop is there. Restart
+  and the shut-down screen's click play it every time. A window widened past 768x520 plays none. Under
   `prefers-reduced-motion` none of it plays, on a load or on Restart.
 - **Skip.** A key or a click ends it at any point once it has started (the boot's code is here, a moment after the page has hydrated), and the desktop shows as soon as its code is there. The key or click is the boot's: it doesn't also reach the desktop under the picture, and a restart skipped before the tube is dark still starts the desktop afresh. A
   lone Shift, Control, Alt or Meta, a browser shortcut (Ctrl, Cmd or Alt with a key) and a held key don't count, and neither does the
   click or key that started a Restart. The boot takes no focus and traps none.
-- **Screen readers.** Every layer of the boot is `aria-hidden` and none is a live region: the boot screen stays mounted under it, so
-  the page's `h1` is `Jelly-OS 1.0` all along and the log is never read.
-- **The layers**, over the boot screen and under the CRT's scanlines (`.boot-fx`): an opaque black cover while the tube is off or
+- **Screen readers.** Every layer of the boot is `aria-hidden` and none is a live region: the boot screen (the page's `h1`, `Jelly-OS 1.0`,
+  as hidden text) stays mounted under it, so the name is in the page all along and the log is never read.
+- **The layers**, over the dark tube and under the CRT's scanlines (`.boot-fx`): an opaque black cover while the tube is off or
   warming up, two black bars closing the picture, a brightness layer (the phosphor at up to 32% inside the raster's band, settling over
   700 ms, with the text's glow widening to `0 0 8px` for as long), a beam (a 2px line, a 4px dot, with a bloom of its own) and the log.
   Layers with no text but the log; nothing is scaled or warped, and the log is DOM text.
@@ -139,10 +141,19 @@ asks for it and has no boot.
   floors: `at least 8 GB`, `at least 10`); `Jelly HD` (the file system's own files and directories, counted node by node as the walk
   goes: 21 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value the browser
   doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed: nothing is tested.
-- **Largest contentful paint stays the boot screen's `h1`.** Chrome sizes a text block by its first paint, so the log is one block whose
-  first painted text is one character (the banner types out) and every later line is inline text inside it, never a block per line; the
-  effects hold no text; the cursor is a fresh element for each place it stands (one element moving as the text grows is a layout shift).
-  `lighthouserc*.json` hold CLS at 0 on both presets and LCP at 1000 ms on the desktop's.
+- **Largest and first contentful paint are the boot's, honestly.** The first paint is the dark tube, so nothing is painted until the
+  log's first character, about 1.1 to 1.2 s from the navigation in real Chrome, and the largest contentful paint is the desktop's first
+  large text (the `Jelly HD` label) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
+  `sr-only`, which paints nothing. The log is one block of inline text, never a block per line, so it isn't the largest paint itself;
+  the effects hold no text; the cursor is a fresh element for each place it stands (one element moving as the text grew was a layout
+  shift of 0.0007). CLS is 0.
+- **What CI holds.** `lighthouserc*.json` hold CLS at 0 on both presets, and on the desktop preset performance at 0.9 and an LCP of
+  1000 ms. That LCP is Lighthouse's throttled estimate (0.7 to 0.8 s here), which says little about the visitor: its throttling model
+  doesn't see that the desktop's text appears after the boot's timers. The honest bound is observed, in real Chrome unthrottled:
+  `e2e/boot.spec.ts` holds the first load's largest contentful paint under 4.5 s (3.1 s of boot, the desktop's paint after it, and
+  room for a slow runner; measured 3.3 s) and its first contentful paint after 0.5 s, so a boot that quietly got longer, or a text
+  painted early out of sight, fails. Lighthouse's own throttling can't be switched to observed without the 0.9 performance floor
+  failing (an observed 3.3 s LCP is far down Lighthouse's desktop scoring curve, on a metric that weighs 25%).
 - **Sound.** Silent on a page load, which has had no click for the audio to wake on. With sound on, `post`, one short beep, plays when
   the log prints `Starting up` (see Sound); on Restart the rising tone plays as ever.
 
@@ -416,7 +427,7 @@ sitemap and has a preview image like every page.
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow
   when not (`e2e/focus.spec.ts`).
-- Under `prefers-reduced-motion` the boot screen doesn't wait, the boot animation doesn't play (on a load or on Restart), the typed login
+- Under `prefers-reduced-motion` the boot animation doesn't play (on a load or on Restart), the typed login
   doesn't play and the flicker never runs (`e2e/motion.spec.ts`, `e2e/boot.spec.ts`). A key or a click skips the boot at any point.
 
 ## Words

@@ -29,7 +29,7 @@ const layout = (page: Page) => page.locator("[data-layout]");
 const phonePage = (page: Page) => page.locator("[data-os=phone]");
 const bootName = (page: Page) => page.getByRole("heading", { name: "Jelly-OS 1.0" });
 
-/** The OS once hydrated: the phone's page on a phone, the desktop (after its boot screen) on a computer. */
+/** The OS once hydrated: the phone's page on a phone, the desktop (after the boot) on a computer. */
 async function expectOs(page: Page, phone: boolean) {
   if (phone) {
     await expect(layout(page)).toHaveAttribute("data-layout", "phone");
@@ -54,7 +54,6 @@ test("the phone gets its page and never asks for the desktop's code or the shell
   });
   const problems = watch(page);
   await page.goto("/");
-  if (!phone) await expect(bootName(page)).toBeVisible();
   await expectOs(page, phone);
   await page.waitForLoadState("networkidle");
   if (phone) {
@@ -77,7 +76,13 @@ test("before the app's code runs, the CSS shows the phone's page on a phone and 
   await page.goto(`/projects/${hundo.slug}`);
   await expect(layout(page)).toHaveAttribute("data-layout", "unknown");
   await expect(page.getByRole("heading", { level: 1, name: hundo.name })).toBeVisible({ visible: phone });
-  await expect(bootName(page)).toBeVisible({ visible: !phone });
+  // The boot screen's name is visually hidden text (the first paint on a computer is the dark tube): in the page for a computer, in the
+  // tube the CSS shows there; on a phone the tube is hidden, and with it the name from the accessibility tree.
+  if (phone) await expect(bootName(page)).toHaveCount(0);
+  else {
+    await expect(bootName(page)).toBeAttached();
+    expect(await bootName(page).evaluate((el) => getComputedStyle(el.closest('[data-os="tube"]')!).display)).toBe("block");
+  }
   // The page is one screen on a computer from the first paint, so the desktop replaces the boot screen without a shift; on a phone
   // it is as tall as its content, and its background is the tube's.
   const { height, scroll, background, tube } = await page.evaluate(() => ({
@@ -181,17 +186,21 @@ test("moving between pages changes the address, and back and forward walk them w
   expect(problems).toEqual([]);
 });
 
-test("the first crossing to a wide window boots for the full 1.3s, counted from the crossing", async ({ page }, info) => {
+test("a window widened past the breakpoint shows the desktop as soon as it can: no boot, no wait", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "one crossing is enough");
   await page.setViewportSize({ width: 600, height: 700 });
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "phone");
   await page.waitForTimeout(1500);
+  // The boot layer, if one ever appeared: the layout clears it once the desktop shows, so a count at the end proves nothing.
+  await page.evaluate(() => {
+    const w = window as unknown as { sawBoot: boolean };
+    w.sawBoot = false;
+    new MutationObserver(() => (w.sawBoot ||= document.querySelector(".boot-fx") !== null)).observe(document, { subtree: true, childList: true });
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(layout(page)).toHaveAttribute("data-layout", "boot");
-  const crossed = Date.now();
-  await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-  expect(Date.now() - crossed).toBeGreaterThan(1000);
+  await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 1500 });
+  expect(await page.evaluate(() => (window as unknown as { sawBoot: boolean }).sawBoot)).toBe(false);
 });
 
 test("the not-found page never asks for the desktop's code", async ({ page }) => {

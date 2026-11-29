@@ -12,6 +12,13 @@ test("the boot screen names the OS", () => {
   expect(screen.getByRole("heading", { name: "Jelly-OS 1.0" })).toBeInTheDocument();
 });
 
+test("the boot screen paints nothing: its name and line are visually hidden text", () => {
+  const { container } = render(<BootScreen />);
+  expect(container.firstElementChild).toHaveClass("sr-only");
+  expect(container.querySelector("svg, img")).toBeNull();
+  expect(screen.getByText("Starting up")).toBeInTheDocument();
+});
+
 test("the CRT layer is hidden from screen readers", () => {
   const { container } = render(
     <Crt>

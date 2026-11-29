@@ -122,7 +122,7 @@ export function BootLayer({ frame }: { frame: BootFrame }) {
       {frame.cover && <div className="boot-cover" />}
       {frame.log && (
         // One block, its text inline runs, never a block per line: Chrome sizes a text block by its first paint, so this is
-        // never the largest contentful paint and the boot screen's `h1` stays it.
+        // never the largest contentful paint itself (the desktop's first large text is), and CLS stays 0.
         <div className="boot-log" style={glow}>
           {frame.log.map((span, index) => (span.dim ? <span key={index} className="text-phosphor-dim">{span.text}</span> : span.text))}
           {/* A new element for each place it stands: one element moving right as the text grows is a layout shift to Chrome (CLS 0.0007). */}

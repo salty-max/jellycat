@@ -54,8 +54,8 @@ The mockups that settled the look are in [`mockups/`](../mockups) (`pnpm` isn't 
 - **Link preview images**: one PNG per page, 1200x630, drawn at build with satori and sharp in the phosphor's look.
 - **Boot**: the first load in a tab and every Restart play a start-up over the tube: dark, a dot, a line, the raster, a log of true
   facts (the visitor's own machine and the OS's own data, `-` where unknown), the desktop; 3.1 s from the hydrated
-  page, 3.6 s from a Restart, any key or click skips, none under reduced motion, none on phones. The prerendered first paint is still
-  the boot screen, and Lighthouse's CLS (0) and LCP (the boot screen's `h1`) are held in CI. [boot-plan.md](boot-plan.md) has the
+  page, 3.6 s from a Restart, any key or click skips, none under reduced motion, none on phones. The first paint is the dark tube (the
+  boot screen's text is in the page, visually hidden), Lighthouse's CLS is held at 0 in CI and the observed LCP (3.3 s) under 4.5 s in e2e. [boot-plan.md](boot-plan.md) has the
   decisions; [design.md](design.md) the rules (Boot).
 - **Sound**: generated in the browser (oscillators, no audio files), a few system sounds, off by default, and no `AudioContext`
   before a click or a key.

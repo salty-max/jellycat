@@ -162,16 +162,26 @@ describe("a first load in a tab", () => {
     expect(page.fx()).toBeNull();
   });
 
-  test("claims the tab, so a later load keeps the still boot screen for 1.3 s", async () => {
+  test("claims the tab, so a later load plays no boot and shows the desktop as soon as it is there", async () => {
     const first = await open();
     expect(sessionStorage.getItem("jelly-os:booted")).toBe("1");
     first.unmount();
     const later = await open({ claimed: true });
     expect(later.fx()).toBeNull();
-    await later.run(1200);
-    expect(later.layout()).toBe("boot");
-    await later.run(150);
+    await later.run(10);
     expect(later.layout()).toBe("desktop");
+  });
+
+  test("with no boot, the tube waits dark for a slow desktop and wants no time of its own", async () => {
+    let release = () => {};
+    control.chunk.desktopGate = new Promise<void>((resolve) => (release = resolve));
+    const page = await open({ claimed: true });
+    await page.run(3000);
+    expect(page.layout()).toBe("boot");
+    expect(page.fx()).toBeNull();
+    release();
+    await page.run(10);
+    expect(page.layout()).toBe("desktop");
   });
 
   test("plays none of it under reduced motion", async () => {
@@ -211,7 +221,7 @@ describe("a first load in a tab", () => {
     expect(page.fx()).toBe("dark");
   });
 
-  test("a window narrowed during it shows the phone's page, and widened again keeps the still boot screen", async () => {
+  test("a window narrowed during it shows the phone's page, and widened again plays no boot", async () => {
     const page = await open();
     await page.run(500);
     await page.resize(false);
@@ -225,7 +235,7 @@ describe("a first load in a tab", () => {
   });
 
   // Pinned: before the guard, a boot chunk that arrived after the window had crossed the breakpoint mounted a load boot (with its
-  // opaque cover) over the still boot screen, against "a window widened past the breakpoint keeps the still boot screen".
+  // opaque cover) over the dark tube, against "a window widened past the breakpoint plays no boot".
   test("a slow boot chunk that arrives after the window crossed the breakpoint plays nothing", async () => {
     let release = () => {};
     control.chunk.gate = new Promise<void>((resolve) => (release = resolve));
@@ -293,7 +303,7 @@ describe("Restart", () => {
   });
 
   // Pinned: before the fix the boot's code was only fetched when the page loaded wide with motion allowed, so a page that loaded
-  // narrow and was widened (or loaded with motion reduced and was changed) restarted into the still screen, never the boot.
+  // narrow and was widened (or loaded with motion reduced and was changed) restarted into no boot at all.
   test("plays the boot on a page that loaded narrow and was widened", async () => {
     control.wide = false;
     const page = await open();
@@ -334,7 +344,7 @@ describe("Restart", () => {
     expect(page.layout()).toBe("desktop");
   });
 
-  test("under reduced motion is the still boot screen, as it was", async () => {
+  test("under reduced motion plays no boot, as it did", async () => {
     control.reduced = true;
     const page = await open();
     await page.run(10);
@@ -345,7 +355,7 @@ describe("Restart", () => {
     expect(page.layout()).toBe("desktop");
   });
 
-  test("on a page that loaded with motion allowed and has since turned reduced motion on is the still boot screen too", async () => {
+  test("on a page that loaded with motion allowed and has since turned reduced motion on plays no boot too", async () => {
     const page = await open({ claimed: true });
     await desktop(page);
     control.reduced = true;

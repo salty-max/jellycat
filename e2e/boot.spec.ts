@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 // The boot animation (app/os/boot/, docs/boot-plan.md): the first load in a tab and every Restart. A phone has none. The other specs
-// start as a later load in their tab (e2e/fixtures.ts) and skip the wait; these ask for the boot.
+// start as a later load in their tab (e2e/fixtures.ts), which plays no boot; these ask for it.
 
 
 const layout = (page: Page) => page.locator("[data-layout]");
@@ -28,7 +28,7 @@ test.describe("the first load in a tab", () => {
     await page.clock.install({ time: new Date("2026-11-20T18:30:00") });
     await page.clock.pauseAt(new Date("2026-11-20T19:30:00"));
     await page.goto("/");
-    // The prerendered boot screen is the first frame, and stays until the page has hydrated and the boot's code is here.
+    // The first paint is the dark tube, and stays so until the page has hydrated and the boot's code is here.
     await expect(layout(page)).toHaveAttribute("data-layout", "boot");
     await page.waitForLoadState("networkidle");
     await page.clock.runFor(50);
@@ -77,35 +77,47 @@ test.describe("the first load in a tab", () => {
   test("a reload in the same tab doesn't play it again", async ({ page }) => {
     await page.goto("/");
     await expect(fx(page)).toHaveAttribute("data-boot", /./);
+    await watchPhases(page);
     await page.reload();
-    await expect(layout(page)).toHaveAttribute("data-layout", "boot");
-    await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-    await expect(fx(page)).toHaveCount(0);
+    await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 1500 });
+    expect(await phases(page)).toEqual([]);
   });
 
-  test("keeps the boot screen's text the largest contentful paint, and moves nothing", async ({ page }) => {
+  // What a visitor sees, in real Chrome and unthrottled: Lighthouse's own LCP is a throttled estimate (0.7 s here) that doesn't say it.
+  // The first paint is the dark tube, so the first contentful paint is the log's first character and the largest is the desktop's
+  // first big text; nothing is painted invisibly to look earlier. The bound is the boot (3.1 s from the hydrated page) and the
+  // desktop's paint after it, with room for a slow runner: 4.5 s.
+  test("paints its first text with the log and its largest with the desktop, within 4.5 s, and moves nothing", async ({ page }) => {
     await page.addInitScript(() => {
-      const w = window as unknown as { lcp: { tag: string; text: string }[]; shift: number };
+      const w = window as unknown as { lcp: { at: number; tag: string; inHidden: boolean }[]; fcp: number; shift: number };
       w.lcp = [];
+      w.fcp = -1;
       w.shift = 0;
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           const element = (entry as PerformanceEntry & { element: Element | null }).element;
-          w.lcp.push({ tag: element?.tagName ?? "", text: element?.textContent?.slice(0, 20) ?? "" });
+          w.lcp.push({ at: entry.startTime, tag: element?.tagName ?? "", inHidden: !!element?.closest(".sr-only") });
         }
       }).observe({ type: "largest-contentful-paint", buffered: true });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (entry.name === "first-contentful-paint") w.fcp = entry.startTime;
+      }).observe({ type: "paint", buffered: true });
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!entry.hadRecentInput) w.shift += entry.value;
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/");
-    await expect(fx(page)).toHaveAttribute("data-boot", "log", { timeout: 10_000 });
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 10_000 });
-    const { lcp, shift } = await page.evaluate(() => {
-      const w = window as unknown as { lcp: { tag: string; text: string }[]; shift: number };
-      return { lcp: w.lcp, shift: w.shift };
+    await page.waitForTimeout(300);
+    const { lcp, fcp, shift } = await page.evaluate(() => {
+      const w = window as unknown as { lcp: { at: number; tag: string; inHidden: boolean }[]; fcp: number; shift: number };
+      return { lcp: w.lcp, fcp: w.fcp, shift: w.shift };
     });
-    expect(lcp.at(-1)).toEqual({ tag: "H1", text: "Jelly-OS 1.0" });
+    expect(lcp.length).toBeGreaterThan(0);
+    expect(lcp.some((entry) => entry.inHidden)).toBe(false);
+    expect(lcp[0]!.tag).toBe("DIV");
+    expect(fcp).toBeGreaterThan(500);
+    expect(lcp.at(-1)!.at).toBeLessThan(4500);
     expect(shift).toBe(0);
   });
 });
@@ -114,7 +126,7 @@ test.describe("reduced motion", () => {
   test.skip(({ isMobile }) => isMobile, "the boot is the desktop's");
   test.use({ boot: true, reducedMotion: "reduce" });
 
-  test("plays none of it: the boot screen, then the desktop", async ({ page }) => {
+  test("plays none of it: the dark tube, then the desktop", async ({ page }) => {
     await page.goto("/");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     await expect(fx(page)).toHaveCount(0);
@@ -146,7 +158,7 @@ test.describe("Restart", () => {
     await restart(page);
     await expect(fx(page)).toHaveAttribute("data-boot", "off");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-    // Dark: the layout has swapped the desktop for the boot screen under the cover.
+    // Dark: the layout has swapped the desktop for the dark tube under the cover.
     await expect(layout(page)).toHaveAttribute("data-layout", "boot");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 10_000 });
     await expect(fx(page)).toHaveCount(0);

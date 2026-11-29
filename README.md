@@ -76,7 +76,9 @@ with axe failing the run on a violation. The others:
   build is done.
 - `pnpm lighthouse`: Lighthouse CI on `build/client` (run `pnpm build` first) with the phone's preset, held to `lighthouserc.json`;
   `pnpm lighthouse:desktop` the same pages on Lighthouse's desktop preset, held to `lighthouserc.desktop.json`. Both want 100 in
-  accessibility, best practices and SEO, and 0.9 in performance; CI runs both.
+  accessibility, best practices and SEO, 0.9 in performance and a layout shift of 0; CI runs both. The desktop preset's largest contentful
+  paint is held to 1000 ms there, which is Lighthouse's throttled estimate: the first load's boot makes the observed one about 3.3 s,
+  which `e2e/boot.spec.ts` holds to 4.5 s in real Chrome (design.md, Boot).
 - `pnpm storybook`: the component stories on port 6006.
 - `pnpm preview`: serves the production build the way Vercel does (`scripts/serve.mjs`): a file at its path, a folder's
   `index.html`, and `404.html` with a 404 status for anything else.

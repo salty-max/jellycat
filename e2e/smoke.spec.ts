@@ -1,12 +1,11 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// The OS once hydrated: the phone's page on a phone, the desktop's boot screen then its icons on a computer (e2e/layout.spec.ts has
+// The OS once hydrated: the phone's page on a phone, the desktop's icons on a computer (e2e/layout.spec.ts has
 // the rest).
 async function expectOs(page: Page, phone: boolean) {
   if (phone) await expect(page.getByRole("heading", { level: 1, name: "Jellycat Studio" })).toBeVisible();
   else {
-    await expect(page.getByRole("heading", { name: "Jelly-OS 1.0" })).toBeVisible();
     await expect(page.getByRole("listbox", { name: "Desktop" })).toBeVisible();
   }
 }
