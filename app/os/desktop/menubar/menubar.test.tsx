@@ -39,6 +39,21 @@ describe("the menu bar", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
+  it("the cat menu holds Mentions légales under About, between it and Control Panel; it opens their window", async () => {
+    const user = userEvent.setup();
+    render(<Bar />);
+    await user.click(screen.getByRole("menuitem", { name: "Jelly-OS" }));
+    await screen.findByRole("menuitem", { name: "About Jelly-OS" });
+    expect(screen.getAllByRole("menuitem").slice(6).map((each) => each.textContent)).toEqual(["About Jelly-OS", "Mentions légales", "Control Panel"]);
+    expect(item("Mentions légales")).toHaveAttribute("lang", "fr");
+    await user.click(item("Mentions légales"));
+    expect(useWindows.getState().windows.legal).toMatchObject({ app: "legal", title: "Mentions légales", titleLang: "fr" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    // The Window menu names it in French too.
+    await user.click(screen.getByRole("menuitem", { name: "Window" }));
+    expect(await screen.findByRole("menuitemradio", { name: "Mentions légales" })).toHaveAttribute("lang", "fr");
+  });
+
   it("About names the OS and the studio; OK closes it", async () => {
     const user = userEvent.setup();
     render(<Bar />);

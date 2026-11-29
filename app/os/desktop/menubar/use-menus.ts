@@ -1,9 +1,10 @@
+import { LEGAL_TITLE } from "../../../core/pages";
 import { PHOSPHORS, useSettings, type Phosphor } from "../../../core/settings";
 import { OS_NAME } from "../../../core/site";
 import { useDesktop } from "../apps/context";
 import { folderItems, type FolderId, type Target } from "../apps/folder-model";
 import { useFolderViews, type FolderView } from "../apps/folder-view";
-import { ICON_TARGETS, openControlPanel, openTarget } from "../apps/launch";
+import { ICON_TARGETS, openControlPanel, openLegal, openTarget } from "../apps/launch";
 import { setSound } from "../../sound/sound";
 import { selectActive, useWindows } from "../windows/store";
 import { useSelection, type Selected } from "./selection";
@@ -11,12 +12,12 @@ import { useSelection, type Selected } from "./selection";
 /** One line of a drop-down. A dim item is `disabled`; a checked one is a check or a radio. */
 export type Entry =
   | { type: "separator" }
-  | { type: "item"; label: string; disabled?: boolean; onSelect: () => void }
+  | { type: "item"; label: string; disabled?: boolean; onSelect: () => void; /** The label's language, when it isn't the page's. */ lang?: string }
   | { type: "check"; label: string; checked: boolean; onToggle: () => void }
   | {
       type: "radio";
       value: string;
-      options: readonly { value: string; label: string }[];
+      options: readonly { value: string; label: string; /** The label's language, when it isn't the page's. */ lang?: string }[];
       disabled?: boolean;
       onChange: (value: string) => void;
     };
@@ -64,6 +65,7 @@ export function useMenus({ about, restart, shutDown }: Host): {
     label: OS_NAME,
     entries: [
       { type: "item", label: `About ${OS_NAME}`, onSelect: about },
+      { type: "item", label: LEGAL_TITLE, lang: "fr", onSelect: openLegal },
       SEPARATOR,
       { type: "item", label: "Control Panel", onSelect: openControlPanel },
     ],
@@ -172,7 +174,7 @@ export function useMenus({ about, restart, shutDown }: Host): {
           {
             type: "radio",
             value: active ?? "",
-            options: open.map((win) => ({ value: win.id, label: win.title })),
+            options: open.map((win) => ({ value: win.id, label: win.title, lang: win.titleLang })),
             onChange: (id) => useWindows.getState().focus(id),
           },
         ]

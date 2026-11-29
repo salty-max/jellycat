@@ -7,6 +7,8 @@ export type WindowState = Rect & {
   /** The registry's key: which component fills the window. */
   app: string;
   title: string;
+  /** The title's language, when it isn't the page's (`fr` for Mentions légales). */
+  titleLang?: string;
   /** What the app is given besides its window id. */
   props: Record<string, unknown>;
   /** Its place in the opening order: the layer renders in this order, so a raised window never moves in the DOM (that would drop its pointer capture and its focus). */
@@ -21,6 +23,8 @@ export type OpenOptions = {
   id?: string;
   app: string;
   title: string;
+  /** The title's language, when it isn't the page's. */
+  titleLang?: string;
   size: Size;
   props?: Record<string, unknown>;
   /** Placed in the middle instead of cascaded, for a window that stands in for a dialog. */
@@ -70,11 +74,11 @@ const DEFAULT_DESK: Size = { w: 652, h: 456 };
 // A window added to the stack, in front: where `at` says, in the middle for a dialog, or at the next free cascade step. It is no larger
 // than the desktop less an 8px margin all round (nor smaller than the minimum), so a small desktop still shows all of a window it opens.
 function added(state: Pick<WindowsState, "windows" | "order" | "opened"> & { desk?: Size }, options: OpenOptions, desk: Size = state.desk ?? DEFAULT_DESK) {
-  const { id, app, title, props = {}, center = false, at } = options;
+  const { id, app, title, titleLang, props = {}, center = false, at } = options;
   const size = clampSize(Math.min(options.size.w, desk.w - 16), Math.min(options.size.h, desk.h - 16));
   const windowId = id ?? app;
   const place = at ?? (center ? centered(size, desk) : freeSlot({ windows: state.windows, desk }, size));
-  const window: WindowState = { id: windowId, app, title, props, ...place, ...size, collapsed: false, restore: null, seq: state.opened };
+  const window: WindowState = { id: windowId, app, title, ...(titleLang ? { titleLang } : {}), props, ...place, ...size, collapsed: false, restore: null, seq: state.opened };
   return { windows: { ...state.windows, [windowId]: window }, order: [...state.order, windowId], opened: state.opened + 1 };
 }
 

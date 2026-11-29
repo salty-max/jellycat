@@ -98,7 +98,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
               return (
                 <div key={key} {...rest} className="app-item">
                   <LargeIcon name={item.icon} scale={4} rows={rows} inverted={selected !== item.key} className="app-icon" />
-                  <span>{item.name}</span>
+                  <span lang={item.lang}>{item.name}</span>
                 </div>
               );
             })}
@@ -114,7 +114,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
                 const { key, ...rest } = props(item, index);
                 return (
                   <div key={key} {...rest} className="app-row">
-                    <span>
+                    <span lang={item.lang}>
                       <Icon name={item.icon} inverted={selected !== item.key} className="app-icon" />
                       {item.name}
                     </span>

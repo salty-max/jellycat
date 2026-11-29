@@ -1,7 +1,8 @@
-// The shell's file system, built from the data: `~/README`, `~/contact.txt` and `~/projects/<folder>/<slug>/README`, a
-// directory per project holding its README (there is no `<slug>.txt`: the card comes from `open`). A path is a list of
-// names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
+// The shell's file system, built from the data: `~/README`, `~/contact.txt`, `~/mentions-legales.txt` and
+// `~/projects/<folder>/<slug>/README`, a directory per project holding its README (there is no `<slug>.txt`: the card comes from
+// `open`). A path is a list of names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
 
+import { LEGAL_FILE } from "./legal";
 import { FOLDERS, PROJECTS, type Project } from "./projects";
 import { CONTACT, plainText, README, type TextFile } from "./studio";
 
@@ -13,7 +14,7 @@ export type FsDir = {
   project?: Project;
 };
 
-/** A text file of the studio's: `README` and `contact.txt` in the home directory. */
+/** A text file of the studio's: `README`, `contact.txt` and `mentions-legales.txt` in the home directory. */
 export type FsText = { kind: "file"; name: string; content: TextFile };
 
 /** A project's README: its text is `app/core/readme.ts`'s, loaded by slug, so the tree holds only the project. */
@@ -32,6 +33,7 @@ export function sortedChildren(parent: FsDir): FsNode[] {
 export const HOME: FsDir = dir("~", [
   { kind: "file", name: "README", content: README },
   { kind: "file", name: "contact.txt", content: CONTACT },
+  { kind: "file", name: "mentions-legales.txt", content: LEGAL_FILE },
   dir(
     "projects",
     FOLDERS.map((folder) =>
@@ -74,8 +76,8 @@ export const homePath = (path: readonly string[]) => "~" + (path.length ? "/" + 
 /** `/home/guest/projects`: the path as `pwd` prints it. */
 export const absolutePath = (path: readonly string[]) => "/home/guest" + (path.length ? "/" + path.join("/") : "");
 
-/** A project's README, as the card and `ls` show it: `~/projects/<folder>/<slug>/README`. */
-export const readmePath = (project: Project) => `~/projects/${project.folder}/${project.slug}/README`;
+/** A project's README path (`~/projects/<folder>/<slug>/README`): projects.ts's, so a page can name it without the tree. */
+export { readmePath } from "./projects";
 
 /** A text file as plain text, each link as its words. */
 export const fileText = (file: FsText) => plainText(file.content);

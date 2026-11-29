@@ -12,6 +12,7 @@ const PAGES = [
   ["the home page", "/"],
   ["a project page", "/projects/hundo"],
   ["the contact page", "/contact"],
+  ["the mentions légales", "/mentions-legales"],
   ["404.html at a nested address", "/no/such/page"],
 ] as const;
 

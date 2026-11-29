@@ -5,7 +5,7 @@ import { CONTACT_EMAIL, STUDIO_NAME } from "./studio";
 // new page is one entry here and is listed, prerendered and described everywhere at once.
 
 /** The kinds of page, as an OS route's handle names them (app/os/os-route.ts). */
-export type PageKind = "home" | "project" | "contact";
+export type PageKind = "home" | "project" | "contact" | "legal";
 
 type PageFields = {
   /** The page's own address, from the site's root: "/", "/projects/hundo". */
@@ -17,7 +17,7 @@ type PageFields = {
 };
 
 /** A page, with what its kind needs besides: a project page names its project. */
-export type Page = PageFields & ({ kind: "home" } | { kind: "project"; slug: string } | { kind: "contact" });
+export type Page = PageFields & ({ kind: "home" } | { kind: "project"; slug: string } | { kind: "contact" } | { kind: "legal" });
 
 /** The home page. */
 export const HOME_PAGE: Page = {
@@ -35,7 +35,25 @@ export const CONTACT_PAGE: Page = {
   description: `A message from this page goes by email to ${CONTACT_EMAIL}.`,
 };
 
-/** Every page, in the sitemap's order: the home page, each project's in the data's order, then the contact page. */
+/**
+ * The mentions légales' name, everywhere it is named (the window's title, the menu item, Jelly HD's item, the footer's link, the
+ * document's title), in French: whatever shows it sets `lang="fr"` on it. Here and not in app/core/legal.ts, so the pages every
+ * address loads don't bring the notices with them.
+ */
+export const LEGAL_TITLE = "Mentions légales";
+
+/**
+ * The mentions légales: the phone's page, and on the desktop the address that opens their window. The description names what the
+ * page holds and nothing of it: the address and the phone stay on the page, out of the meta and the preview image.
+ */
+export const LEGAL_PAGE: Page = {
+  kind: "legal",
+  path: "/mentions-legales",
+  title: `${LEGAL_TITLE} · ${STUDIO_NAME}`,
+  description: "Mentions légales de jellycat.fr\u00a0: l'éditeur, l'hébergeur et les données personnelles.",
+};
+
+/** Every page, in the sitemap's order: the home page, each project's in the data's order, the contact page, then the mentions légales. */
 export const PAGES: readonly Page[] = [
   HOME_PAGE,
   ...PROJECTS.map((project): Page => ({
@@ -46,6 +64,7 @@ export const PAGES: readonly Page[] = [
     description: project.description,
   })),
   CONTACT_PAGE,
+  LEGAL_PAGE,
 ];
 
 /** The page at this address, if the site has one. */

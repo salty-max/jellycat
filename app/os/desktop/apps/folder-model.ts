@@ -1,4 +1,5 @@
 import { nodeAt, type FsDir } from "../../../core/fs";
+import { LEGAL_TITLE } from "../../../core/pages";
 import { FOLDER_NAMES, FOLDERS, type Folder } from "../../../core/projects";
 import type { PixelIconName } from "../../icons/names";
 
@@ -8,13 +9,15 @@ export type FolderId = "hd" | "projects" | "trash" | Folder;
 export const FOLDER_TITLES: Record<FolderId, string> = { hd: "Jelly HD", projects: "Projects", trash: "Trash", ...FOLDER_NAMES };
 
 /** What opening an item does. */
-export type Target = { type: "folder"; id: FolderId } | { type: "app"; app: "readme" | "terminal" | "lab" | "panel" | "contact" } | { type: "project"; slug: string };
+export type Target = { type: "folder"; id: FolderId } | { type: "app"; app: "readme" | "terminal" | "lab" | "panel" | "contact" | "legal" } | { type: "project"; slug: string };
 
-export type FolderItem = { key: string; name: string; icon: PixelIconName; kind: string; target: Target };
+/** An item of a folder; `lang` is its name's language, when it isn't the page's. */
+export type FolderItem = { key: string; name: string; icon: PixelIconName; kind: string; target: Target; lang?: string };
 
 const HD: readonly FolderItem[] = [
   { key: "projects", name: "Projects", icon: "folder", kind: "Folder", target: { type: "folder", id: "projects" } },
   { key: "readme", name: "Readme", icon: "doc", kind: "Text", target: { type: "app", app: "readme" } },
+  { key: "legal", name: LEGAL_TITLE, lang: "fr", icon: "doc", kind: "Text", target: { type: "app", app: "legal" } },
   { key: "terminal", name: "Terminal", icon: "term", kind: "Application", target: { type: "app", app: "terminal" } },
   { key: "lab", name: "Lab", icon: "lab", kind: "Application", target: { type: "app", app: "lab" } },
   { key: "contact", name: "Contact", icon: "mail", kind: "Application", target: { type: "app", app: "contact" } },

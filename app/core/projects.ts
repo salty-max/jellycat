@@ -356,3 +356,9 @@ export const PROJECTS: readonly Project[] = [
 export function projectBySlug(slug: string): Project | undefined {
   return PROJECTS.find((project) => project.slug === slug);
 }
+
+/**
+ * A project's README, as the card, `ls` and the phone's pane show it: `~/projects/<folder>/<slug>/README`. Here and not in fs.ts,
+ * whose tree holds every text file (the mentions légales' included), so the phone's project page doesn't load the tree to name it.
+ */
+export const readmePath = (project: Project) => `~/projects/${project.folder}/${project.slug}/README`;

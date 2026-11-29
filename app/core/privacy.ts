@@ -3,6 +3,13 @@
 
 import { CONTACT_EMAIL, type Span, type TextFile } from "./studio";
 
+/**
+ * Who the data's controller is, by name (GDPR art. 13: the controller's identity): "Jellycat Studio" is nobody's legal name while the
+ * publisher has no registered business. The user's answer, 29 Nov 2026: "Full name in the notice (Recommended)", his name and
+ * nothing else of him (no address, no phone).
+ */
+export const CONTROLLER = "Maxime Blanc";
+
 /** The company that sends the form's e-mail (docs/phase-2.md, Q1). */
 export const PROCESSOR = "Resend";
 
@@ -42,13 +49,15 @@ export const HOST_LOG_DAYS = 30;
 export const AUTHORITY = "the CNIL, France's data protection authority";
 
 /**
- * Who receives what, why and on what basis, who sends it, from where, under what safeguard and for how long it is kept, what the
- * host sees and keeps, then where to see, correct, delete or object, and who else hears a complaint. The basis, the safeguard,
- * the host's logs and the CNIL are the user's answers to N1's questions (Q8).
+ * Who receives what and who the controller is, why and on what basis, who sends it, from where, under what safeguard and for how
+ * long it is kept, what the host sees and keeps, then where to see, correct, delete or object, and who else hears a complaint. The
+ * basis, the safeguard, the host's logs and the CNIL are the user's answers to N1's questions (Q8); the controller's name is the
+ * answer of 29 Nov 2026 (`CONTROLLER`).
  */
 export const PRIVACY_NOTICE: TextFile = [
   [
     "Jellycat Studio receives your name, email and message to answer you. ",
+    `The controller is ${CONTROLLER}. `,
     "The legal basis is the studio's interest in answering messages sent to it. ",
     `${PROCESSOR}, a US company, sends them from ${SENDING_REGION} and keeps them ${RETENTION_DAYS} days in the US, `,
     `under ${SAFEGUARD}. `,
@@ -56,4 +65,31 @@ export const PRIVACY_NOTICE: TextFile = [
     `${HOST}, which hosts this site, sees each request's IP address and keeps the site's logs ${HOST_LOG_DAYS} days, also under those clauses.`,
   ],
   ["To see, correct or delete your data, or to object to its use, write to ", email, `. You can also complain to ${AUTHORITY}.`],
+];
+
+/** `SENDING_REGION`, `SAFEGUARD` and `AUTHORITY` as the French notice says them: each changes with its English (a test pairs them). */
+export const SENDING_REGION_FR = "l'Irlande";
+export const SAFEGUARD_FR = "les clauses contractuelles types de l'UE";
+export const AUTHORITY_FR = "la CNIL";
+
+/**
+ * The notice in French, for the French mentions légales (app/core/legal.ts): the same facts, line for line, from the same constants.
+ * "intérêt légitime" is the GDPR basis's French name where the English says "the studio's interest". A translation of the user's
+ * approved words, which the user reads and approves in turn (the mentions légales card, 29 Nov 2026).
+ */
+export const PRIVACY_NOTICE_FR: TextFile = [
+  [
+    "Jellycat Studio reçoit votre nom, votre e-mail et votre message pour vous répondre. ",
+    `Le responsable du traitement est ${CONTROLLER}. `,
+    "La base légale est l'intérêt légitime du studio à répondre aux messages qu'on lui envoie. ",
+    `${PROCESSOR}, une société américaine, les envoie depuis ${SENDING_REGION_FR} et les conserve ${RETENTION_DAYS} jours aux États-Unis, `,
+    `sous ${SAFEGUARD_FR}. `,
+    "La boîte de réception du studio les garde le temps de l'échange. ",
+    `${HOST}, qui héberge ce site, voit l'adresse IP de chaque requête et garde les journaux du site ${HOST_LOG_DAYS} jours, sous ces mêmes clauses.`,
+  ],
+  [
+    "Pour consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, écrivez à ",
+    email,
+    `. Vous pouvez aussi adresser une réclamation à ${AUTHORITY_FR}.`,
+  ],
 ];

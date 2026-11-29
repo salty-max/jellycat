@@ -6,6 +6,7 @@ import { ProjectInfo } from "./apps/project-info";
 import { ProjectReadme, StudioReadme } from "./apps/readme-windows";
 import { TerminalApp } from "./apps/terminal";
 import { LabApp } from "../lab/lab-app";
+import { LegalWindow } from "../legal/legal-window";
 import { ViewerWindow } from "../viewer/viewer-window";
 
 /** What every app in a window is given: its window's id, then the `props` it was opened with (typed by the app itself). */
@@ -23,6 +24,7 @@ export const REGISTRY: Record<string, AppComponent> = {
   folder: FolderWindow,
   lab: LabApp,
   info: ProjectInfo,
+  legal: LegalWindow,
   "project-readme": ProjectReadme,
   readme: StudioReadme,
   panel: ControlPanel,

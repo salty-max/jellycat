@@ -120,7 +120,7 @@ async function open({ later = false }: { later?: boolean } = {}) {
   };
 }
 
-/** A page at its desktop: a load that played out (the boot is 3118 ms). */
+/** A page at its desktop: a load that played out (the boot is 3124 ms). */
 async function desktop(page: Awaited<ReturnType<typeof open>>) {
   await page.run(4000);
   expect(page.layout()).toBe("desktop");

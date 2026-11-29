@@ -34,7 +34,7 @@ test("it is hidden from screen readers and takes no clicks, and the page's name 
   expect(getByRole("heading", { name: "Jelly-OS 1.0" })).toBeInTheDocument();
 });
 
-test("a load goes through the dark, the warm-up and the log, then ends once at 3118 ms, holding the log", () => {
+test("a load goes through the dark, the warm-up and the log, then ends once at 3124 ms, holding the log", () => {
   const { container, onDone, onCovered } = setup();
   play(100);
   expect(layer(container)).toHaveAttribute("data-boot", "dark");
@@ -62,7 +62,7 @@ test("the log is one block of inline text: no block per line", () => {
   expect(log.querySelector("div,p,br")).toBeNull();
 });
 
-test("a restart is covered once the picture has closed, then ends at 3638 ms", () => {
+test("a restart is covered once the picture has closed, then ends at 3644 ms", () => {
   const { onCovered, onDone } = setup("restart");
   play(500);
   expect(onCovered).not.toHaveBeenCalled();

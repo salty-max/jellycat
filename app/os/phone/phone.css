@@ -324,3 +324,9 @@
   padding-top: 14px;
   padding-bottom: 20px;
 }
+/* The OS's name on the left, the mentions légales' link on the right. */
+.ph-ft-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}

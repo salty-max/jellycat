@@ -114,7 +114,7 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
       onFocusCapture={() => focus(id)}
     >
       <div className="window-bar" role="group" tabIndex={0} aria-label={`${win.title}: arrows move, Shift and arrows resize`} onPointerDown={dragTitle} onKeyDown={keyTitle}>
-        <span id={titleId} className="window-title">
+        <span id={titleId} className="window-title" lang={win.titleLang}>
           {win.title}
         </span>
         <span className="window-boxes">

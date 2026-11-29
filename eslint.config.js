@@ -49,6 +49,7 @@ export default tseslint.config(
             "^vw(-|$)",
             "^menubar(-|$)",
             "^rd(-|$)",
+            "^lg(-|$)",
             "^ph(-|$)",
             "^ctl(-|$)",
             "^dlg(-|$)",

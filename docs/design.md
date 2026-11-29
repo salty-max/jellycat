@@ -98,10 +98,11 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 
 ## Desktop
 
-- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, Control Panel), File, Edit, View, Special,
+- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, Mentions légales, Control Panel), File, Edit, View, Special,
   Window, and the clock on the right (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). An item that can't act
   now is shown in the dim ink, not hidden.
-  - The cat menu: About (a dialog naming the OS, its version and the studio) and Control Panel. File: Open and Get Info (the selected
+  - The cat menu: About (a dialog naming the OS, its version and the studio), Mentions légales (their window, see Mentions légales)
+    and Control Panel. File: Open and Get Info (the selected
     icon; Get Info for a project only) and Close Window (the front window). Edit is all dim. View: by Icon and by Name, the front folder
     window's view checked, dim when no folder is in front. Special: the three phosphors, CRT effects (scanlines and glow on, or every effect off), Dither
     pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the open windows in the order they opened, the front one checked.
@@ -178,9 +179,9 @@ The first load in a tab and every Restart play an old-school start-up over the t
 in `docs/boot-plan.md`). Its code is `app/os/boot/`, a chunk of its own that a wide screen fetches with the desktop's; a phone never
 asks for it and has no boot.
 
-- **The sequence.** From a page load, 3118 ms after the page has hydrated: the first paint is the dark tube and stays so until then
-  (the user chose the dark tube and the full power-on, "(a) Dark tube, full power-on"); dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the desktop. No boot
-  screen after the log: if the desktop's code isn't there yet the log holds, complete, on the dark tube until it is. From Restart, 3638
+- **The sequence.** From a page load, 3124 ms after the page has hydrated: the first paint is the dark tube and stays so until then
+  (the user chose the dark tube and the full power-on, "(a) Dark tube, full power-on"); dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2164 ms); the desktop. No boot
+  screen after the log: if the desktop's code isn't there yet the log holds, complete, on the dark tube until it is. From Restart, 3644
   ms: the picture, the desktop or the shut-down screen, closes to a bright line and the line to a dot first (520 ms), then the same. A
   restart swaps the desktop for the dark boot screen while the tube is dark, under the cover.
 - **When.** Once per visit in a tab, read from the load and with nothing stored (`app/os/boot/policy.ts`): the load that starts the
@@ -268,7 +269,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   be loaded`.
 - Previous and Next: the neighbouring projects in the data's order, two framed buttons (1px, the hard 3px shadow, 56px tall at
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
-- The footer, on every page: `Jelly-OS 1.0` in the dim tone under a 1px rule.
+- The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and `Mentions légales` on the right, an underlined link in
+  the dim tone to `/mentions-legales`, under a 1px rule.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
   1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel`, and a close box: the desktop's glyph in a dark square, a 44×32
   target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker) and Sound (`On`) in 44px rows;
@@ -492,6 +494,35 @@ notice, Send the column's width less its shadow (56px tall, 1px frame, the hard 
 and the state under it (24px tall at least, so the page doesn't jump). The home page ends with a Contact section: a title bar like a
 folder's with the envelope inverted, one card (`Contact`, `Email`, the line) linking to `/contact`. `/contact` is prerendered, in the
 sitemap and has a preview image like every page.
+
+## Mentions légales
+
+What the law asks a site to show about who publishes it and who hosts it, and the contact form's privacy notice with them. The words
+are `app/core/legal.ts`'s, from one set of facts:
+
+- Today the publisher is a private individual with no registered business (LCEN art. 1-1 II): the page says so, says the host holds
+  the publisher's identity, gives the e-mail, the host's name and address, and the personal data. No address, phone or publication
+  director of the publisher's. The day the EI is registered only the facts change (its name with `EI`, the domicile, the
+  phone, the RNE and SIREN, the VAT number if any): the page then names the publication director and gives the host's phone, `-`
+  as Vercel publishes none.
+- The personal data: the privacy notice from `app/core/privacy.ts` (the English approved, its French translated from the same
+  constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone.
+- French first, the English after it, each in its own `lang` (the root stays `en`); the page's name, `Mentions légales`, carries
+  `lang="fr"` wherever it shows (the menu item, Jelly HD's item, the window's title, the footer's link, the `h1`). Drawn as a README is (see Readme): each notice's
+  title an `h2` with its `#`, its headings `h3` with their `##`, the marks dim; a heading's lines follow it one under the other, with
+  no blank line between them; the English a blank line under the French. The e-mail is a mailto link.
+- An address or a phone is on this page alone: the page's description names what it holds ("l'éditeur, l'hébergeur et les données
+  personnelles") and none of it, so neither the meta nor the preview image carries them, and nothing every address loads imports the
+  notices (the page's name is `pages.ts`'s): the phone fetches them with the page, the desktop with its window and its shell.
+- Desktop: the cat menu's `Mentions légales`, under About, and the item of that name in Jelly HD (the doc icon, `Text`, after Readme)
+  open the window `Mentions légales`, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
+  the text takes the focus and Esc closes it. The address `/mentions-legales` opens it over Projects, as `/contact` opens Contact;
+  closing the window the address names goes back to `/`, one opened from the menu or Jelly HD leaves the address as it is.
+- Shell: `~/mentions-legales.txt`, the notices written as a README (`#` titles, `##` headings, a blank line before each); `cat`
+  prints it, `less` pages it, `browse` shows it.
+- Phone: the footer's link on every page. The `/mentions-legales` page: `Mentions légales` as the `h1`, then the notices in the
+  shell's double-bordered pane, `~/mentions-legales.txt` set in its top border and hidden from screen readers, as a project's page
+  shows its README. Prerendered, in the sitemap, with a preview image like every page.
 
 ## Keyboard and motion
 

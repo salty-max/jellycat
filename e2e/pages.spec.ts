@@ -94,7 +94,10 @@ test.describe("on a phone", () => {
     await expect(folders.getByRole("heading", { level: 2 })).toHaveCount(FOLDERS.length);
     // One link a card, named by the project alone.
     await expect(folders.getByRole("listitem").getByRole("link")).toHaveText(PROJECTS.map((project) => project.name));
-    await expect(page.getByRole("contentinfo")).toHaveText("Jelly-OS 1.0");
+    // The footer: the OS's name, and the link to the mentions légales.
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByText("Jelly-OS 1.0")).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Mentions légales" })).toHaveAttribute("href", "/mentions-legales");
   });
 
   test("every project page: the name, the facts and the README's headings", async ({ page }) => {

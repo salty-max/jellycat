@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { readmePath } from "../../core/fs";
+import { readmePath } from "../../core/projects";
 import { FOLDER_NAMES, PROJECTS, type Project } from "../../core/projects";
 import type { Block } from "../../core/readme";
 import { Glyph } from "../icons/icon";

@@ -86,7 +86,7 @@ test.describe("the desktop", () => {
     await pick(page, "File", "Close Window");
     await expect(win(page, "Web")).toHaveCount(0);
 
-    // The desktop's icons: Jelly HD holds the studio's Readme, the Terminal and the Control Panel.
+    // The desktop's icons: Jelly HD holds the studio's Readme, the Mentions légales, the Terminal and the Control Panel.
     await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
     await page.keyboard.press("Enter");
     const hd = win(page, "Jelly HD");
@@ -100,8 +100,17 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(studio).toHaveCount(0);
 
-    // The Terminal takes the focus at its prompt; on an empty line Shift+Tab leaves it, for its Close box.
+    // The Mentions légales, next: their text takes the focus, Esc closes the window and the focus comes back to the item.
     await tabTo(page, hd.getByRole("option", { name: "Readme" }));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const legal = win(page, "Mentions légales");
+    await expect(legal.locator(".app-doc")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(legal).toHaveCount(0);
+    await expect(hd.getByRole("option", { name: "Mentions légales" })).toBeFocused();
+
+    // The Terminal takes the focus at its prompt; on an empty line Shift+Tab leaves it, for its Close box.
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     const terminal = win(page, "Terminal");

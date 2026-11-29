@@ -38,11 +38,11 @@ test.describe("the first load in a tab", () => {
     await page.clock.runFor(700);
     await expect(fx(page)).toHaveAttribute("data-boot", "log");
     await expect(page.locator(".boot-log")).toContainText("Jelly-OS 1.0 tty1");
-    // 1500 ms into the log (it runs 2158): `Starting up` is printed at 1708, so run to it.
+    // 1500 ms into the log (it runs 2164): `Starting up` is printed at 1714, so run to it.
     await page.clock.runFor(1500);
     await page.clock.runFor(300);
     await expect(page.locator(".boot-log")).toContainText("Starting up");
-    // The log ends at 3118 ms and the desktop follows at once: no boot screen between.
+    // The log ends at 3124 ms and the desktop follows at once: no boot screen between.
     await page.clock.runFor(700);
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     await expect(fx(page)).toHaveCount(0);

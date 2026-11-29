@@ -32,7 +32,7 @@ const selected = () => within(left()).getByRole("button", { current: true });
 test("browse opens at ~ with the first entry selected, the titles in the borders and the key bar", async () => {
   await open();
   expect(screen.getByText(/^\[jellycat\] 0:browse\*$/)).toBeInTheDocument();
-  expect(within(left()).getAllByRole("button").map((row) => row.textContent)).toEqual(["projects/", "contact.txt", "README"]);
+  expect(within(left()).getAllByRole("button").map((row) => row.textContent)).toEqual(["projects/", "contact.txt", "mentions-legales.txt", "README"]);
   expect(selected()).toHaveTextContent("projects/");
   expect(screen.getByRole("button", { name: /Enter\s*open/ })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Bksp\s*up/ })).toBeInTheDocument();
@@ -44,6 +44,9 @@ test("j and k move and wrap, the arrows too, and the right pane follows", async 
   expect(selected()).toHaveTextContent("contact.txt");
   expect(right()).toHaveTextContent("Email");
   await user.keyboard("{ArrowDown}");
+  expect(selected()).toHaveTextContent("mentions-legales.txt");
+  expect(right()).toHaveTextContent("Mentions légales");
+  await user.keyboard("j");
   expect(selected()).toHaveTextContent("README");
   await user.keyboard("j");
   expect(selected()).toHaveTextContent("projects/");

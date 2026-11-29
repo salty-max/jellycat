@@ -1,3 +1,4 @@
+import { LEGAL_TITLE } from "../../../core/pages";
 import { projectBySlug } from "../../../core/projects";
 import { useLabRequests } from "../../lab/request";
 import { CHROME, framed, ICON_COLUMN, opening, studioBody } from "../windows/geometry";
@@ -9,6 +10,7 @@ export const ids = {
   contact: "contact",
   folder: (id: FolderId) => `folder:${id}`,
   info: (slug: string) => `info:${slug}`,
+  legal: "legal",
   readme: (slug: string) => `readme:${slug}`,
   viewer: (slug: string) => `viewer:${slug}`,
 };
@@ -56,6 +58,9 @@ export function openLab(request?: { program: string; run: boolean }) {
 /** The Contact window: the form. `/contact` opens it too (page-windows.ts). */
 export const openContact = () => open({ id: ids.contact, app: "contact", title: "Contact", size: framed(540, 440) });
 
+/** The Mentions légales window, a text window the size of a project's Readme's. `/mentions-legales` opens it too (page-windows.ts). */
+export const openLegal = () => open({ id: ids.legal, app: "legal", title: LEGAL_TITLE, titleLang: "fr", size: framed(700, 520) });
+
 /**
  * The windows the desktop starts with (geometry.ts `opening`): the studio's Readme, the Terminal, then Projects in front, in one change
  * (silent, as the desktop's own start is). The Terminal leaves the focus to Projects, whose first folder takes it.
@@ -78,6 +83,7 @@ export function openTarget(target: Target, openProject: (slug: string) => void) 
   else if (target.app === "terminal") openTerminal();
   else if (target.app === "lab") openLab();
   else if (target.app === "contact") openContact();
+  else if (target.app === "legal") openLegal();
   else openControlPanel();
 }
 

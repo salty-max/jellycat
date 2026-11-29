@@ -10,6 +10,7 @@ import { PhoneCrt } from "./crt";
 import { PhoneFooter } from "./footer";
 import { PhoneHeader } from "./header";
 import { PhoneHome } from "./home";
+import { PhoneLegal } from "../legal/legal-page";
 import { PhonePage } from "./page";
 import { PhoneProject } from "./project";
 import { STUDIO_LINE } from "./text";
@@ -225,9 +226,27 @@ describe("the page", () => {
     for (const layer of layers) expect(layer).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("has a footer on its own", () => {
-    render(<PhoneFooter />);
+  it("has a footer on its own: the OS's name and the link to the mentions légales, in French", () => {
+    inRouter(<PhoneFooter />);
     expect(screen.getByText("Jelly-OS 1.0")).toBeInTheDocument();
+    const legal = screen.getByRole("link", { name: "Mentions légales" });
+    expect(legal).toHaveAttribute("href", "/mentions-legales");
+    expect(legal).toHaveAttribute("lang", "fr");
+  });
+
+  it("draws the mentions légales: the name as the h1, then the French and English notices in the pane, its path hidden from readers", () => {
+    inRouter(<PhoneLegal />, "/mentions-legales");
+    const h1 = screen.getByRole("heading", { level: 1, name: "Mentions légales" });
+    expect(h1).toHaveAttribute("lang", "fr");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
+      ["Mentions légales", "fr"],
+      ["Legal notice", "en"],
+    ]);
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
+    const path = screen.getByText("~/mentions-legales.txt");
+    expect(path).toHaveAttribute("aria-hidden", "true");
+    expect(path.parentElement).toHaveClass("ph-pane");
+    for (const link of screen.getAllByRole("link", { name: "max@jellycat.fr" })) expect(link).toHaveAttribute("href", "mailto:max@jellycat.fr");
   });
 
   it("has a CRT layer that is hidden from screen readers and holds no text", () => {

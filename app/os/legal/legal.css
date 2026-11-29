@@ -1,0 +1,8 @@
+/* The mentions légales (docs/design.md Mentions légales), drawn as a README is (app/os/readme/readme.css): the English notice a blank
+   line under the French, and a heading's lines one under the other, with no blank line between them. */
+.lg > * + * {
+  margin-top: 1lh;
+}
+.lg-lines p {
+  margin: 0;
+}

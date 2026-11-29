@@ -83,7 +83,7 @@ describe("the log's script", () => {
   });
 
   test("the mockup's length", () => {
-    expect(script.duration).toBe(2158);
+    expect(script.duration).toBe(2164);
     expect(script.beep).toBeLessThan(script.duration);
   });
 });
@@ -91,18 +91,18 @@ describe("the log's script", () => {
 describe("the timeline", () => {
   const log = logScript(bootFacts(machine), fsWalk());
 
-  test("a load goes dark, warms up and logs, and ends on the log: 3118 ms, no boot screen after it", () => {
+  test("a load goes dark, warms up and logs, and ends on the log: 3124 ms, no boot screen after it", () => {
     const load = buildTimeline("load", log);
     expect(load.segments.map((s) => s.phase)).toEqual(["dark", "on", "log"]);
     expect(load.total).toBe(PHASE_MS.dark + PHASE_MS.on + log.duration);
-    expect(load.total).toBe(3118);
+    expect(load.total).toBe(3124);
     expect(load.covered).toBe(0);
   });
 
-  test("a restart closes the picture first: 3638 ms, covered once it is dark", () => {
+  test("a restart closes the picture first: 3644 ms, covered once it is dark", () => {
     const restart = buildTimeline("restart", log);
     expect(restart.segments.map((s) => s.phase)).toEqual(["off", "dark", "on", "log"]);
-    expect(restart.total).toBe(3638);
+    expect(restart.total).toBe(3644);
     expect(restart.covered).toBe(PHASE_MS.off);
   });
 });

@@ -24,7 +24,7 @@ function Items({ entries }: { entries: readonly Entry[] }) {
         return <Menu.Separator key={index} className="menubar-separator" />;
       case "item":
         return (
-          <Menu.Item key={index} className="menubar-item" disabled={entry.disabled} onClick={entry.onSelect}>
+          <Menu.Item key={index} className="menubar-item" disabled={entry.disabled} onClick={entry.onSelect} lang={entry.lang}>
             {entry.label}
           </Menu.Item>
         );
@@ -39,7 +39,7 @@ function Items({ entries }: { entries: readonly Entry[] }) {
         return (
           <Menu.RadioGroup key={index} value={entry.value} onValueChange={(value) => entry.onChange(value as string)}>
             {entry.options.map((option) => (
-              <Menu.RadioItem key={option.value} value={option.value} className="menubar-item" disabled={entry.disabled} closeOnClick>
+              <Menu.RadioItem key={option.value} value={option.value} className="menubar-item" disabled={entry.disabled} closeOnClick lang={option.lang}>
                 {entry.value === option.value ? <span aria-hidden="true" className="menubar-mark" /> : null}
                 {option.label}
               </Menu.RadioItem>

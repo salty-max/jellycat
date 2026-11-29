@@ -1,5 +1,5 @@
 import type { PageKind } from "../../../core/pages";
-import { ids, openContact, openInfo } from "./launch";
+import { ids, openContact, openInfo, openLegal } from "./launch";
 
 /** The window an address opens on the desktop. */
 export type PageWindow = {
@@ -17,6 +17,7 @@ const PAGE_WINDOWS: Record<PageKind, (params: Params) => PageWindow | undefined>
   home: () => undefined,
   project: ({ slug }) => (slug ? { id: ids.info(slug), open: () => openInfo(slug) } : undefined),
   contact: () => ({ id: ids.contact, open: openContact }),
+  legal: () => ({ id: ids.legal, open: openLegal }),
 };
 
 /** The window this page opens, if any. */

@@ -33,12 +33,12 @@ test("a path is read from the current directory", () => {
 
 test("several names with nothing more in common are listed by name", () => {
   expect(complete("ls projects/", [])).toEqual({ line: "ls projects/", options: ["addons/", "engines/", "tools/", "web/"] });
-  expect(complete("ls ", [])).toEqual({ line: "ls ", options: ["projects/", "contact.txt", "README"] });
+  expect(complete("ls ", [])).toEqual({ line: "ls ", options: ["projects/", "contact.txt", "mentions-legales.txt", "README"] });
 });
 
 test("a shared start is filled in", () => {
   expect(complete("ls projects/web/f", [])).toEqual({ line: "ls projects/web/farseer/", options: [] });
-  expect(complete("open ", [])).toEqual({ line: "open ", options: ["projects/", "contact.txt", "README"] });
+  expect(complete("open ", [])).toEqual({ line: "open ", options: ["projects/", "contact.txt", "mentions-legales.txt", "README"] });
 });
 
 test("a path completes from ~ and from ..", () => {

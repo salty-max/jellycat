@@ -41,11 +41,11 @@ test("help lists the commands, view included", () => {
 });
 
 test("ls lists directories first, project names as links", () => {
-  expect(words(go("ls").lines)).toEqual(["projects/  contact.txt  README"]);
+  expect(words(go("ls").lines)).toEqual(["projects/  contact.txt  mentions-legales.txt  README"]);
   const home = go("ls").lines[0];
-  expect(home.map((s) => ("text" in s ? s.text : ""))).toEqual(["projects/", "  ", "contact.txt", "  ", "README"]);
+  expect(home.map((s) => ("text" in s ? s.text : ""))).toEqual(["projects/", "  ", "contact.txt", "  ", "mentions-legales.txt", "  ", "README"]);
   expect(home[0]).toEqual({ kind: "command", text: "projects/", command: "cd projects && ls" });
-  expect(home[4]).toEqual({ kind: "command", text: "README", command: "cat README" });
+  expect(home[6]).toEqual({ kind: "command", text: "README", command: "cat README" });
   const web = go("ls projects/web").lines[0];
   expect(web[0]).toEqual({ kind: "project", text: "farseer/", slug: "farseer" });
   const hundo = go("ls projects/web/hundo").lines[0];

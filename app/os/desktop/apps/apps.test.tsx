@@ -27,6 +27,7 @@ const win = (name: string) => screen.findByRole("dialog", { name });
 /** A project's page, as the layout hands it to the desktop. */
 const projectPage = (slug: string): OsPage => ({ page: "project", params: { slug }, data: { blocks: null } });
 const contactPage: OsPage = { page: "contact", params: {}, data: undefined };
+const legalPage: OsPage = { page: "legal", params: {}, data: undefined };
 const titles = () => Object.values(useWindows.getState().windows).map((window) => window.title);
 
 describe("the desktop's first windows", () => {
@@ -49,11 +50,11 @@ describe("the desktop's first windows", () => {
     for (const name of ["Web", "Addons", "Engines", "Tools"]) expect(within(projects).getByRole("option", { name })).toBeInTheDocument();
   });
 
-  it("opens Jelly HD from its icon, holding Projects, Readme, Terminal, Lab, Contact and Control Panel", async () => {
+  it("opens Jelly HD from its icon, holding Projects, Readme, Mentions légales, Terminal, Lab, Contact and Control Panel", async () => {
     render(<Desktop />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Terminal", "Lab", "Contact", "Control Panel"]);
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Mentions légales", "Terminal", "Lab", "Contact", "Control Panel"]);
   });
 
   it("opens the Lab from its icon and from Jelly HD, one window for both", async () => {
@@ -408,5 +409,48 @@ describe("the Contact window", () => {
     rerender(<Desktop />);
     await waitFor(() => expect(titles()).not.toContain("Hundo Info"));
     expect(within(await win("Contact")).getByLabelText("Message")).toHaveValue("Half a message");
+  });
+});
+
+describe("the Mentions légales window", () => {
+  it("opens from Jelly HD: the French notice, then the English, each in its own language, in the README's headings", async () => {
+    const opened: string[] = [];
+    render(<Desktop onOpenPage={(path) => opened.push(path)} />);
+    await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
+    const item = within(await win("Jelly HD")).getByRole("option", { name: "Mentions légales" });
+    expect(within(item).getByText("Mentions légales")).toHaveAttribute("lang", "fr");
+    await userEvent.dblClick(item);
+    const legal = await win("Mentions légales");
+    expect(within(legal).getByText("Mentions légales", { selector: ".window-title" })).toHaveAttribute("lang", "fr");
+    const notices = within(legal).getAllByRole("heading", { level: 2 });
+    expect(notices.map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
+      ["Mentions légales", "fr"],
+      ["Legal notice", "en"],
+    ]);
+    expect(within(legal).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      "Éditeur",
+      "Hébergeur",
+      "Données personnelles",
+      "Publisher",
+      "Host",
+      "Personal data",
+    ]);
+    expect(within(legal).getAllByRole("link", { name: "max@jellycat.fr" })).toHaveLength(4);
+    expect(within(legal).getByText("Vercel Inc.", { selector: "[lang=fr] p" })).toBeInTheDocument();
+    // The text takes the focus, so the keyboard scrolls it at once; Esc closes the window. The address stays where it was.
+    await waitFor(() => expect(legal.querySelector(".app-doc")).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Mentions légales" })).toBeNull());
+    expect(opened).toEqual([]);
+  });
+
+  it("opens over Projects for the /mentions-legales address, and tells the host when it is closed", async () => {
+    const closed: string[] = [];
+    render(<Desktop route={legalPage} onClosePage={(id) => closed.push(id)} />);
+    expect(await win("Projects")).toBeInTheDocument();
+    const legal = await win("Mentions légales");
+    expect(legal).toHaveAttribute("data-active");
+    await userEvent.click(within(legal).getByRole("button", { name: "Close" }));
+    expect(closed).toEqual([ids.legal]);
   });
 });
