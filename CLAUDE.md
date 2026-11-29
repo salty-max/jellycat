@@ -7,6 +7,9 @@ README has the layout and the scripts, `docs/plan.md` the decisions and the phas
 
 - **The check**: `pnpm check` (lint, typecheck, unit tests, build), through the harness: `bun harness/q.ts check -- bun run check`.
   A change to what the browser shows also runs `pnpm e2e`.
+  e2e and Lighthouse go through the harness's queue too: `bun harness/q.ts --queue e2e -- pnpm e2e`,
+  `bun harness/q.ts --queue lighthouse -- pnpm lighthouse` and `bun harness/q.ts --queue lighthouse-desktop -- pnpm lighthouse:desktop`.
+  Heavy runs from parallel sessions line up behind each other (and behind hundo's) instead of stacking on the machine.
 - **Words on screen come from the project's own repository: its README, or its code where the README is stale.** No taglines,
   jokes, invented numbers or statuses; an unknown fact is `-`; a placeholder says so. System messages stay plain.
 - **Our own OS.** No Fallout, Vault-Tec, RobCo or Pip-Boy names or art; no Apple or Microsoft logos, fonts, icons or sounds.
