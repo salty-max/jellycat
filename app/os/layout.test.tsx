@@ -34,6 +34,7 @@ beforeEach(() => {
   control.chunk.fail = false;
   control.chunk.desktopGate = null;
   sessionStorage.clear();
+  localStorage.clear();
   window.matchMedia = ((query: string) => ({
     matches: query.includes("prefers-reduced-motion") ? control.reduced : control.wide,
     media: query,
@@ -45,9 +46,14 @@ let cleanup = () => {};
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
-async function open({ claimed = false }: { claimed?: boolean } = {}) {
+/**
+ * A page load: the first of a visit in its tab, or with `later` one after another page of the site in the same tab, as the Navigation
+ * API tells them apart (app/os/boot/policy.ts; jsdom has no API of its own).
+ */
+async function open({ later = false }: { later?: boolean } = {}) {
   vi.resetModules();
   // Registered afresh each time, since each test wants a chunk slow, failing or quick on its own.
   vi.doMock("./desktop/desktop", async () => {
@@ -72,7 +78,7 @@ async function open({ claimed = false }: { claimed?: boolean } = {}) {
     await control.chunk.gate;
     return importOriginal();
   });
-  if (claimed) sessionStorage.setItem("jelly-os:booted", "1");
+  vi.stubGlobal("navigation", { currentEntry: { index: later ? 1 : 0 } });
   // A prerendered page has its `[data-layout]` when the module is evaluated: that is what starts the chunks on a wide screen.
   document.body.insertAdjacentHTML("afterbegin", '<i id="prerendered" data-layout="unknown"></i>');
   const testing = await import("@testing-library/react");
@@ -162,11 +168,12 @@ describe("a first load in a tab", () => {
     expect(page.fx()).toBeNull();
   });
 
-  test("claims the tab, so a later load plays no boot and shows the desktop as soon as it is there", async () => {
+  test("stores nothing, and a later load in the tab plays no boot and shows the desktop as soon as it is there", async () => {
     const first = await open();
-    expect(sessionStorage.getItem("jelly-os:booted")).toBe("1");
+    expect(first.fx()).toBe("dark");
+    expect([sessionStorage.length, localStorage.length, document.cookie]).toEqual([0, 0, ""]);
     first.unmount();
-    const later = await open({ claimed: true });
+    const later = await open({ later: true });
     expect(later.fx()).toBeNull();
     await later.run(10);
     expect(later.layout()).toBe("desktop");
@@ -175,7 +182,7 @@ describe("a first load in a tab", () => {
   test("with no boot, the tube waits dark for a slow desktop and wants no time of its own", async () => {
     let release = () => {};
     control.chunk.desktopGate = new Promise<void>((resolve) => (release = resolve));
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await page.run(3000);
     expect(page.layout()).toBe("boot");
     expect(page.fx()).toBeNull();
@@ -184,13 +191,45 @@ describe("a first load in a tab", () => {
     expect(page.layout()).toBe("desktop");
   });
 
+  describe("a prerendered page", () => {
+    // Shown: the tab's history becomes the page's (its index among the site's run of entries), then the event.
+    const shown = (index: number) => {
+      (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation.currentEntry.index = index;
+      Object.defineProperty(document, "prerendering", { configurable: true, value: false });
+      document.dispatchEvent(new Event("prerenderingchange"));
+    };
+    beforeEach(() => Object.defineProperty(document, "prerendering", { configurable: true, value: true }));
+    afterEach(() => void delete (document as { prerendering?: boolean }).prerendering);
+
+    test("plays nothing unseen, and plays the boot once shown as a first visit", async () => {
+      const page = await open();
+      await page.run(4000);
+      expect(page.fx()).toBeNull();
+      expect(page.layout()).toBe("boot");
+      await page.act(async () => shown(0));
+      await page.run(10);
+      expect(page.fx()).toBe("dark");
+    });
+
+    // While prerendering its history is its own (index 0); shown in a tab where the site came first, it reads 1, and that decides.
+    test("shown as a later load in the tab, shows the desktop with no boot", async () => {
+      const page = await open();
+      await page.run(500);
+      expect(page.layout()).toBe("boot");
+      await page.act(async () => shown(1));
+      await page.run(10);
+      expect(page.fx()).toBeNull();
+      expect(page.layout()).toBe("desktop");
+    });
+  });
+
   test("plays none of it under reduced motion", async () => {
     control.reduced = true;
     const page = await open();
     expect(page.fx()).toBeNull();
     await page.run(10);
     expect(page.layout()).toBe("desktop");
-    expect(sessionStorage.getItem("jelly-os:booted")).toBeNull();
+    expect(sessionStorage.length).toBe(0);
   });
 
   test("a key skips it, to the desktop", async () => {
@@ -272,7 +311,7 @@ describe("after a boot that played", () => {
 
 describe("Restart", () => {
   test("closes the picture over the desktop, boots under the dark, and starts the desktop afresh", async () => {
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await desktop(page);
     expect(control.desktopMounts).toBe(1);
     await page.click("restart");
@@ -291,7 +330,7 @@ describe("Restart", () => {
   // Pinned: before the fix, `covered` and `played` ran in one batch and cancelled out, so the desktop was never remounted and its
   // Projects window (opened on mount, after `closeAllWindows()`) stayed shut.
   test("skipped while the picture is still closing still starts the desktop afresh", async () => {
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await desktop(page);
     await page.click("restart");
     await page.run(200);
@@ -317,7 +356,7 @@ describe("Restart", () => {
   });
 
   test("a second Restart while one plays is ignored", async () => {
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await desktop(page);
     await page.click("restart");
     await page.run(100);
@@ -331,7 +370,7 @@ describe("Restart", () => {
   });
 
   test("from the shut-down screen closes the picture over it, then boots", async () => {
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await desktop(page);
     await page.click("shut down");
     expect(page.layout()).toBe("off");
@@ -356,7 +395,7 @@ describe("Restart", () => {
   });
 
   test("on a page that loaded with motion allowed and has since turned reduced motion on plays no boot too", async () => {
-    const page = await open({ claimed: true });
+    const page = await open({ later: true });
     await desktop(page);
     control.reduced = true;
     await page.click("restart");

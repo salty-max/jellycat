@@ -154,9 +154,17 @@ produce. The machine's values are read once, when the boot starts, shown in the 
 
 ## When it plays
 
-- **A page load**: once per tab session. The boot sets `jelly-os:booted` in `sessionStorage` as it starts (a reload mid-boot
-  doesn't replay it); a later load in the same tab plays none and shows the dark tube until the desktop's code is there. A storage that throws (a private
-  window, blocked storage) plays it, as a first visit.
+- **A page load**: once per visit in a tab, with nothing stored. It used to set `jelly-os:booted` in `sessionStorage`; the mentions
+  légales' research found the CNIL's consent exemptions don't clearly cover a flag that is no choice of the visitor's, and the user
+  chose "Replace it, no storage (Recommended)". `policy.ts` reads the load instead: Navigation Timing's type (a reload, Back and
+  Forward play none, a reload mid-boot included) and the Navigation API's index of the page among the site's own run of entries in the
+  tab (0 plays: a fresh tab, a new tab from a link, a link from another site; a later page of the site in the same tab plays none).
+  Without the Navigation API a referrer on the site makes a later load. The case the browser can't tell without storage: a tab that
+  left for another site and comes back by a link or an address plays it again, and without the API a new tab opened from the site's
+  own link plays none. The user's answer on that trade-off: "Accept it (Recommended)". A tab the browser restores or duplicates
+  reports a move back, and plays none. A prerendered page (the browser's guess at the next address) has a history of its own until
+  it is shown, so `layout.tsx` holds the dark tube and decides at `prerenderingchange`. A later load shows the dark tube until the
+  desktop's code is there.
 - **Restart** and the shut-down screen's click: every time.
 - **A window widened past 768x520** (the layout crossing to the desktop): no boot, the dark tube until the desktop is there. A resize isn't
   a start.
@@ -200,8 +208,8 @@ needs noise, which the synth (square and triangle tones) doesn't make. Neither i
 - **`layout.tsx`**: a `sequence` state (`load` or `restart`) mounts `BootSequence` as the last child of the tube, so it keeps its place
   whichever of the boot screen, the shut-down screen and the desktop shows under it. The boot phase ends when the sequence calls
   `onDone` (it ran out, or a key or a click skipped it) instead of at `BOOT_MS`, which stays for the loads that don't play one. The
-  desktop still shows only when both the boot is done and its chunk is there. A page load claims the tab (`policy.ts`, decided once,
-  so a StrictMode double effect can't decide twice). Restart keeps the desktop (or the shut-down screen) mounted for the picture
+  desktop still shows only when both the boot is done and its chunk is there. A page load's decision (`policy.ts`) is taken once,
+  so a StrictMode double effect can't decide twice. Restart keeps the desktop (or the shut-down screen) mounted for the picture
   closing, and swaps it for the boot screen at `onCovered`, when the tube is dark; a skip before that calls `onCovered` first. A
   second Restart while one plays is ignored. Without the boot's code loaded, or under reduced motion, Restart is as it was.
 - **In the tube**, over the boot screen and under the CRT's scanlines (`.boot-fx`, `z-index` 9500 under the overlay's 9999, taking no
@@ -230,7 +238,7 @@ FCP 0.25 to 0.29 s, LCP (the throttled estimate) 0.74 to 0.76 s, SI 1.9 s, TBT 0
 Before the boot (Lighthouse's desktop preset, `/`): FCP 0.2 s, LCP 0.2 s, SI 1.0 s (0.97), TBT 0, CLS 0, performance 1.00.
 
 Measured with the boot built (`pnpm lighthouse:desktop`, three runs each of `/`, `/projects/hundo` and `/contact`; the boot played in
-each, a fresh profile having no tab claimed): performance 1.00, accessibility, best practices and SEO 1.00, FCP 0.2 to 0.3 s, **LCP
+each, a fresh profile, each load a first visit): performance 1.00, accessibility, best practices and SEO 1.00, FCP 0.2 to 0.3 s, **LCP
 0.2 to 0.3 s** (the boot screen's `h1`, render delay under 70 ms), SI 0.5 s, TBT 0, **CLS 0**. The phone preset (`pnpm lighthouse`)
 never shows the desktop or fetches the boot: `/` and `/contact` 1.00, `/projects/hundo` 0.93 to 0.94 with LCP 3.1 s, a screenshot,
 which the boot doesn't touch.
@@ -282,19 +290,21 @@ is (a bright band passing down once, 0.5 s, the text visible all along, none und
   in MB; the clock in the shell's `date` format; the banner equal to the shell's own; the walk's totals computed from `HOME`; the
   projects and the Lab from their data; no line saying OK or passed); the script (the first painted text is one character, the
   count rewritten in place, 2158 ms); the timelines (3118 and 3638 ms); `bootFrame` at chosen times (each phase, the closing picture,
-  the settling glow, the end); the policy (the first load claims the tab, a claimed tab doesn't, throwing storage plays); the
+  the settling glow, the end); the policy (each kind of load, with and without the Navigation API, the trade-off's case included, and nothing written); the
   component (hidden from screen readers, nothing focusable, the page's `h1` stays, one block of inline text, the phases and the total
   on a fake clock, `onCovered` and `onDone` once each, the beep once, a key or a click skips, a lone modifier, a shortcut, a held key and an
-  event from before it mounted don't, nothing listens once unmounted).
+  event from before it mounted don't, nothing listens once unmounted). The layout (`app/os/layout.test.tsx`): a first load stores
+  nothing, a later one plays none; a prerendered page plays nothing until it is shown, then decides by the index it has once shown.
 - **Stories** (`boot-sequence.stories.tsx`): the layers at the moments the sequence passes through (the picture closing, a dot, a
   line, the raster opening, the log's banner, the walk and its end), each under every phosphor, so the story
   tests' axe runs on them.
 - **E2E** (`boot.spec.ts`): a first load goes dark, on, log, desktop, by the page's clock, with its phases in order; the layer
   is `aria-hidden`, holds nothing focusable, and the page's `h1` is there all along; a key and a click skip; a reload in the same
-  tab doesn't play; the last LCP entry is the boot screen's `h1` and no layout shift; reduced motion plays none of it, on a load or on
+  tab doesn't play, nor does a full load of another page of the site or Back from another site, while a new tab from the site, a
+  link from another site and a tab that left and came back by a link do, and nothing is stored; the last LCP entry is the boot screen's `h1` and no layout shift; reduced motion plays none of it, on a load or on
   Restart; Restart (and the shut-down screen's click) closes the picture, goes through the phases and comes back to the desktop with
   its windows closed, a key skipping it; a phone has none and never fetches its code. The other specs start as a later load in their
-  tab (`fixtures.ts`), so they don't each wait for a boot; the two that restart skip it with a key.
+  tab (`fixtures.ts`: the page opens `/robots.txt` first), so they don't each wait for a boot; the two that restart skip it with a key.
 - **Lighthouse**: both presets, with `cumulative-layout-shift` at most 0 and, on the desktop's, `largest-contentful-paint` at most
   1000 ms added to `lighthouserc*.json`.
 

@@ -4,7 +4,7 @@ import { banner } from "../../core/shell";
 import { GERO_VERSION } from "../../lab/gero";
 import { BANNER, bootFacts, fsWalk, walkText, type Machine } from "./facts";
 import { bootFrame } from "./frame";
-import { BOOTED_KEY, claimLoadBoot } from "./policy";
+import { bootsOnLoad, readLoadSignals, type LoadSignals } from "./policy";
 import { logScript, logSpans } from "./script";
 import { buildTimeline, PHASE_MS } from "./timeline";
 
@@ -171,33 +171,46 @@ describe("a frame", () => {
 });
 
 describe("when it plays", () => {
-  const storage = (initial: Record<string, string> = {}, throws = false) => {
-    const data = { ...initial };
-    return {
-      getItem: (key: string) => {
-        if (throws) throw new Error("blocked");
-        return data[key] ?? null;
-      },
-      setItem: (key: string, value: string) => {
-        if (throws) throw new Error("blocked");
-        data[key] = value;
-      },
-    };
-  };
+  const SITE = "https://jellycat.fr";
+  // Each case as the system Chrome reported it on a two-origin probe (Navigation Timing's type, the Navigation API's index, the referrer).
+  const load = (signals: Partial<LoadSignals>): LoadSignals => ({ referrer: "", origin: SITE, ...signals });
 
-  test("the first load in a tab does, and claims the tab", () => {
-    const tab = storage();
-    expect(claimLoadBoot(tab)).toBe(true);
-    expect(tab.getItem(BOOTED_KEY)).toBe("1");
-    expect(claimLoadBoot(tab)).toBe(false);
+  test.each([
+    ["a fresh tab (an address typed, a bookmark)", load({ type: "navigate", index: 0 }), true],
+    ["a reload", load({ type: "reload", index: 0 }), false],
+    ["a full load from a link on the site, in the same tab", load({ type: "navigate", index: 1, referrer: `${SITE}/` }), false],
+    ["an address typed again in the same tab", load({ type: "navigate", index: 1 }), false],
+    ["a new tab opened from a link on the site", load({ type: "navigate", index: 0, referrer: `${SITE}/` }), true],
+    ["a link from another site, in a fresh tab", load({ type: "navigate", index: 0, referrer: "https://elsewhere.test/" }), true],
+    ["Back from another site", load({ type: "back_forward", index: 1, referrer: `${SITE}/` }), false],
+    // The trade-off the user accepted (docs/boot-plan.md, When it plays): the site's run starts again after another site's pages.
+    ["a tab that left for another site and comes back by a link", load({ type: "navigate", index: 0, referrer: "https://elsewhere.test/" }), true],
+  ])("%s: %s", (_case, signals, plays) => {
+    expect(bootsOnLoad(signals)).toBe(plays);
   });
 
-  test("a tab already claimed doesn't", () => {
-    expect(claimLoadBoot(storage({ [BOOTED_KEY]: "1" }))).toBe(false);
+  test.each([
+    ["a fresh tab", load({ type: "navigate" }), true],
+    ["a reload", load({ type: "reload" }), false],
+    ["Back", load({ type: "back_forward" }), false],
+    ["a load from a link on the site", load({ type: "navigate", referrer: `${SITE}/projects/hundo` }), false],
+    ["a link from another site", load({ type: "navigate", referrer: "https://elsewhere.test/" }), true],
+    // Without the API a new tab from the site's own link looks like a later load: it plays no boot there.
+    ["a new tab opened from a link on the site", load({ type: "navigate", referrer: `${SITE}/` }), false],
+    ["a browser that gives nothing", load({}), true],
+  ])("without the Navigation API, %s: %s", (_case, signals, plays) => {
+    expect(bootsOnLoad(signals)).toBe(plays);
   });
 
-  test("storage that throws plays it, as a first visit", () => {
-    expect(claimLoadBoot(storage({}, true))).toBe(true);
-    expect(claimLoadBoot(null)).toBe(true);
+  test("a referrer that isn't an address is no page of the site", () => {
+    expect(bootsOnLoad(load({ referrer: "not a url" }))).toBe(true);
+  });
+
+  test("reads the browser's own signals and writes nothing", () => {
+    const stored = [localStorage.length, sessionStorage.length, document.cookie];
+    const signals = readLoadSignals();
+    expect(signals.origin).toBe(location.origin);
+    expect(signals.referrer).toBe(document.referrer);
+    expect([localStorage.length, sessionStorage.length, document.cookie]).toEqual(stored);
   });
 });

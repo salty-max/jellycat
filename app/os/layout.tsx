@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Co
 import { useLocation, useMatches, useNavigate } from "react-router";
 import { BootScreen, ShutDownScreen } from "./boot-screen";
 import type { BootSequenceProps } from "./boot/boot-sequence";
-import { claimLoadBoot } from "./boot/policy";
+import { loadBoots } from "./boot/policy";
 import type { BootMode } from "./boot/timeline";
 import { Crt } from "./crt";
 import type { DesktopProps } from "./desktop/desktop";
@@ -62,9 +62,21 @@ if (wide() && document.querySelector("[data-layout]")) {
   if (!reducedMotion()) loadSequence().catch(() => {});
 }
 
-// Whether this page load plays the boot, decided once: the first load in a tab, not under reduced motion (docs/boot-plan.md).
+// Whether this page load plays the boot, decided once: the first load of a visit in a tab, not under reduced motion
+// (docs/boot-plan.md). Nothing is stored for it.
 let playsOnLoad: boolean | null = null;
-const loadPlays = () => (playsOnLoad ??= !reducedMotion() && claimLoadBoot());
+const loadPlays = () => (playsOnLoad ??= !reducedMotion() && loadBoots());
+
+/**
+ * Whether the page is being prerendered: fetched and run on the browser's guess at the next address, before the visitor asked for
+ * it. Its history is its own until it is shown, so the load can't be read yet, and a boot would play unseen.
+ */
+const prerendering = () => (document as Document & { prerendering?: boolean }).prerendering === true;
+/**
+ * Runs `then` once the prerendered page is shown, on the task after the event: the tab's history has to be the page's by then, and
+ * whether Chrome swaps it in before or after it fires the event is not verified (headless Chrome doesn't prerender).
+ */
+const whenShown = (then: () => void) => document.addEventListener("prerenderingchange", () => void setTimeout(then, 0), { once: true });
 
 /** A field an on-screen keyboard comes up for. */
 const TEXT_FIELD =
@@ -188,6 +200,23 @@ export function OsLayout() {
     // The boot's code, for a Restart on a page that loaded narrow, or with motion reduced and since allowed.
     if (!reducedMotion()) loadSequence().catch(() => {});
     if (playing.current) return () => void (live = false);
+    if (first && prerendering()) {
+      // A prerendered page holds the dark tube and decides once it is shown; `playing` keeps a rerun of this effect from deciding first.
+      playing.current = true;
+      whenShown(() => {
+        if (!playing.current) return;
+        if (loadPlays()) {
+          loadSequence().then(
+            () => playing.current && (setOver(false), setSequence("load")),
+            () => played(),
+          );
+        } else {
+          playing.current = false;
+          setBooted(true);
+        }
+      });
+      return () => void (live = false);
+    }
     if (first && loadPlays()) {
       playing.current = true;
       // Not guarded by `live`: a run of this effect that was cleaned up (StrictMode) leaves the decision to the next, which sees `playing`.

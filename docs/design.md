@@ -183,8 +183,12 @@ asks for it and has no boot.
   screen after the log: if the desktop's code isn't there yet the log holds, complete, on the dark tube until it is. From Restart, 3638
   ms: the picture, the desktop or the shut-down screen, closes to a bright line and the line to a dot first (520 ms), then the same. A
   restart swaps the desktop for the dark boot screen while the tube is dark, under the cover.
-- **When.** Once per tab: the first load claims it (`jelly-os:booted` in `sessionStorage`; storage that throws plays it), so a reload,
-  a page opened from a link in the same tab and moving between the OS's pages don't replay it, and get the dark tube until the desktop is there. Restart
+- **When.** Once per visit in a tab, read from the load and with nothing stored (`app/os/boot/policy.ts`): the load that starts the
+  site's run of pages in the tab plays it (a fresh tab, a new tab from a link, a link from another site), and a reload, Back or
+  Forward (a tab the browser restores or duplicates counts as one), a page opened from a link in the same tab, an address typed again and moving between the OS's pages don't replay it, and
+  get the dark tube until the desktop is there. A tab that left for another site and comes back by a link or an address (not Back)
+  plays it again; without the Navigation API, a new tab opened from the site's own link plays none. A page the browser prerenders
+  holds the dark tube and decides once it is shown, so nothing plays unseen. Restart
   and the shut-down screen's click play it every time. A window widened past 768x520 plays none. Under
   `prefers-reduced-motion` none of it plays, on a load or on Restart.
 - **Skip.** A key or a click ends it at any point once it has started (the boot's code is here, a moment after the page has hydrated), and the desktop shows as soon as its code is there. The key or click is the boot's: it doesn't also reach the desktop under the picture, and a restart skipped before the tube is dark still starts the desktop afresh. A

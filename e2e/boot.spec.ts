@@ -74,6 +74,74 @@ test.describe("the first load in a tab", () => {
     await expect(fx(page)).toHaveCount(0);
   });
 
+  // When it plays, as app/os/boot/policy.ts reads the load (nothing is stored): each case a visitor can reach. Another site is a page
+  // Playwright serves for an origin of its own.
+  const ELSEWHERE = "https://elsewhere.test/";
+  const elsewhere = (page: Page, site: string | undefined) =>
+    page.route(ELSEWHERE, (route) => route.fulfill({ contentType: "text/html", body: `<a href="${site}/">Jellycat</a>` }));
+  const plays = async (page: Page) => {
+    await expect(fx(page)).toHaveAttribute("data-boot", /./);
+    await page.keyboard.press("a");
+    await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
+  };
+  // A page restored from the back/forward cache would run nothing again and have no phases recorded (Playwright's Chrome may run
+  // without the cache, and then Back is a load of type back_forward): none played either way.
+  const playsNone = async (page: Page) => {
+    await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 1500 });
+    expect((await phases(page)) ?? []).toEqual([]);
+  };
+
+  test("stores nothing in the browser for it", async ({ page, context }) => {
+    await page.goto("/");
+    await plays(page);
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, ""]);
+    expect(await context.cookies()).toEqual([]);
+  });
+
+  test("a full load of another of the site's pages, or the address typed again, in the same tab: none", async ({ page }) => {
+    await page.goto("/");
+    await plays(page);
+    await watchPhases(page);
+    await page.goto("/projects/hundo");
+    await playsNone(page);
+    await page.goto("/");
+    await playsNone(page);
+  });
+
+  test("a new tab opened from the site: it plays there", async ({ page, context }) => {
+    await page.goto("/");
+    await plays(page);
+    const [tab] = await Promise.all([context.waitForEvent("page"), page.evaluate(() => void window.open("/projects/hundo", "_blank", "noopener"))]);
+    await plays(tab);
+  });
+
+  test("a link from another site, in a fresh tab: it plays", async ({ page, baseURL }) => {
+    await elsewhere(page, baseURL);
+    await page.goto(ELSEWHERE);
+    await page.getByRole("link", { name: "Jellycat" }).click();
+    await plays(page);
+  });
+
+  test("Back from another site: none", async ({ page, baseURL }) => {
+    await page.goto("/");
+    await plays(page);
+    await elsewhere(page, baseURL);
+    await page.goto(ELSEWHERE);
+    await watchPhases(page);
+    await page.goBack();
+    await playsNone(page);
+  });
+
+  // The trade-off the user accepted (docs/boot-plan.md, When it plays): without storage the browser can't tell this from a first visit.
+  test("a tab that left for another site and comes back by a link: it plays again", async ({ page, baseURL }) => {
+    await page.goto("/");
+    await plays(page);
+    await elsewhere(page, baseURL);
+    await page.goto(ELSEWHERE);
+    await page.getByRole("link", { name: "Jellycat" }).click();
+    await plays(page);
+  });
+
   test("a reload in the same tab doesn't play it again", async ({ page }) => {
     await page.goto("/");
     await expect(fx(page)).toHaveAttribute("data-boot", /./);
@@ -130,7 +198,7 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     await expect(fx(page)).toHaveCount(0);
-    expect(await page.evaluate(() => sessionStorage.getItem("jelly-os:booted"))).toBeNull();
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
   });
 
   test("Restart plays none of it either", async ({ page }) => {
