@@ -87,7 +87,9 @@ test("the header's button opens the Control Panel's sheet, says so, and takes th
   at();
   const button = screen.getByRole("button", { name: "Control Panel" });
   await user.click(button);
-  const sheet = await screen.findByRole("dialog", { name: "Control Panel" });
+  // The press still goes through the sheet's dynamic import (`loadSheet`) and Suspense, even with the module warmed above: on a busy
+  // machine (a full run, 50 workers on 8 cores) that took over the default second, so it gets the wait the other chunked windows' tests have.
+  const sheet = await screen.findByRole("dialog", { name: "Control Panel" }, { timeout: 4000 });
   expect(button).toHaveAttribute("aria-expanded", "true");
   await cancelDialog(sheet);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
