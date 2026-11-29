@@ -6,6 +6,7 @@ import { useSoundGesture } from "./os/sound/sound";
 import { NOSCRIPT_CSS, OsLayout } from "./os/layout";
 import { showsOs } from "./os/os-route";
 import { NotFoundScreen } from "./os/not-found-screen";
+import { BrandMarkSprite } from "./brand/mark";
 import type { Route } from "./+types/root";
 import "@fontsource/vt323";
 import vt323Latin from "@fontsource/vt323/files/vt323-latin-400-normal.woff2?url";
@@ -39,6 +40,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </noscript>
       </head>
       <body>
+        <BrandMarkSprite />
         {children}
         <ScrollRestoration />
         <Scripts />

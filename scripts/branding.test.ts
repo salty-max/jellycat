@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { expect, test } from "vitest";
@@ -73,3 +76,43 @@ test("bookmark artwork exists at its declared sizes and the maskable mark fits t
   expect(outside).toBe(0);
   expect(marked).toBeGreaterThan(1000);
 });
+
+// Text is compared exactly. A raster (PNG, ICO) is compared by its pixels within two steps a channel: another machine's libvips may round an
+// edge pixel differently, and its zlib may deflate to other bytes, without the picture being any different.
+async function same(path: string, committed: Buffer, made: Buffer): Promise<boolean> {
+  if (committed.equals(made)) return true;
+  if (path.endsWith(".png")) {
+    const [a, b] = await Promise.all([committed, made].map((png) => sharp(png).raw().toBuffer({ resolveWithObject: true })));
+    return a!.info.width === b!.info.width && a!.info.height === b!.info.height && a!.info.channels === b!.info.channels && a!.data.every((v, i) => Math.abs(v - b!.data[i]!) <= 2);
+  }
+  if (path.endsWith(".ico")) return committed.length === made.length && committed.every((v, i) => Math.abs(v - made[i]!) <= 2);
+  return false;
+}
+
+test("the committed assets are what pnpm branding makes now", async () => {
+  // A changed phosphor colour, mark or exporter that was not followed by `pnpm branding` leaves these behind.
+  const out = await mkdtemp(join(tmpdir(), "branding-"));
+  try {
+    execFileSync(process.execPath, ["scripts/branding.mjs"], { cwd: fileURLToPath(root), env: { ...process.env, BRANDING_OUT: out }, stdio: "pipe" });
+    const stale: string[] = [];
+    let compared = 0;
+    const walk = async (dir: string): Promise<void> => {
+      for (const entry of await readdir(join(out, dir), { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) await walk(path);
+        else {
+          compared++;
+          const made = await readFile(join(out, path));
+          const committed = await read(path).catch(() => undefined);
+          if (!committed || !(await same(path, committed, made))) stale.push(path);
+        }
+      }
+    };
+    await walk("branding");
+    await walk("public");
+    expect(compared).toBeGreaterThan(60);
+    expect(stale, "stale: run pnpm branding and commit the result").toEqual([]);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+}, 60_000);

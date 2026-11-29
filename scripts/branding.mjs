@@ -8,8 +8,10 @@ import { BRAND_MARK, brandSvg } from "../app/brand/art.ts";
 import { STUDIO_NAME } from "../app/core/studio.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const kit = join(root, "branding");
-const web = join(root, "public");
+// Inputs are read from the repository; BRANDING_OUT sends the outputs elsewhere (the freshness test compares them with the committed ones).
+const out = process.env.BRANDING_OUT ?? root;
+const kit = join(out, "branding");
+const web = join(out, "public");
 const css = await readFile(join(root, "app/app.css"), "utf8");
 const themes = {};
 for (const name of ["green", "amber", "white"]) {
