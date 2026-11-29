@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // browse in the desktop's Terminal (app/os/shell/browse): keys and clicks, a README paged from it, and q back to the prompt.
 test("browse: move, open a README and page it, q back to browse, q back to the prompt", async ({ page }, info) => {

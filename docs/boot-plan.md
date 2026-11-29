@@ -1,0 +1,238 @@
+# Boot
+
+The desktop's boot was a still screen: the cat at 4x, `Jelly-OS 1.0` as the page's `h1`, `Starting up` in the dim tone, held at least
+1.3 s from the first paint while the desktop's chunk loads (`app/os/layout.tsx`, `BOOT_MS`). Before Phase 3 the user wanted a real
+old-school boot animation. This is the plan, the user's answers, and what was built from them; the rules it left are in
+[design.md](design.md#boot).
+
+The mockup is [`mockups/boot.html`](../mockups/boot.html): one file that plays at real speed, with Replay, Pause, a frame back or
+forward (16.7 ms), a phase back or forward and a scrubber, three sequences (A, B, C), each from a page load or from Special >
+Restart, three lengths, the three phosphors, reduced motion and sound. A click or a key in the tube skips, as the real one does. Every
+frame is a pure function of the time, as the built one is (`app/os/boot/frame.ts`). The key frames of each run, shot at 1:1 in the
+real Chrome, were in `.cache/boot/shots/` (a PNG per frame, and a strip per run at half size).
+
+## The user's answers (27 Nov 2026)
+
+- **Sequence**: first "do a start up sequence"; asked to confirm, "Full power-on (A)". So A, Cold start, plays on page loads too:
+  dark, a dot, a line, the raster, the boot log, then the desktop, accepting the cut to dark at hydration. Restart does the same.
+- **Length**: "Standard (Recommended)": A's standard timings.
+- **When**: "First load per tab + Restart (Recommended)". Moving between pages doesn't replay it. Any key or click skips.
+- **Phones**: "Nothing (Recommended)".
+- **Sound**: "A beep after the log (Recommended)": with sound on, one short beep when the log ends; Restart keeps its rising tone; a page
+  load stays silent.
+
+## The sequence (A, Cold start)
+
+From a **page load** the prerendered boot screen is the first paint, as it is today, and nothing changes until the page has hydrated
+and the boot's code is there. Then:
+
+| Phase | What the tube shows | Length |
+| --- | --- | --- |
+| Before hydration | The prerendered boot screen, unchanged | the page's own time |
+| Dark | The picture cuts to black (an opaque cover over the boot screen, which stays mounted under it) | 260 ms |
+| On | A dot, the dot stretching into a line, the raster opening from the line, its brightness and the glow settling | 700 ms |
+| Log | The log types out (below) | 2158 ms |
+| Boot screen | The cover goes: the boot screen again | 700 ms |
+| Desktop | As today, once its chunk is there | |
+
+**3818 ms from the hydrated page.** On the desktop preset (a fast line) that is about 4.1 s from the first paint, where the still screen
+showed the desktop at 1.3 s.
+
+From **Special > Restart** (and the shut-down screen's click, which restarts) the picture closes first: Restart closes every window as
+today (`closeAllWindows()`, before `onRestart`), then the picture (the bare desktop, or the shut-down screen) closes to a bright line
+and the line to a dot (520 ms), and the same phases follow, the layout swapping the desktop for the boot screen while the tube is
+dark. **4338 ms from the pick.**
+
+The cut to dark on a page load is the price of A that the plan warned about: on a slow line the visitor sees `Starting up` for a
+second or two, then the screen goes off and comes back on. The user chose it knowing that.
+
+The other two sequences stayed in the mockup as the record: B (the boot screen is the first frame and the log follows, 2.42 s) and C
+(the lines check in under the boot screen, 1.68 s).
+
+## The words
+
+The log, as the mockup prints it (this machine's values):
+
+```
+Jelly-OS 1.0 tty1
+
+Memory      at least 16 GB
+Processors  at least 8
+Screen      1280 x 900
+Clock       Thu Nov 26 2026 23:55:22
+Jelly HD    files 21, directories 25
+Projects    19: web 4, addons 11, engines 1, tools 3
+Lab         gero 0.5.5
+
+Starting up
+```
+
+| Line | Where it comes from |
+| --- | --- |
+| `Jelly-OS 1.0 tty1` | `banner()` in `app/core/shell.ts`, the shell's login's first line |
+| `Memory` | `navigator.deviceMemory`, which the browser rounds down to a power of two and may cap, so the line says "at least" (Chrome reported 16 here, past the old cap of 8). Firefox and Safari have none: `-` |
+| `Processors` | `navigator.hardwareConcurrency`, logical processors, which some browsers cap or lower, hence "at least"; `-` when there is none |
+| `Screen` | `screen.width` x `screen.height`, CSS pixels |
+| `Clock` | the visitor's clock, in the shell's `date` format (`now.toString().slice(0, 24)`) |
+| `Jelly HD` | the file system as `app/core/fs.ts` builds it, walked node by node at boot: the numbers tick up as the walk goes and end at 21 files and 25 directories. The only count on screen, and a real one |
+| `Projects` | `PROJECTS` and `FOLDERS` (`app/core/projects.ts`), in the phone's folder tabs' order |
+| `Lab` | `GERO_VERSION` (`app/lab/gero.ts`), as the Lab's info line prints it. It names the pinned runtime and says nothing about it being loaded, which it isn't |
+| `Starting up` | the boot screen's own line |
+
+No line says OK, passed or done: nothing is tested, so nothing claims to be. No memory test counts up to a number a test didn't
+produce. The machine's values are read once, when the boot starts, shown in the tube and nowhere else: nothing is sent or stored
+(the privacy notice is about the contact form and needs no change). Labels are plain system words; the rest are the OS's own names.
+
+## When it plays
+
+- **A page load**: once per tab session. The boot sets `jelly-os:booted` in `sessionStorage` as it starts (a reload mid-boot
+  doesn't replay it); a later load in the same tab gets today's still boot screen and its 1.3 s. A storage that throws (a private
+  window, blocked storage) plays it, as a first visit.
+- **Restart** and the shut-down screen's click: every time.
+- **A window widened past 768x520** (the layout crossing to the desktop): today's still boot screen, no animation. A resize isn't
+  a start.
+- **The desktop's chunk failed**: the layout falls back to the phone's page at once, as today, whatever the boot was showing.
+- **Reduced motion**: none of it. The boot screen goes as soon as the desktop is ready, as today, on a page load and on Restart
+  (where the boot screen shows at once and the desktop follows). The flicker rule is unchanged.
+
+## Skip, focus, screen readers
+
+- Any key or click skips, at any point after hydration: `keydown` (a lone Shift, Control, Alt or Meta doesn't count, so browser
+  shortcuts don't skip by accident) and `pointerdown` on the document, listened to only while the boot plays. Nothing is
+  `preventDefault`ed. A skip ends the animation; the desktop then shows as soon as its chunk is there, and until then the still boot
+  screen does. A key before hydration does nothing: there is no script yet, and the boot then plays.
+- The boot takes no focus and has nothing focusable, so it traps nothing; the desktop takes the focus as it does today.
+- The boot screen stays mounted underneath the whole time, untouched, so the page's `h1` stays `Jelly-OS 1.0` in the accessibility
+  tree. The log and every effect layer are `aria-hidden="true"`, with no live region: a screen reader hears the OS's name, not the
+  lines.
+- The warm-up has one brightening as the raster opens (and one as it closes on Restart): one flash, well under WCAG 2.3.1's three
+  a second, and none under reduced motion.
+
+## Sound
+
+Nothing can play during a page load's boot: the `AudioContext` is only made by a click or a key (design.md, Sound), and a first load
+has had none, so the page-load boot is silent by design, sound on or off. (`playCue` never makes the context, so it says nothing
+without one.)
+
+`post` is the one new cue: a short beep (a square at 1175 Hz with a triangle an octave below, 70 ms, the synth's usual envelope),
+played when the log prints `Starting up`, with sound on and the audio woken by an earlier click or key (so, in practice, on Restart,
+where the menu's click woke it; the rising tone plays then as ever). A skipped boot doesn't play it. A CRT's power-on whine or a
+degauss thump would be the most authentic sounds and the worst ones: a 15 kHz whine is painful for those who hear it, and a thump
+needs noise, which the synth (square and triangle tones) doesn't make. Neither is used.
+
+## How it fits the layout and the prerender
+
+- **The prerender doesn't change.** Every page still prerenders the phone's page and the still boot screen, and the CSS picks one
+  before any script. No-script screens still get the phone's page. Nothing the boot shows is in the HTML: it is client-only and
+  mounts after hydration, so the server snapshot (`unknown`) renders exactly what it does today and hydration can't mismatch.
+- **Its code is a chunk of its own** (`app/os/boot/`, `boot-sequence-*.js`), started with the desktop's at `layout.tsx`'s module level,
+  on wide screens only and not under reduced motion, so phones never fetch it. If it arrives after hydration the still boot screen
+  holds until it does, then the cut to dark.
+- **`layout.tsx`**: a `sequence` state (`load` or `restart`) mounts `BootSequence` as the last child of the tube, so it keeps its place
+  whichever of the boot screen, the shut-down screen and the desktop shows under it. The boot phase ends when the sequence calls
+  `onDone` (it ran out, or a key or a click skipped it) instead of at `BOOT_MS`, which stays for the loads that don't play one. The
+  desktop still shows only when both the boot is done and its chunk is there. A page load claims the tab (`policy.ts`, decided once,
+  so a StrictMode double effect can't decide twice). Restart keeps the desktop (or the shut-down screen) mounted for the picture
+  closing, and swaps it for the boot screen at `onCovered`, when the tube is dark; a skip before that calls `onCovered` first. A
+  second Restart while one plays is ignored. Without the boot's code loaded, or under reduced motion, Restart is as it was.
+- **In the tube**, over the boot screen and under the CRT's scanlines (`.boot-fx`, `z-index` 9500 under the overlay's 9999, taking no
+  clicks): an opaque cover, two bars closing the picture, the log (one block of inline text, `aria-hidden`), a brightness layer
+  clipped to the raster's band, and the beam. The effects hold no text; the picture opens and closes by bars and a `clip-path`,
+  never by scaling. For 0.7 s after the raster opens the log's glow is wider (`0 0 8px` settling to the usual `0 0 2px`).
+- **Driving it**: one `requestAnimationFrame` loop sets the time since mount and `bootFrame(timeline, t)`, a pure function (the
+  mockup's `render`), says what the layers show; `data-boot` on the layer names the phase. Playwright's clock fakes
+  `requestAnimationFrame` and `performance.now`, so the e2e test steps it.
+
+## Lighthouse: LCP, CLS and the score
+
+Before the boot (Lighthouse's desktop preset, `/`): FCP 0.2 s, LCP 0.2 s, SI 1.0 s (0.97), TBT 0, CLS 0, performance 1.00.
+
+Measured with the boot built (`pnpm lighthouse:desktop`, three runs each of `/`, `/projects/hundo` and `/contact`; the boot played in
+each, a fresh profile having no tab claimed): performance 1.00, accessibility, best practices and SEO 1.00, FCP 0.2 to 0.3 s, **LCP
+0.2 to 0.3 s** (the boot screen's `h1`, render delay under 70 ms), SI 0.5 s, TBT 0, **CLS 0**. The phone preset (`pnpm lighthouse`)
+never shows the desktop or fetches the boot: `/` and `/contact` 1.00, `/projects/hundo` 0.93 to 0.94 with LCP 3.1 s, a screenshot,
+which the boot doesn't touch.
+
+The first build had CLS 0.0006 to 0.0007 on every page (over the bound of 0): the blinking cursor, one `span` moving right as the
+text grew, was counted as a layout shift. The cursor is now a new element for each place it stands (`key` by the text's length), and
+nothing that was on screen moves. The cut to dark didn't move LCP or CLS.
+
+Lighthouse 12 (in `@lhci/cli` 0.16.1) weighs FCP 10%, SI 10%, LCP 25%, TBT 30% and CLS 25%. A boot that leaves FCP, LCP, TBT and CLS
+where they are can only cost Speed Index, so performance stays at 0.9 or more however long it runs (0.9 + 0.1 x SI's score). If LCP
+moved to the log, it wouldn't: with LCP at 1.2 s and a 4 s boot, the desktop preset scores about 0.89.
+
+**LCP.** Chrome sizes a text block by its first paint and never re-measures it. So the log is one block, its first painted text
+is one character (the banner types out), and every later line is inline text inside it (spans and line breaks, never a block
+per line); the boot screen's `h1`, painted first and never touched, stays the largest contentful paint. Probed in the real Chrome
+(`.cache/boot/lcp-probe/`, a 12-character `h1` at first paint and the log's lines 600 ms later):
+
+| How the lines are written | LCP entries | CLS |
+| --- | --- | --- |
+| a `div` per line | the `h1` at 40 ms, then each wider line up to the last at 1100 ms | 0 |
+| one block, its first text short, the rest appended inline | the `h1` only | 0 |
+| one block in the page from the start, empty, its text written later | the `h1` only | 0 |
+| one block whose first text is a long line | the `h1`, then the block at 620 ms | 0 |
+| a dark cover, then one block typed a character at a time (what is built) | the `h1` only | 0 |
+
+The effect layers hold no text and no image, so they are never candidates. An e2e test keeps it (the last LCP entry after the boot is
+the boot screen's `h1`, and no layout shift), and `lighthouserc.desktop.json` holds LCP at 1000 ms.
+
+**CLS.** Nothing that was on screen moves: the boot screen is never touched, the log sits in an absolutely positioned layer at
+a fixed top-left and only grows downwards into empty tube, the effects are `clip-path` and opacity, the cursor is a new element
+wherever it stands, and the log fits the smallest tube (11 lines of 24px in a 520px screen), so it never scrolls. The wrapper is a
+screen tall from the first paint, as today. Probed: 0 in every case above, and 0 in Lighthouse on all three pages.
+
+**TBT**: one small frame function on `requestAnimationFrame`, no long task.
+
+`lighthouserc.json` and `lighthouserc.desktop.json` gain `cumulative-layout-shift` at `maxNumericValue` 0, and the desktop one
+`largest-contentful-paint` at `maxNumericValue` 1000, so a change that moves LCP onto the log fails CI before it costs the score.
+
+## Phones
+
+No boot. The phone's page is a document: its first paint is its content, its CRT layer is fixed over a page that scrolls, and a
+boot in front of it would hide the content a phone visitor came for and cost the phone preset's LCP (4x CPU throttling, the
+mobile thresholds). If the user wants something on phones, the one thing that costs nothing is a raster sweep over the page as it
+is (a bright band passing down once, 0.5 s, the text visible all along, none under reduced motion); it would be a task of its own.
+
+## Tests
+
+- **Unit** (`app/os/boot/boot.test.ts`, `boot-sequence.test.tsx`): the lines from the facts (`-` for a missing value; memory under 1 GB
+  in MB; the clock in the shell's `date` format; the banner equal to the shell's own; the walk's totals computed from `HOME`; the
+  projects and the Lab from their data; no line saying OK or passed); the script (the first painted text is one character, the
+  count rewritten in place, 2158 ms); the timelines (3818 and 4338 ms); `bootFrame` at chosen times (each phase, the closing picture,
+  the settling glow, the end); the policy (the first load claims the tab, a claimed tab doesn't, throwing storage plays); the
+  component (hidden from screen readers, nothing focusable, the page's `h1` stays, one block of inline text, the phases and the total
+  on a fake clock, `onCovered` and `onDone` once each, the beep once, a key or a click skips, a lone modifier, a shortcut, a held key and an
+  event from before it mounted don't, nothing listens once unmounted).
+- **Stories** (`boot-sequence.stories.tsx`): the layers at the moments the sequence passes through (the picture closing, a dot, a
+  line, the raster opening, the log's banner, the walk and its end, the boot screen again), each under every phosphor, so the story
+  tests' axe runs on them.
+- **E2E** (`boot.spec.ts`): a first load goes dark, on, log, still, desktop, by the page's clock, with its phases in order; the layer
+  is `aria-hidden`, holds nothing focusable, and the page's `h1` is there all along; a key and a click skip; a reload in the same
+  tab doesn't play; the last LCP entry is the boot screen's `h1` and no layout shift; reduced motion plays none of it, on a load or on
+  Restart; Restart (and the shut-down screen's click) closes the picture, goes through the phases and comes back to the desktop with
+  its windows closed, a key skipping it; a phone has none and never fetches its code. The other specs start as a later load in their
+  tab (`fixtures.ts`), so they don't each wait for a boot; the two that restart skip it with a key.
+- **Lighthouse**: both presets, with `cumulative-layout-shift` at most 0 and, on the desktop's, `largest-contentful-paint` at most
+  1000 ms added to `lighthouserc*.json`.
+
+## design.md and plan.md
+
+Changed in the same commit: design.md gains a Boot section (the sequence, when it plays, the skip, screen readers, the layers, the
+log's lines and their sources, the LCP rule) and touches Screen (the glow's one exception), Desktop (Restart, the boot screen),
+Sound (`post`) and Keyboard and motion; plan.md's Decisions gain a Boot line; the README names `os/boot/` and `boot.spec.ts`.
+
+## Where the plan pushed back on "real old school"
+
+Written before the user answered; the user chose A knowing the first of these.
+
+- **The tube warming up from dark on a page load.** It's the most old-school part and it fights the site's rules. The first paint
+  has to be the still boot screen (LCP, the prerender, crawlers, screens without script), so a warm-up from dark can only start
+  after hydration, by switching off a screen the visitor is already looking at. On a slow line that's a second of `Starting up`,
+  then dark, then the warm-up. Put the tube cycle on Restart, where the visitor asked for a restart and nothing is measured.
+- **Counting memory up.** The classic memory count would show numbers no test produced. The log prints what the browser reports,
+  once, and says "at least" because that is all it knows. The one count on screen is the file system, walked for real.
+- **OK and PASSED.** Nothing is tested, so no line claims a result.
+- **Length and frequency.** A portfolio's visitors come for the work, often from a link to a project page. Every load, or a long
+  boot, is patience spent on every visit. Once a tab, skippable at any point, about 2.4 s, and the full cycle on Restart.
+- **Degauss wobble, a curved or rolling picture, the flyback whine.** They warp the text or hurt to hear. None of them.

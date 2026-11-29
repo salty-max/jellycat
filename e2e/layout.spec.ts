@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { FOLDERS, FOLDER_NAMES, PROJECTS, projectBySlug } from "../app/core/projects";
 import { STUDIO_NAME } from "../app/core/studio";
 import { itemCount } from "../app/os/phone/text";

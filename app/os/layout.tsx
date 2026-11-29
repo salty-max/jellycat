@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { useLocation, useMatches, useNavigate } from "react-router";
 import { BootScreen, ShutDownScreen } from "./boot-screen";
+import type { BootSequenceProps } from "./boot/boot-sequence";
+import { claimLoadBoot } from "./boot/policy";
+import type { BootMode } from "./boot/timeline";
 import { Crt } from "./crt";
 import type { DesktopProps } from "./desktop/desktop";
 import { osPage } from "./os-route";
@@ -18,7 +21,7 @@ type LayoutName = "unknown" | "phone" | "boot" | "desktop" | "off";
 type Media = "unknown" | "narrow" | "wide";
 type DesktopComponent = ComponentType<DesktopProps>;
 
-/** The mockup's boot: the boot screen stays at least this long from the first paint, none under reduced motion. */
+/** The boot screen stays at least this long from the first paint when no boot animation plays (a later load in a tab, a window widened past the breakpoint), none under reduced motion. */
 const BOOT_MS = 1300;
 
 // Only the server snapshot ("unknown") renders this wrapper's value, so the rules on it hold until hydration and never after: a wide
@@ -42,9 +45,29 @@ function loadDesktop() {
   desktopChunk ??= import("./desktop/desktop").then((module) => module.Desktop);
   return desktopChunk;
 }
-// On a wide screen the chunk starts with this module, before React hydrates, on a page that draws the OS (its prerendered
-// `[data-layout]`; 404.html has none); a phone never asks for it.
-if (wide() && document.querySelector("[data-layout]")) loadDesktop().catch(() => {});
+
+let Sequence: ComponentType<BootSequenceProps> | null = null;
+let sequenceChunk: Promise<void> | null = null;
+/** The boot animation's code, a chunk of its own: kept once loaded, so a Restart can play it at once. */
+function loadSequence() {
+  sequenceChunk ??= import("./boot/boot-sequence").then((module) => {
+    Sequence = module.BootSequence;
+  });
+  return sequenceChunk;
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// On a wide screen the chunks start with this module, before React hydrates, on a page that draws the OS (its prerendered
+// `[data-layout]`; 404.html has none); a phone never asks for them. Under reduced motion nothing plays, so the boot's isn't asked for.
+if (wide() && document.querySelector("[data-layout]")) {
+  loadDesktop().catch(() => {});
+  if (!reducedMotion()) loadSequence().catch(() => {});
+}
+
+// Whether this page load plays the boot, decided once: the first load in a tab, not under reduced motion (docs/boot-plan.md).
+let playsOnLoad: boolean | null = null;
+const loadPlays = () => (playsOnLoad ??= !reducedMotion() && claimLoadBoot());
 
 /** A field an on-screen keyboard comes up for. */
 const TEXT_FIELD =
@@ -89,7 +112,6 @@ function subscribe(onChange: () => void) {
   };
 }
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // A boot on the page's first wide layout counts from the navigation (the prerendered boot screen was there since the first
 // paint); one after the window crossed the breakpoint, from the crossing.
 let firstLayout = true;
@@ -112,16 +134,40 @@ export function OsLayout() {
   // Special > Restart and Shut Down…: `off` shows the shut-down screen; `boots` counts the starts, so a restart boots again.
   const [off, setOff] = useState(false);
   const [boots, setBoots] = useState(0);
+  // The boot animation playing, over the boot screen (`load`) or over the desktop first (`restart`); `playing` is the same, for the
+  // effect below, which must not start the still boot screen's timer under one.
+  const [sequence, setSequence] = useState<BootMode | null>(null);
+  const playing = useRef(false);
+  // A restart that is skipped before the tube is dark still starts the desktop afresh (its Projects window opens on mount): a new key.
+  const [desktopKey, setDesktopKey] = useState(0);
   // Leaving the wide layout ends its boot (and a shut-down): the next crossing boots again.
   if (bootedFor !== media) {
     setBootedFor(media);
     setBooted(false);
     setOff(false);
+    setSequence(null);
   }
   const restart = useCallback(() => {
+    if (playing.current) return;
+    // The picture closes over what shows now (the desktop, or the shut-down screen); the sequence swaps in the boot screen once it is dark.
+    if (Sequence && !reducedMotion()) {
+      playing.current = true;
+      setSequence("restart");
+    } else {
+      setOff(false);
+      setBooted(false);
+    }
+    setBoots((count) => count + 1);
+  }, []);
+  const covered = useCallback(() => {
     setOff(false);
     setBooted(false);
-    setBoots((count) => count + 1);
+    setDesktopKey((key) => key + 1);
+  }, []);
+  const played = useCallback(() => {
+    playing.current = false;
+    setSequence(null);
+    setBooted(true);
   }, []);
   const shutDown = useCallback(() => setOff(true), []);
 
@@ -129,19 +175,36 @@ export function OsLayout() {
     if (media === "unknown") return;
     const first = firstLayout;
     firstLayout = false;
-    if (media !== "wide") return;
+    if (media !== "wide") {
+      playing.current = false;
+      return;
+    }
     let live = true;
     loadDesktop().then(
       (Desktop) => live && setDesktop({ Desktop }),
       () => live && setDesktop("failed"),
     );
+    // A boot animation is playing, or about to (Restart started one): it ends the boot phase, not this timer.
+    // The boot's code, for a Restart on a page that loaded narrow, or with motion reduced and since allowed.
+    if (!reducedMotion()) loadSequence().catch(() => {});
+    if (playing.current) return () => void (live = false);
+    if (first && loadPlays()) {
+      playing.current = true;
+      // Not guarded by `live`: a run of this effect that was cleaned up (StrictMode) leaves the decision to the next, which sees `playing`.
+      loadSequence().then(
+        // Unless the window crossed the breakpoint meanwhile (that clears `playing`): a widened window keeps the still boot screen.
+        () => playing.current && setSequence("load"),
+        () => played(),
+      );
+      return () => void (live = false);
+    }
     const wait = reducedMotion() ? 0 : Math.max(0, BOOT_MS - (first ? performance.now() : 0));
     const timer = setTimeout(() => live && setBooted(true), wait);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [media, boots]);
+  }, [media, boots, played]);
 
   const layout: LayoutName =
     media === "unknown" ? "unknown" : media === "narrow" || desktop === "failed" ? "phone" : off ? "off" : desktop && booted ? "desktop" : "boot";
@@ -177,8 +240,10 @@ export function OsLayout() {
             {(layout === "unknown" || layout === "boot") && <BootScreen />}
             {layout === "off" && <ShutDownScreen onRestart={restart} />}
             {layout === "desktop" && Desktop && (
-              <Desktop route={route} onOpenPage={openPage} onClosePage={closePage} onRestart={restart} onShutDown={shutDown} />
+              <Desktop key={desktopKey} route={route} onOpenPage={openPage} onClosePage={closePage} onRestart={restart} onShutDown={shutDown} />
             )}
+            {/* Last, so it keeps its place in the tree whichever of the above shows: a restart's sequence outlives the desktop. */}
+            {sequence && Sequence && <Sequence key={boots} mode={sequence} onCovered={covered} onDone={played} />}
           </Crt>
         </main>
       )}

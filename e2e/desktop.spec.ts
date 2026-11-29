@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The desktop's apps (app/os/desktop/apps): the folders, a project's Info window and its README, the Control Panel and the Terminal,
 // and the address that follows them. The desktop is for computers: the phone project skips these.

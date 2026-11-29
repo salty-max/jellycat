@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The screenshot viewer: a window on the desktop (app/os/viewer), a modal dialog on the phone (app/os/phone/viewer-dialog.tsx).
 const shotCount = (page: Page) => page.getByRole("dialog", { name: "Hundo screenshots" }).getByRole("status");

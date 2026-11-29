@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { policy, withPolicy } from "../scripts/csp";
 
 // Every page the build wrote carries its Content-Security-Policy (scripts/csp.ts), and Chrome runs it under that policy without a

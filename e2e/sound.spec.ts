@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Locator, Page } from "@playwright/test";
 
 // Sound (app/os/sound): off by default, saved with the other settings, and no AudioContext before a click or a key, on both layouts.
 

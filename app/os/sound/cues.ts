@@ -12,7 +12,7 @@ type Note = {
 };
 
 /** The cues, one for each thing the system says aloud (docs/design.md Sound). */
-export const CUE_NAMES = ["alert", "open", "close", "up", "down"] as const;
+export const CUE_NAMES = ["alert", "open", "close", "up", "down", "post"] as const;
 export type Cue = (typeof CUE_NAMES)[number];
 
 /**
@@ -32,6 +32,11 @@ export const CUES: Record<Cue, readonly Note[]> = {
   up: [
     { wave: "triangle", freq: 220, to: 880, at: 0, duration: 0.5, gain: 0.7 },
     { wave: "square", freq: 440, to: 1760, at: 0.1, duration: 0.4, gain: 0.15 },
+  ],
+  // The boot log's end: one short beep, a square tone with its octave below, shorter and higher than the alert's.
+  post: [
+    { wave: "square", freq: 1175, at: 0, duration: 0.07, gain: 0.4 },
+    { wave: "triangle", freq: 587, at: 0, duration: 0.07, gain: 0.6 },
   ],
   down: [
     { wave: "triangle", freq: 660, to: 110, at: 0, duration: 0.6, gain: 0.7 },

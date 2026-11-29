@@ -1,6 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
-// prefers-reduced-motion: the desktop's boot screen doesn't wait its 1.3s, the Terminal's typed login doesn't play, and the CRT's
+// prefers-reduced-motion: the desktop's boot screen doesn't wait its 1.3s (the still one a later load in a tab gets, which is what these
+// specs load: e2e/fixtures.ts; the boot animation's own are e2e/boot.spec.ts), the Terminal's typed login doesn't play, and the CRT's
 // flicker never runs (on the phone's page too). Each check runs with the setting and without it, so it also shows the motion is there when allowed.
 
 const layout = (page: Page) => page.locator("[data-layout]");

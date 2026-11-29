@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // Visible focus everywhere: on each main screen, Tab goes round every stop, and each stop must look different focused and not. The
 // test compares pixels, not styles, so a ring that's there but drawn the same as the unfocused state (or hidden) fails. The Terminal's

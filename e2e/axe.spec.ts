@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // axe on whole pages, which the stories' axe never sees: before any script runs, the phone's page and the desktop's boot screen are
 // both in the page (the CSS shows one), where two h1s, a landmark or an id twice would break; then the OS once it's up, and on the

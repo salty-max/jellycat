@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The main screens' accessibility trees, as a screen reader gets them: names, roles, and what the Terminal's log says. A change to any of
 // them shows here first. The clock is fixed, so the status bar's and the menu bar's time don't move.

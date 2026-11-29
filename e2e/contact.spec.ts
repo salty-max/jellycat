@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page, Route } from "@playwright/test";
 import { ELAPSED_FIELD, HONEYPOT_FIELD } from "../app/core/contact";
 
 // The contact form on both layouts, against the production build. scripts/serve.mjs serves files only, so /api/contact is stubbed

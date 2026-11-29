@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Locator, Page } from "@playwright/test";
 
 // The OS with no mouse: every app opened and closed from the keyboard alone, on the desktop and on the phone. Nothing here clicks.
 // Focus moves only by the keys a visitor has (Tab, Shift+Tab, the arrows, Enter, Esc), so each step also proves that what it
@@ -221,6 +222,8 @@ test.describe("the desktop", () => {
     // The shut-down screen is one button: Tab reaches it, Enter restarts.
     await tabTo(page, page.getByRole("button", { name: /has shut down/ }));
     await page.keyboard.press("Enter");
+    // The boot animation plays (about 4.3 s, e2e/boot.spec.ts has it): any key ends it.
+    await page.keyboard.press("Space");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
     await expect(win(page, "Projects")).toBeVisible();
   });

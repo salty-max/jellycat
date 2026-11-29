@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { PAGES } from "../app/core/pages";
 import { FOLDERS, FOLDER_NAMES, PROJECTS } from "../app/core/projects";
 import { PREVIEW_IMAGE, pageImagePath, pageUrl } from "../app/core/site";

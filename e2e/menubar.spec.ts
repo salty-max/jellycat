@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The desktop's menu bar (app/os/desktop/menubar): every menu and item, the keyboard, and Restart and Shut Down. For computers only.
 
@@ -102,6 +103,8 @@ test("Restart closes the windows and boots again", async ({ page }) => {
   await pick(page, "Jelly-OS", "Control Panel");
   await pick(page, "Special", "Restart");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "boot");
+  // The boot animation plays (e2e/boot.spec.ts has it); any key ends it.
+  await page.keyboard.press("Space");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
   await expect(win(page, "Control Panel")).toHaveCount(0);
   await expect(win(page, "Projects")).toBeVisible();
@@ -121,6 +124,8 @@ test("Shut Down... asks first, then shows the shut-down screen, and a click rest
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "off");
   await expect(page.getByText("Jelly-OS has shut down.")).toBeVisible();
   await page.getByRole("button", { name: /has shut down/ }).click();
+  // The boot animation plays (about 4.3 s from the click, e2e/boot.spec.ts has it): any key ends it.
+  await page.keyboard.press("Space");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
   await expect(win(page, "Projects")).toBeVisible();
 });

@@ -53,6 +53,7 @@ export default tseslint.config(
             "^ctl(-|$)",
             "^dlg(-|$)",
             "^ct(-|$)",
+            "^boot(-|$)",
           ],
         },
       ],

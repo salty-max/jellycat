@@ -1,0 +1,336 @@
+<!doctype html><html><head><meta charset="utf-8"><title>boot</title></head><body style="margin:20px;width:1240px;font-family:sans-serif">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<!--
+The boot animation's mockup (docs/boot-plan.md). It plays at real speed; Replay, Pause, a frame back or forward, a phase back or
+forward and the scrubber step through it. Every frame is a pure function of the time (render(t)), so a frame is the same however
+it was reached. Three sequences (A Cold start, B Boot log, C Check-in), each from a page load (the prerendered boot screen first,
+for as long as the page takes to hydrate) or from Special > Restart.
+
+Words: the banner is app/core/shell.ts's banner(), `Starting up` the boot screen's. The machine's lines are what this browser
+reports (navigator.deviceMemory, navigator.hardwareConcurrency, screen.width and height, the clock in the shell's `date` format),
+`-` where it reports nothing; both counts can be rounded down or capped by the browser, so they say "at least". The OS's lines
+are the data's: the file system walked as app/core/fs.ts builds it (21 files, 25 directories, counted node by node), the 19
+projects in their four folders (app/core/projects.ts), gero 0.5.5 (app/lab/gero.ts). No line says OK or passed: nothing is tested.
+
+The tube's structure is the one the plan proposes, because it keeps LCP on the prerendered boot screen: the boot screen stays
+underneath, untouched, the log is one aria-hidden text block whose first painted text is one character, every later line is
+inline text inside it, and the effects (the beam, the flash, the raster's clip) are layers with no text. Nothing is warped: the
+picture opens and closes by clip-path, never by scaling the text.
+-->
+<style>
+.wrap{display:flex;gap:28px;align-items:flex-start}
+.stage{margin:0;width:652px;flex:none;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#555}
+aside{flex:1;font-size:13px;line-height:1.45;color:#333}
+aside h2{font-size:14px;margin:18px 0 6px}
+aside h2:first-child{margin-top:0}
+aside p{margin:0 0 8px}
+aside table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+aside td,aside th{text-align:left;padding:2px 6px;border-bottom:1px solid #e4e4e4;vertical-align:top}
+aside th{font-weight:600}
+aside tr.now td{background:#fff4c2}
+aside code{font-size:12px;background:#f2f2f2;padding:0 3px}
+.ctl{display:grid;grid-template-columns:86px 1fr;gap:6px 10px;align-items:center;color:#333}
+.ctl label{margin-right:12px;white-space:nowrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{font:inherit;padding:3px 10px}
+#scrub{width:100%}
+#status{font:13px/1.4 ui-monospace,monospace;color:#222;min-height:4.2em;white-space:pre-line}
+.strip{display:flex;flex-wrap:wrap;gap:16px;width:2760px}
+.strip figure{margin:0;display:flex;flex-direction:column;gap:4px;font:14px/1.3 sans-serif;color:#333}
+
+/* ---------- the tube: the desktop as mockups/phase-2.html draws it ---------- */
+.jd{--dith:color-mix(in srgb,var(--fg) 20%,var(--bg));position:relative;width:652px;height:480px;border-radius:22px;overflow:hidden;background:var(--bg);color:var(--fg);font:18px/1.1 VT323,monospace;font-variant-ligatures:none;user-select:none;cursor:default;text-align:left;text-shadow:0 0 2px var(--dim);outline:none}
+.jd::after{content:"";position:absolute;inset:0;z-index:9999;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.6) 100%)}
+.jd [hidden]{display:none!important}
+.jd p,.jd h1{margin:0;font:inherit}
+.jd img{image-rendering:pixelated;flex:none}
+.jd button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:72px;height:24px;padding:0 12px;border:1px solid var(--fg);background:var(--bg);color:var(--fg);font:inherit}
+.dim{color:var(--dim)}
+.mbar{position:absolute;top:0;left:0;right:0;height:24px;box-sizing:border-box;display:flex;align-items:stretch;padding:0 10px;border-bottom:1px solid var(--fg);background:var(--bg);z-index:9000}
+.mt{position:relative;display:flex;align-items:center;padding:0 9px}
+.mt.open{background:var(--fg);color:var(--bg);text-shadow:none}
+.clk{margin-left:auto;display:flex;align-items:center}
+.dd{position:absolute;top:23px;left:0;min-width:180px;padding:3px 0;background:var(--bg);color:var(--fg);border:1px solid var(--fg);box-shadow:3px 3px 0 var(--dim)}
+.mi{position:relative;height:21px;display:flex;align-items:center;padding:0 24px;white-space:nowrap}
+.mi.hot{background:var(--fg);color:var(--bg);text-shadow:none}
+.mi.chk::before{content:"";position:absolute;left:9px;top:8px;width:6px;height:6px;background:currentColor}
+.msep{border-top:1px dashed var(--dim);margin:3px 0}
+.desk{position:absolute;inset:24px 0 0 0;background-image:repeating-conic-gradient(var(--dith) 0 25%,transparent 0 50%);background-size:2px 2px}
+.dicons{position:absolute;right:8px;top:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ic{width:88px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ic span{background:var(--bg);padding:0 4px;line-height:18px;text-align:center}
+.win{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;background:var(--bg);border:1px solid var(--fg);box-shadow:3px 3px 0 var(--dim)}
+.tb{flex:none;height:22px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 3px 0 7px;border-bottom:1px solid var(--fg)}
+.win.act .tb{background:var(--fg);color:var(--bg);text-shadow:none}
+.tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.tbc{display:flex;gap:8px}
+.jd .tbc button{min-width:0;width:16px;height:16px;padding:0;background:var(--bg)}
+.win.act .tbc button{border-color:var(--bg)}
+.info{flex:none;display:flex;justify-content:space-between;padding:0 8px;border-bottom:1px solid var(--fg);color:var(--dim)}
+.wb{flex:1;min-height:0;overflow:hidden;padding:10px}
+.grid{display:flex;flex-wrap:wrap;gap:10px 2px;align-content:flex-start}
+.win .ic{width:64px}
+.grip{position:absolute;right:1px;bottom:1px;width:12px;height:12px;background:linear-gradient(135deg,transparent 0 45%,var(--fg) 45% 55%,transparent 55% 70%,var(--fg) 70% 80%,transparent 80%)}
+
+/* ---------- the boot's layers ---------- */
+.content{position:absolute;inset:0}
+.layer{position:absolute;inset:0}
+/* The boot screen, as app/os/boot-screen.tsx draws it: the cat at 4x, the h1, "Starting up" dim. */
+.still{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.still h1{margin-top:10px}
+/* B and A: the self-test log, the shell's 20px on 24px lines, one text block over the boot screen. */
+.log{background:var(--bg);padding:22px 28px;font-size:20px;line-height:24px;white-space:pre}
+/* C: the check-in under the boot screen, one text block of a fixed width so a longer line never moves the others. */
+.chkw{position:absolute;left:0;right:0;top:calc(50% + 82px);display:flex;justify-content:center}
+.ckin{width:49ch;white-space:pre;line-height:22px}
+.cur{display:inline-block;width:.5em;height:1em;vertical-align:-.15em;background:var(--fg);box-shadow:0 0 2px var(--dim)}
+.cur.off{visibility:hidden}
+.log .cur{width:10px;height:20px;vertical-align:-4px}
+/* The effects: layers with no text, under the CRT's scanlines and vignette. */
+.flash{position:absolute;inset:0;background:var(--fg);pointer-events:none;opacity:0}
+.beam{position:absolute;left:50%;top:50%;background:var(--fg);box-shadow:0 0 6px var(--fg),0 0 14px var(--fg);transform:translate(-50%,-50%);opacity:0}
+</style>
+
+<div class="wrap" id="app">
+<figure class="stage">
+<div id="tube" class="jd" tabindex="0" aria-label="Tube: click or press a key to skip" style="--fg:#33ff66;--dim:#1a9c40;--bg:#031208">
+ <div class="content">
+  <div class="layer deskl">
+   <div class="mbar"><div class="mt"><img data-i="cat" data-s="1" alt=""></div><div class="mt">File</div><div class="mt">Edit</div><div class="mt">View</div><div class="mt sp">Special<div class="dd" hidden><div class="mi chk">Green phosphor</div><div class="mi">Amber phosphor</div><div class="mi">White phosphor</div><div class="msep"></div><div class="mi chk">CRT effects</div><div class="mi chk">Dither pattern</div><div class="mi">Sound</div><div class="msep"></div><div class="mi hot">Restart</div><div class="mi">Shut Down...</div></div></div><div class="mt">Window</div><div class="clk" data-clock>21:40</div></div>
+   <div class="desk"><div class="dicons">
+    <div class="ic"><img data-i="disk" data-s="2" alt=""><span>Jelly HD</span></div>
+    <div class="ic"><img data-i="folder" data-s="2" alt=""><span>Projects</span></div>
+    <div class="ic"><img data-i="doc" data-s="2" alt=""><span>Readme</span></div>
+    <div class="ic"><img data-i="term" data-s="2" alt=""><span>Terminal</span></div>
+    <div class="ic"><img data-i="lab" data-s="2" alt=""><span>Lab</span></div>
+    <div class="ic"><img data-i="mail" data-s="2" alt=""><span>Contact</span></div>
+    <div class="ic" style="margin-top:auto"><img data-i="trash" data-s="2" alt=""><span>Trash</span></div>
+   </div>
+   <div class="win act" style="left:16px;top:12px;width:300px;height:168px">
+    <div class="tb"><span class="tt">Projects</span><span class="tbc"><button aria-label="Collapse"><img data-i="min" data-s="1" alt=""></button><button aria-label="Zoom"><img data-i="max" data-s="1" alt=""></button><button aria-label="Close"><img data-i="x" data-s="1" alt=""></button></span></div>
+    <div class="info"><span>4 items</span><span>by Icon</span></div>
+    <div class="wb"><div class="grid">
+     <div class="ic"><img data-i="folder" data-s="2" alt=""><span>Web</span></div>
+     <div class="ic"><img data-i="folder" data-s="2" alt=""><span>Addons</span></div>
+     <div class="ic"><img data-i="folder" data-s="2" alt=""><span>Engines</span></div>
+     <div class="ic"><img data-i="folder" data-s="2" alt=""><span>Tools</span></div>
+    </div></div>
+    <div class="grip"></div>
+   </div></div>
+  </div>
+  <div class="layer still"><img data-i="cat" data-s="4" alt=""><h1>Jelly-OS 1.0</h1><p class="dim">Starting up</p></div>
+  <div class="chkw" aria-hidden="true"><div class="ckin"></div></div>
+  <div class="layer log" aria-hidden="true"></div>
+  <div class="flash"></div>
+ </div>
+ <div class="beam"></div>
+</div>
+<div id="status"></div>
+<input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Time">
+<div class="btns">
+ <button id="b-replay" title="R">Replay</button>
+ <button id="b-play" title="Space">Pause</button>
+ <button id="b-pphase" title="Shift+←">⏮ Phase</button>
+ <button id="b-pframe" title="←">◀ Frame</button>
+ <button id="b-nframe" title="→">Frame ▶</button>
+ <button id="b-nphase" title="Shift+→">Phase ⏭</button>
+ <button id="b-skip">Skip (as a click on the tube)</button>
+</div>
+<div class="ctl">
+ <span>Sequence</span><span><label><input type="radio" name="variant" value="A"> A Cold start</label><label><input type="radio" name="variant" value="B" checked> B Boot log</label><label><input type="radio" name="variant" value="C"> C Check-in</label></span>
+ <span>From</span><span><label><input type="radio" name="start" value="load" checked> A page load</label><label><input type="radio" name="start" value="restart"> Special &gt; Restart</label></span>
+ <span>Length</span><span><label><input type="radio" name="length" value="short"> Short (x0.6)</label><label><input type="radio" name="length" value="standard" checked> Standard</label><label><input type="radio" name="length" value="long"> Long (x1.5)</label></span>
+ <span>Hydration</span><span><label><input type="radio" name="gap" value="250"> 250 ms</label><label><input type="radio" name="gap" value="400" checked> 400 ms</label><label><input type="radio" name="gap" value="1500"> 1.5 s (a slow line)</label></span>
+ <span>Phosphor</span><span><label><input type="radio" name="phosphor" value="green" checked> Green</label><label><input type="radio" name="phosphor" value="amber"> Amber</label><label><input type="radio" name="phosphor" value="white"> White</label></span>
+ <span>Visitor</span><span><label><input type="checkbox" id="reduced"> Reduced motion</label><label><input type="checkbox" id="sound"> Sound on (Restart only: a page load has had no click yet)</label></span>
+</div>
+<figcaption>652x480, the mockups' desktop frame (the real desktop is at least 768x520). Click the tube or press a key in it to skip; the keys in the captions work elsewhere on the page.</figcaption>
+</figure>
+
+<aside>
+<h2>This run</h2>
+<table id="tl"><thead><tr><th>Phase</th><th>Starts</th><th>Lasts</th></tr></thead><tbody></tbody></table>
+<p id="totals"></p>
+<h2>What this machine reports</h2>
+<table id="facts"><tbody></tbody></table>
+<p>Read once, when the run starts, and shown only here: nothing is sent or kept. A browser that doesn't report a value gets
+<code>-</code> (Firefox and Safari have no <code>deviceMemory</code>). Both counts can be rounded down or capped by the browser,
+hence "at least".</p>
+<h2>The sequences</h2>
+<p><b>A Cold start.</b> The tube comes on from dark: a dot, a line, the raster opening, its brightness settling. Then the
+self-test log, then the boot screen, then the desktop. From a page load it has to begin from the prerendered boot screen, so
+the screen cuts to dark when the page hydrates and then warms up: try the 1.5 s hydration to see the boot screen come and go.</p>
+<p><b>B Boot log.</b> From a page load the prerendered boot screen is the first frame and the boot carries on from it:
+<code>Starting up</code>, then the log, then the desktop. However long the page takes to hydrate, nothing comes and goes.
+Restart power-cycles the tube first (the picture closes to a line and a dot, then comes back on), then the same.</p>
+<p><b>C Check-in.</b> The boot screen stays; under it the machine's and the OS's lines check in, one text block of a fixed
+width, then the desktop. Restart shows the boot screen at once, as today, then the same.</p>
+<p>Reduced motion plays none of them: the boot screen until the desktop is ready, as today.</p>
+</aside>
+</div>
+
+<script>
+// ---------- the icons: the grids of app/os/icons/grids.ts, drawn as the other mockups draw them ----------
+const IC={
+disk:['','','','','################','#oooooooooooooo#','#o############o#','#oooooooooooooo#','#oooooooooooooo#','#o##ooooooooooo#','#oooooooooooooo#','################','.##..........##.'],
+folder:['','','.#####..........','#ooooo#.........','################','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','#oooooooooooooo#','################'],
+doc:['','..#########.....','..#ooooooo##....','..#ooooooo#o#...','..#ooooooo####..','..#oooooooooo#..','..#o######ooo#..','..#oooooooooo#..','..#o########o#..','..#oooooooooo#..','..#o#######oo#..','..#oooooooooo#..','..#o########o#..','..#oooooooooo#..','..############..'],
+term:['','################','#oooooooooooooo#','#o############o#','#o#o##########o#','#o##o#########o#','#o#o###oooo###o#','#o############o#','#o############o#','#o############o#','#oooooooooooooo#','################','....########....','...##########...'],
+trash:['','......####......','..############..','..#oooooooooo#..','..############..','...#oooooooo#...','...#oo#oo#oo#...','...#oo#oo#oo#...','...#oo#oo#oo#...','...#oo#oo#oo#...','...#oo#oo#oo#...','...#oo#oo#oo#...','...#oooooooo#...','...##########...'],
+cat:['','..#..........#..','.#o#........#o#.','.#oo########oo#.','.#oooooooooooo#.','#oooooooooooooo#','#oo##oooooo##oo#','#oo##oooooo##oo#','#oooooo##oooooo#','#oooooooooooooo#','.#ooo#oooo#ooo#.','..#ooo####ooo#..','...##oooooo##...','.....######.....'],
+lab:['','.....######.....','......#oo#......','......#oo#......','......#oo#......','.....#oooo#.....','....#oooooo#....','...#oooooooo#...','...##########...','..###o########..','..#########o##..','.##############.','.######o#######.','.##############.'],
+mail:['','','','################','##oooooooooooo##','#o#oooooooooo#o#','#oo#oooooooo#oo#','#ooo#oooooo#ooo#','#oooo#oooo#oooo#','#ooooo####ooooo#','#oooooooooooooo#','#oooooooooooooo#','################']};
+const GL={x:['##....##','###..###','.######.','..####..','..####..','.######.','###..###','##....##'],min:['','','','########','########','','',''],max:['########','########','#......#','#......#','#......#','#......#','#......#','########']};
+function draw(img){const fr=img.closest('.jd'),cs=getComputedStyle(fr),F=cs.getPropertyValue('--fg').trim(),B=cs.getPropertyValue('--bg').trim();
+const n=img.dataset.i,s=+img.dataset.s,m=IC[n]||GL[n],sz=IC[n]?16:8,c=document.createElement('canvas');c.width=c.height=sz*s;const g=c.getContext('2d');
+m.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch==='.')continue;g.fillStyle=ch==='#'?F:B;g.fillRect(x*s,y*s,s,s)}});img.src=c.toDataURL();img.width=img.height=sz*s}
+const PH={green:['#33ff66','#1a9c40','#031208'],amber:['#ffb000','#a86f00','#140b00'],white:['#e8eef8','#8a93a6','#0b0d12']};
+function phosphor(root,name){const [f,d,b]=PH[name];root.style.cssText=`--fg:${f};--dim:${d};--bg:${b}`;root.querySelectorAll('img[data-i]').forEach(draw)}
+
+// ---------- what the log says ----------
+const $=id=>document.getElementById(id);
+// The file system as app/core/fs.ts builds it, walked node by node: ~, README, contact.txt, projects, then each folder and each
+// project's directory and README. The running totals after each node; the last is 21 files, 25 directories.
+const WALK=(()=>{const out=[];let f=0,d=0;const node=k=>{k==='d'?d++:f++;out.push([f,d])};node('d');node('f');node('f');node('d');
+for(const n of [4,11,1,3]){node('d');for(let i=0;i<n;i++){node('d');node('f')}}return out})();
+function facts(){const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;return [
+['Memory',m?(m>=1?`at least ${m} GB`:`at least ${m*1024} MB`):'-'],
+['Processors',c?`at least ${c}`:'-'],
+['Screen',`${screen.width} x ${screen.height}`],
+['Clock',new Date().toString().slice(0,24)],
+['Jelly HD','WALK'],
+['Projects','19: web 4, addons 11, engines 1, tools 3'],
+['Lab','gero 0.5.5']]}
+const count=([f,d])=>`files ${f}, directories ${d}`;
+// A script is a list of events {a (ms from the phase's start), text, dim} and `count` events that rewrite the running total.
+function logScript(F,k){const ev=[];let a=0;const put=(text,dim)=>ev.push({a:Math.round(a),text,dim});
+for(const ch of 'Jelly-OS 1.0 tty1'){put(ch);a+=16*k}
+put('\n\n');a+=110*k;
+for(const [label,value] of F){put(label.padEnd(12),true);a+=80*k;
+ if(value==='WALK'){for(const w of WALK){ev.push({a:Math.round(a),count:count(w)});a+=6*k}put('\n')}else put(value+'\n');a+=70*k}
+put('\n');put('Starting up',true);const beep=Math.round(a);a+=450*k;return {ev,dur:Math.round(a),beep}}
+function checkScript(F,k){const ev=[];let a=120*k;const put=(text,dim)=>ev.push({a:Math.round(a),text,dim});let first=true;
+for(const [label,value] of F.filter(([l])=>l!=='Clock')){put((first?'':'\n')+label.padEnd(11),true);first=false;a+=60*k;
+ if(value==='WALK'){for(const w of WALK){ev.push({a:Math.round(a),count:count(w)});a+=6*k}}else put(value);a+=90*k}
+const beep=Math.round(a);a+=380*k;return {ev,dur:Math.round(a),beep}}
+// The spans a script shows at time u: one block, inline text only.
+function spans(sc,u){const out=[];for(const e of sc.ev){if(e.a>u)break;
+ if(e.count){const last=out[out.length-1];if(last&&last.count)last.text=e.count;else out.push({text:e.count,count:true})}
+ else{const last=out[out.length-1];if(last&&!last.count&&last.dim===e.dim)last.text+=e.text;else out.push({text:e.text,dim:e.dim})}}return out}
+function fill(el,list,cursor){el.replaceChildren(...list.map(s=>{const n=document.createElement('span');if(s.dim)n.className='dim';n.textContent=s.text;return n}));
+ if(cursor!==null){const c=document.createElement('span');c.className='cur'+(cursor?'':' off');el.append(c)}}
+
+// ---------- the sequences ----------
+const SPEED={short:.6,standard:1,long:1.5};
+function build(c,L,C){const k=SPEED[c.length],S=[];let t=0;
+const seg=(id,label,dur,o={})=>{dur=Math.round(dur);S.push({id,label,t0:t,dur,...o});t+=dur};
+if(c.start==='load')seg('pre','Prerendered boot screen, until the page hydrates (no script yet)',c.gap,{fixed:1});
+else seg('menu','Desktop: Special > Restart',700,{fixed:1});
+if(c.reduced){seg('still',c.start==='load'?'Boot screen until the desktop is ready':'Boot screen, then the desktop at once',c.start==='load'?120:300,{fixed:1});seg('end','Desktop',0);return {S,total:t}}
+const V=c.variant;
+if(c.start==='restart'&&V!=='C'){seg('off','Tube off: the picture closes to a line, the line to a dot',520*k);seg('dark','Dark',260*k)}
+if(V==='A'){if(c.start==='load')seg('dark','Cut to dark as the page hydrates',260*k);
+ seg('on','Tube on: a dot, a line, the raster opening',700*k,{reveal:'blank'});seg('log','Self-test log',L.dur,{sc:L});seg('still','Boot screen',700*k)}
+if(V==='B'){if(c.start==='restart')seg('on','Tube on: a dot, a line, the raster opening on the boot screen',1000*k,{reveal:'still'});
+ seg('still','Boot screen: Starting up',260*k);seg('log','Self-test log',L.dur,{sc:L})}
+if(V==='C'){if(c.start==='restart')seg('still','Boot screen (windows closed)',300*k);seg('check','Check-in under the boot screen',C.dur,{sc:C})}
+seg('end','Desktop',0);return {S,total:t}}
+const segAt=(S,t)=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t0)return S[i];return S[0]};
+const ease=x=>x<0?0:x>1?1:1-(1-x)*(1-x);
+const lin=(x,a,b)=>x<=a?0:x>=b?1:(x-a)/(b-a);
+
+// ---------- one frame: everything the tube shows at time t ----------
+function render(root,t,run){const {S,k}=run,s=segAt(S,t),u=t-s.t0,x=s.dur?u/s.dur:1;
+const q=sel=>root.querySelector(sel);
+let show='still',clip=0,beam=null,menu=false,list=null,cursor=null,where=null;
+switch(s.id){
+ case 'pre':case 'still':show='still';break;
+ case 'menu':show='desk';menu=u>s.dur*.35;break;
+ case 'off':{const p=.42;if(x<p){show='desk';clip=50*ease(x/p)}else{show='none';clip=50;const y=(x-p)/(1-p);
+  beam=y<.5?{w:1-.992*ease(y/.5),h:2,o:1}:{w:.008,h:4,o:1-lin(y,.5,1)}}break}
+ case 'dark':show='none';break;
+ case 'on':{show=s.reveal;if(x<.16)beam={w:.008,h:2+3*ease(x/.16),o:ease(x/.16)};else if(x<.4)beam={w:.008+.992*ease((x-.16)/.24),h:2,o:1};
+  else beam={w:1,h:2,o:1-lin(x,.4,.6)};clip=x<.4?50:50*(1-ease((x-.4)/.32));break}
+ case 'log':show='log';where='.log';list=spans(s.sc,u);{const done=u>=s.sc.ev[s.sc.ev.length-1].a;cursor=done?Math.floor((u-s.sc.ev[s.sc.ev.length-1].a)/265)%2===0:true}break;
+ case 'check':show='still';where='.ckin';list=spans(s.sc,u);cursor=null;break;
+ case 'end':show='desk';break}
+// The raster's afterglow: from the moment an 'on' opens, the screen's brightness and the text's bloom settle over 700 ms (x k).
+let flash=0,bloom=0;const on=[...S].reverse().find(g=>g.id==='on'&&g.t0<=t);
+if(on){const r=t-(on.t0+.4*on.dur),settle=700*k;if(r>=0&&r<settle){const f=(1-r/settle)**2;flash=.32*f;bloom=f}}
+if(s.id==='off'&&x<.42)flash=.3*(x/.42);
+q('.deskl').hidden=show!=='desk';q('.still').hidden=!(show==='still');q('.log').hidden=show!=='log';q('.chkw').hidden=s.id!=='check';
+q('.sp').classList.toggle('open',menu);q('.sp .dd').hidden=!menu;q('.deskl .win').hidden=s.id==='off';
+if(where)fill(q(where),list,cursor);
+const content=q('.content');content.style.clipPath=clip?`inset(${clip}% 0 ${clip}% 0)`:'';
+content.style.textShadow=bloom?`0 0 ${2+6*bloom}px var(--fg), 0 0 2px var(--dim)`:'';
+q('.flash').style.opacity=flash.toFixed(3);
+const b=q('.beam');if(beam){b.style.opacity=beam.o.toFixed(3);b.style.width=(beam.w*100).toFixed(2)+'%';b.style.height=beam.h+'px';b.style.minWidth=beam.h+'px'}else b.style.opacity=0;
+return s}
+
+// ---------- sound: cues.ts's `up` (Restart) and the proposed `post` beep, through synth.ts's envelope ----------
+const CUES={up:[{wave:'triangle',freq:220,to:880,at:0,duration:.5,gain:.7},{wave:'square',freq:440,to:1760,at:.1,duration:.4,gain:.15}],
+post:[{wave:'square',freq:1175,at:0,duration:.07,gain:.4},{wave:'triangle',freq:587,at:0,duration:.07,gain:.6}]};
+let actx=null;
+function cue(name){if(!actx)return;const m=actx.createGain();m.gain.value=.2;m.connect(actx.destination);const now=actx.currentTime;
+for(const n of CUES[name]){const st=now+n.at,sp=st+n.duration,o=actx.createOscillator();o.type=n.wave;o.frequency.setValueAtTime(n.freq,st);if(n.to)o.frequency.exponentialRampToValueAtTime(n.to,sp);
+ const e=actx.createGain();e.gain.setValueAtTime(.0001,st);e.gain.exponentialRampToValueAtTime(n.gain,st+Math.min(.004,n.duration/2));e.gain.exponentialRampToValueAtTime(.0001,sp);o.connect(e).connect(m);o.start(st);o.stop(sp+.02)}}
+
+// ---------- the player ----------
+const cfg={variant:'B',start:'load',length:'standard',gap:400,phosphor:'green',reduced:false,sound:false};
+let run,t=0,playing=false,last=0;
+function rebuild(){const F=facts(),k=SPEED[cfg.length],L=logScript(F,k),C=checkScript(F,k),{S,total}=build(cfg,L,C);run={S,total,k,F};
+$('scrub').max=total;fillFacts(F);fillTimeline()}
+function fillFacts(F){$('facts').tBodies[0].replaceChildren(...F.map(([l,v])=>{const r=document.createElement('tr');r.innerHTML=`<td>${l}</td><td>${v==='WALK'?count(WALK[WALK.length-1])+' (walked)':v}</td>`;return r}))}
+function fillTimeline(){const {S,total}=run;$('tl').tBodies[0].replaceChildren(...S.map((g,i)=>{const r=document.createElement('tr');r.dataset.i=i;
+ r.innerHTML=`<td>${g.label}</td><td>${g.t0} ms</td><td>${g.id==='end'?'':g.dur+' ms'+(g.fixed?'':'')}</td>`;return r}));
+ const lead=S[0].dur;$('totals').textContent=cfg.start==='load'?`The boot plays ${total-lead} ms after the page hydrates; the desktop shows at ${total} ms here (today: 1300 ms from the first paint).`:`From the Restart pick to the desktop: ${total-lead} ms.`}
+function frame(){const s=render($('tube'),t,run);$('scrub').value=t;
+ $('status').textContent=`t = ${Math.round(t)} / ${run.total} ms   ${playing?'playing':'paused'}\n${s.label}`;
+ for(const r of $('tl').tBodies[0].rows)r.classList.toggle('now',run.S[+r.dataset.i]===s)}
+function sounds(from,to){if(!cfg.sound||cfg.start!=='restart')return;const {S}=run;
+ const menu=S.find(g=>g.id==='menu');if(menu&&from<menu.t0+menu.dur&&to>=menu.t0+menu.dur)cue('up');
+ for(const g of S)if(g.sc&&from<g.t0+g.sc.beep&&to>=g.t0+g.sc.beep)cue('post')}
+function tick(now){if(!playing)return;const from=t;t=Math.min(run.total,t+(now-last));last=now;sounds(from,t);if(t>=run.total)playing=false;frame();
+ $('b-play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)}
+function play(){if(t>=run.total)t=0;playing=true;last=performance.now();$('b-play').textContent='Pause';requestAnimationFrame(tick)}
+function pause(){playing=false;$('b-play').textContent='Play';frame()}
+function replay(){if(cfg.sound&&!actx){actx=new AudioContext()}rebuild();t=0;play()}
+function seek(v){pause();t=Math.max(0,Math.min(run.total,v));frame()}
+function phase(d){const {S}=run;const i=S.indexOf(segAt(S,t));const j=d>0?Math.min(S.length-1,i+1):(t>S[i].t0+1?i:Math.max(0,i-1));seek(S[j].t0)}
+function skip(){const {S}=run,s=segAt(S,t);if(s.id==='pre'||s.id==='menu'){$('status').textContent+='\n(skip ignored: no boot is running yet)';return}
+ const end=S[S.length-1];t=end.t0;playing=false;frame();$('b-play').textContent='Play'}
+$('b-replay').onclick=replay;$('b-play').onclick=()=>playing?pause():play();
+$('b-pframe').onclick=()=>seek(t-1000/60);$('b-nframe').onclick=()=>seek(t+1000/60);
+$('b-pphase').onclick=()=>phase(-1);$('b-nphase').onclick=()=>phase(1);$('b-skip').onclick=skip;
+$('scrub').oninput=e=>seek(+e.target.value);
+$('tube').addEventListener('pointerdown',skip);
+$('tube').addEventListener('keydown',e=>{if(['Shift','Control','Alt','Meta'].includes(e.key))return;e.preventDefault();skip()});
+document.addEventListener('keydown',e=>{if(e.target===$('tube')||e.target.tagName==='INPUT'&&e.target.type==='range')return;
+ if(e.key===' '){e.preventDefault();playing?pause():play()}else if(e.key==='r'||e.key==='R')replay();
+ else if(e.key==='ArrowLeft'){e.preventDefault();e.shiftKey?phase(-1):seek(t-1000/60)}else if(e.key==='ArrowRight'){e.preventDefault();e.shiftKey?phase(1):seek(t+1000/60)}});
+for(const name of ['variant','start','length','gap','phosphor'])document.querySelectorAll(`input[name=${name}]`).forEach(r=>r.onchange=()=>{
+ cfg[name]=name==='gap'?+r.value:r.value;if(name==='phosphor'){phosphor($('tube'),cfg.phosphor);frame()}else replay()});
+$('reduced').onchange=e=>{cfg.reduced=e.target.checked;replay()};$('sound').onchange=e=>{cfg.sound=e.target.checked;if(cfg.sound&&!actx)actx=new AudioContext()};
+const hhmm=()=>new Date().toTimeString().slice(0,5);document.querySelectorAll('[data-clock]').forEach(c=>c.textContent=hhmm());
+
+// ---------- for the shots: ?variant=B&start=load&length=standard&phosphor=green&gap=400&t=1234 (paused), and ?strip ----------
+// keyframes() lists, for the current run, the moments the shots take: a few per phase.
+const SHOTS={pre:[[.5,'first paint']],menu:[[.8,'Restart picked']],off:[[.2,'closing'],[.62,'a line'],[.9,'a dot']],dark:[[.5,'dark']],
+ on:[[.1,'a dot'],[.3,'a line'],[.52,'the raster opens'],[.95,'settling']],still:[[.5,'boot screen']],
+ log:[[.12,'banner'],[.55,'the walk'],[.999,'log done']],check:[[.35,'checking in'],[.999,'checked in']],end:[[0,'desktop']]};
+window.keyframes=()=>run.S.flatMap(g=>(SHOTS[g.id]||[]).map(([f,label])=>({t:Math.round(g.t0+f*g.dur),label:`${g.id}: ${label}`})));
+window.seek=seek;window.cfg=cfg;
+const P=new URLSearchParams(location.search);
+for(const name of ['variant','start','length','phosphor'])if(P.has(name)){cfg[name]=P.get(name);document.querySelector(`input[name=${name}][value=${cfg[name]}]`).checked=true}
+if(P.has('gap')){cfg.gap=+P.get('gap');const r=document.querySelector(`input[name=gap][value="${cfg.gap}"]`);if(r)r.checked=true}
+if(P.has('reduced')){cfg.reduced=true;$('reduced').checked=true}
+phosphor($('tube'),cfg.phosphor);
+document.fonts.ready.then(()=>{rebuild();
+ if(P.has('strip')){const keys=keyframes();const strip=document.createElement('div');strip.className='strip';
+  for(const kf of keys){const fig=document.createElement('figure');const tube=$('tube').cloneNode(true);tube.removeAttribute('id');tube.removeAttribute('tabindex');
+   render(tube,kf.t,run);fig.append(tube);const cap=document.createElement('figcaption');cap.textContent=`${kf.t} ms  ${kf.label}`;fig.append(cap);strip.append(fig)}
+  document.body.style.width='auto';$('app').replaceWith(strip)}
+ else if(P.has('t')){t=+P.get('t');frame()}else play();
+ document.body.dataset.ready='1'});
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+/* The boot's layers, over whatever the tube shows (the desktop, the shut-down screen or the boot screen, which stays mounted under
+   them). Layers with no text but the log: nothing here is warped, and the log is one block of inline text so the boot screen's own
+   `h1` stays the page's largest contentful paint (docs/boot-plan.md). Under the CRT's scanlines (z-index 9999), taking no clicks. */
+.boot-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-fx {
+    display: none;
+  }
+}
+
+.boot-cover,
+.boot-bar,
+.boot-tint,
+.boot-beam {
+  position: absolute;
+}
+
+.boot-cover {
+  inset: 0;
+  background: var(--phosphor-bg);
+}
+
+.boot-bar {
+  left: 0;
+  right: 0;
+  background: var(--phosphor-bg);
+}
+
+.boot-tint {
+  inset: 0;
+  background: var(--phosphor-fg);
+}
+
+.boot-beam {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: var(--phosphor-fg);
+  box-shadow:
+    0 0 6px var(--phosphor-fg),
+    0 0 14px var(--phosphor-fg);
+}
+
+/* The shell's text: 20px on 24px lines. A fixed corner, so a longer line never moves the others. */
+.boot-log {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  right: 28px;
+  font-size: 20px;
+  line-height: 24px;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.boot-cursor {
+  display: inline-block;
+  width: 10px;
+  height: 20px;
+  vertical-align: -4px;
+  background: var(--phosphor-fg);
+  box-shadow: 0 0 2px var(--phosphor-dim);
+}
+
+.boot-cursor[data-off] {
+  visibility: hidden;
+}

@@ -17,7 +17,8 @@ this file in the same pull request.
   in the settings store (`app/core/settings.ts`, persisted under `jelly-os:settings`). A script in `<head>` sets them from the saved
   values before first paint, so a saved amber screen never flashes green; the store reads them again in an effect after hydration.
   A missing attribute is the default: full tube, flicker off.
-- The glow is `0 0 2px` in the dim tone. The desktop mockup used that and the shell mockup `0 0 3px` in the text's own colour;
+- The glow is `0 0 2px` in the dim tone, but for the boot's log, where it widens to `0 0 8px` in the phosphor as the raster opens and settles
+  back over 700 ms (see Boot). The desktop mockup used that and the shell mockup `0 0 3px` in the text's own colour;
   one value now serves both, the softer one, which keeps 18px and 20px text crisp. Inverse video (`inverse`) takes the glow off.
 - The dither is the desktop's 2px checkerboard of the phosphor at 20% over the tube's black (`dither` utility); it can be turned off.
 - On a computer the screen has rounded corners, 22px as the mockups' frames (`Crt`), on the black of the page around it. On a phone
@@ -57,7 +58,7 @@ this file in the same pull request.
     pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the open windows in the order they opened, the front one checked.
   - A menu opens on a click and while one is open, hover moves between them; ↑ ↓ ← → move, Enter picks, Esc closes. A checked item has a
     6px square at its left.
-  - Restart closes every window and shows the boot screen again; Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
+  - Restart closes every window and boots again (see Boot); Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
     screen, and a click restarts.
 - The desktop is a 1px checker dither of the phosphor at 20% (a Control Panel setting turns it off). Icons stand in a column on
   the right; Trash at the bottom.
@@ -87,8 +88,46 @@ this file in the same pull request.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
 - Arrows move between icons and select. A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
-- The boot screen is the cat at 4× (64px), the OS name as the page's `h1`, and "Starting up" in the dim tone; the shut-down screen is
-  one button, "Click to restart".
+- The boot screen is the cat at 4× (64px), the OS name as the page's `h1`, and "Starting up" in the dim tone; it is the page's first
+  paint, and what a later load in a tab shows for 1.3 s before the desktop. The first load in a tab and every Restart play the boot
+  over it (see Boot). The shut-down screen is one button, "Click to restart".
+
+## Boot
+
+The first load in a tab and every Restart play an old-school start-up over the tube (`mockups/boot.html`, sequence A; the decisions are
+in `docs/boot-plan.md`). Its code is `app/os/boot/`, a chunk of its own that a wide screen fetches with the desktop's; a phone never
+asks for it and has no boot.
+
+- **The sequence.** From a page load, 3818 ms after the page has hydrated: the prerendered boot screen is the first paint and stays
+  until then; the picture cuts to dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the boot screen again
+  (700 ms); the desktop, once its code is there. From Restart, 4338 ms: the picture, the desktop or the shut-down screen, closes to a
+  bright line and the line to a dot first (520 ms), then the same. A restart swaps the desktop for the boot screen while the tube is dark.
+- **When.** Once per tab: the first load claims it (`jelly-os:booted` in `sessionStorage`; storage that throws plays it), so a reload,
+  a page opened from a link in the same tab and moving between the OS's pages don't replay it, and get the still boot screen. Restart
+  and the shut-down screen's click play it every time. A window widened past 768x520 keeps the still boot screen. Under
+  `prefers-reduced-motion` none of it plays, on a load or on Restart.
+- **Skip.** A key or a click ends it at any point once it has started (the boot's code is here, a moment after the page has hydrated), and the desktop shows as soon as its code is there. The key or click is the boot's: it doesn't also reach the desktop under the picture, and a restart skipped before the tube is dark still starts the desktop afresh. A
+  lone Shift, Control, Alt or Meta, a browser shortcut (Ctrl, Cmd or Alt with a key) and a held key don't count, and neither does the
+  click or key that started a Restart. The boot takes no focus and traps none.
+- **Screen readers.** Every layer of the boot is `aria-hidden` and none is a live region: the boot screen stays mounted under it, so
+  the page's `h1` is `Jelly-OS 1.0` all along and the log is never read.
+- **The layers**, over the boot screen and under the CRT's scanlines (`.boot-fx`): an opaque black cover while the tube is off or
+  warming up, two black bars closing the picture, a brightness layer (the phosphor at up to 32% inside the raster's band, settling over
+  700 ms, with the text's glow widening to `0 0 8px` for as long), a beam (a 2px line, a 4px dot, with a bloom of its own) and the log.
+  Layers with no text but the log; nothing is scaled or warped, and the log is DOM text.
+- **The log**: the shell's 20px on 24px lines, in one corner, 22px from the top and 28px from the left. A `Jelly-OS 1.0 tty1` banner
+  (the shell's own login line) typed at 16 ms a character, then a label (dim, padded to 12) and its value, one line after another:
+  `Memory` (`navigator.deviceMemory`), `Processors` (`navigator.hardwareConcurrency`), `Screen` (`screen.width x screen.height`) and
+  `Clock` (the shell's `date`), which are the visitor's own machine, read once when the boot starts and kept nowhere (the two counts are
+  floors: `at least 8 GB`, `at least 10`); `Jelly HD` (the file system's own files and directories, counted node by node as the walk
+  goes: 21 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value the browser
+  doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed: nothing is tested.
+- **Largest contentful paint stays the boot screen's `h1`.** Chrome sizes a text block by its first paint, so the log is one block whose
+  first painted text is one character (the banner types out) and every later line is inline text inside it, never a block per line; the
+  effects hold no text; the cursor is a fresh element for each place it stands (one element moving as the text grows is a layout shift).
+  `lighthouserc*.json` hold CLS at 0 on both presets and LCP at 1000 ms on the desktop's.
+- **Sound.** Silent on a page load, which has had no click for the audio to wake on. With sound on, `post`, one short beep, plays when
+  the log prints `Starting up` (see Sound); on Restart the rising tone plays as ever.
 
 ## Phone
 
@@ -245,6 +284,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
     browser's Back between two projects is silent; one click that swaps a project's Info window for another's usually clicks twice); none for
     the window the desktop opens by itself at start, nor for the windows Restart and Shut Down clear, which have their own tone;
   - a rising tone on Restart, from the menu or from the shut-down screen's click, a falling one on Shut Down;
+  - a short beep, `post` (a square at 1175 Hz with a triangle an octave below, 70 ms), when the boot's log prints `Starting up`: with
+    sound on, and so only after a click or a key has woken the audio, never on a page's first load; a skipped boot doesn't play it;
   - on the phone, the high click when the viewer or the sheet opens and the lower one when it goes (not when a turned phone swaps
     the layout under it);
   - turning Sound on plays the high click.
@@ -358,8 +399,8 @@ sitemap and has a preview image like every page.
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow
   when not (`e2e/focus.spec.ts`).
-- Under `prefers-reduced-motion` the boot screen doesn't wait, the typed login doesn't play and the flicker never runs
-  (`e2e/motion.spec.ts`).
+- Under `prefers-reduced-motion` the boot screen doesn't wait, the boot animation doesn't play (on a load or on Restart), the typed login
+  doesn't play and the flicker never runs (`e2e/motion.spec.ts`, `e2e/boot.spec.ts`). A key or a click skips the boot at any point.
 
 ## Words
 

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The OS once hydrated: the phone's page on a phone, the desktop's boot screen then its icons on a computer (e2e/layout.spec.ts has
 // the rest).

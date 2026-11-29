@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 // The Lab (docs/phase-2.md): a desktop window that builds and runs a Gero program on gero.wasm, fetched from the site's own origin.
 // The phone has no Lab: its home page has one card to Gero Lab, which this file checks on the phone project.
