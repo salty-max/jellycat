@@ -52,16 +52,17 @@ export const AUTHORITY = "the CNIL, France's data protection authority";
  * Who receives what and who the controller is, why and on what basis, who sends it, from where, under what safeguard and for how
  * long it is kept, what the host sees and keeps, then where to see, correct, delete or object, and who else hears a complaint. The
  * basis, the safeguard, the host's logs and the CNIL are the user's answers to N1's questions (Q8); the controller's name is the
- * answer of 29 Nov 2026 (`CONTROLLER`).
+ * answer of 29 Nov 2026 (`CONTROLLER`). The first person ("I receive", "my interest", "My inbox") is the answer of 30 Nov 2026,
+ * "Soften the wording": the processing is a person's, not a studio's, while the publisher has no registered business.
  */
 export const PRIVACY_NOTICE: TextFile = [
   [
-    "Jellycat Studio receives your name, email and message to answer you. ",
+    "I receive your name, email and message to answer you. ",
     `The controller is ${CONTROLLER}. `,
-    "The legal basis is the studio's interest in answering messages sent to it. ",
+    "The legal basis is my interest in answering messages sent to me. ",
     `${PROCESSOR}, a US company, sends them from ${SENDING_REGION} and keeps them ${RETENTION_DAYS} days in the US, `,
     `under ${SAFEGUARD}. `,
-    "The studio's inbox keeps them while the exchange lasts. ",
+    "My inbox keeps them while the exchange lasts. ",
     `${HOST}, which hosts this site, sees each request's IP address and keeps the site's logs ${HOST_LOG_DAYS} days, also under those clauses.`,
   ],
   ["To see, correct or delete your data, or to object to its use, write to ", email, `. You can also complain to ${AUTHORITY}.`],
@@ -74,17 +75,17 @@ export const AUTHORITY_FR = "la CNIL";
 
 /**
  * The notice in French, for the French mentions légales (app/core/legal.ts): the same facts, line for line, from the same constants.
- * "intérêt légitime" is the GDPR basis's French name where the English says "the studio's interest". A translation of the user's
+ * "intérêt légitime" is the GDPR basis's French name where the English says "my interest". A translation of the user's
  * approved words, which the user reads and approves in turn (the mentions légales card, 29 Nov 2026).
  */
 export const PRIVACY_NOTICE_FR: TextFile = [
   [
-    "Jellycat Studio reçoit votre nom, votre e-mail et votre message pour vous répondre. ",
+    "Je reçois votre nom, votre e-mail et votre message pour vous répondre. ",
     `Le responsable du traitement est ${CONTROLLER}. `,
-    "La base légale est l'intérêt légitime du studio à répondre aux messages qu'on lui envoie. ",
+    "La base légale est mon intérêt légitime à répondre aux messages qu'on m'envoie. ",
     `${PROCESSOR}, une société américaine, les envoie depuis ${SENDING_REGION_FR} et les conserve ${RETENTION_DAYS} jours aux États-Unis, `,
     `sous ${SAFEGUARD_FR}. `,
-    "La boîte de réception du studio les garde le temps de l'échange. ",
+    "Ma boîte de réception les garde le temps de l'échange. ",
     `${HOST}, qui héberge ce site, voit l'adresse IP de chaque requête et garde les journaux du site ${HOST_LOG_DAYS} jours, sous ces mêmes clauses.`,
   ],
   [

@@ -122,7 +122,7 @@ test("the browser's own validation stops an empty form before anything is posted
 test("the notice is the approved text, with the honeypot out of sight", async ({ page, isMobile }) => {
   const form = await openForm(page, isMobile);
   const notice = form.getByRole("region", { name: "Privacy notice" });
-  await expect(notice).toContainText("Jellycat Studio receives your name, email and message to answer you.");
+  await expect(notice).toContainText("I receive your name, email and message to answer you.");
   await expect(notice.getByRole("link", { name: "max@jellycat.fr" })).toHaveAttribute("href", "mailto:max@jellycat.fr");
   const trap = page.locator(`input[name="${HONEYPOT_FIELD}"]`);
   await expect(trap).toHaveAttribute("tabindex", "-1");

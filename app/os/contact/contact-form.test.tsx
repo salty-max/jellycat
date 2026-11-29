@@ -47,7 +47,7 @@ for (const look of ["desktop", "phone"] as const satisfies readonly ContactLook[
       render(<ContactForm look={look} />);
       const notice = screen.getByRole("region", { name: "Privacy notice" });
       expect(notice.textContent).toBe(PRIVACY_NOTICE.map((line) => line.map((span) => (typeof span === "string" ? span : span.text)).join("")).join(""));
-      expect(plainText(PRIVACY_NOTICE)).toContain("Jellycat Studio receives your name, email and message");
+      expect(plainText(PRIVACY_NOTICE)).toContain("I receive your name, email and message");
       expect(within(notice).getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
       expect(notice).toHaveClass("text-phosphor-dim");
       // Only the desktop's box scrolls, so only it is a tab stop.

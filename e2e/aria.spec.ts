@@ -188,7 +188,7 @@ test.describe("the phone", () => {
         - textbox "Message"
         - paragraph: A message from this page goes by email to max@jellycat.fr.
         - region "Privacy notice":
-          - paragraph: /Jellycat Studio receives your name, email and message to answer you\\./
+          - paragraph: /I receive your name, email and message to answer you\\./
           - paragraph:
             - text: To see, correct or delete your data, or to object to its use, write to
             - link "max@jellycat.fr":
@@ -408,7 +408,7 @@ test.describe("the desktop", () => {
         - text: Message
         - textbox "Message"
         - region "Privacy notice":
-          - paragraph: /Jellycat Studio receives your name, email and message to answer you\\./
+          - paragraph: /I receive your name, email and message to answer you\\./
           - paragraph:
             - text: To see, correct or delete your data, or to object to its use, write to
             - link "max@jellycat.fr":
