@@ -40,7 +40,7 @@ export function AlertDialog({ open, onOpenChange, title, children, icon = "cat",
         <Base.Viewport className="alert-layer" data-fixed={container ? undefined : ""}>
           <Base.Popup className="alert" initialFocus={defaultButton}>
             <div className="alert-message">
-              <Icon name={icon} />
+              <Icon name={icon} inverted className="alert-icon" />
               <div>
                 <Base.Title render={<p />} className="alert-title">
                   {title}

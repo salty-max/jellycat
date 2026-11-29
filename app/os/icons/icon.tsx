@@ -47,8 +47,8 @@ function Pixels({ grid, size, cells: side, inverted = false, className }: PixelP
 
 type IconProps = { inverted?: boolean; className?: string };
 
-/** A 16px icon slot: 32px at scale 2. The cat uses the shared brand art; other icons use their 16×16 grids. */
-export function Icon({ name, scale = 2, ...rest }: IconProps & { name: IconName; scale?: 1 | 2 }) {
+/** A 16px icon slot: 32px at scale 2, 48px at 3 (a desktop folder's items). The cat uses the shared brand art; other icons use their 16×16 grids. */
+export function Icon({ name, scale = 2, ...rest }: IconProps & { name: IconName; scale?: 1 | 2 | 3 }) {
   if (name === "cat") return <BrandMark size={16 * scale} {...rest} />;
   return <Pixels grid={ICON_GRIDS[name]} size={16 * scale} cells={16} {...rest} />;
 }

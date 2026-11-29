@@ -1,15 +1,22 @@
 // The window manager's arithmetic, from the desktop mockup (mockups/phosphor-desktop.html): where a new window goes, how far a
-// window may be dragged, how small it may get, and what zoom fills. All in the desktop's own pixels.
+// window may be dragged, how small it may get, and what zoom fills; and the opening composition, from the approved old-school mockup.
+// All in the desktop's own pixels.
+import { plainText, README } from "../../../core/studio";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Size = { w: number; h: number };
 
-/** Width of the icon column on the desktop's right. Zoom and cascade keep clear of it. */
-export const ICON_COLUMN = 104;
-/** The title bar's height, border included. */
-export const TITLE_BAR = 22;
-/** A window's collapsed height: its title bar and the 1px frame above and below. */
-export const COLLAPSED_HEIGHT = TITLE_BAR + 2;
+/** Width of the icon column on the desktop's right (its 96px icons, 8px from the edge, 8px clear). Zoom and cascade keep clear of it. */
+export const ICON_COLUMN = 112;
+/** The title bar's height. */
+export const TITLE_BAR = 36;
+/** A window's collapsed height: its title bar and the 2px frame above and below. */
+export const COLLAPSED_HEIGHT = TITLE_BAR + 4;
+/**
+ * What the frame takes around a window's body (windows.css): across, the 2px line, the 4px band and the body's own 2px line on each
+ * side; down, the line, the title bar and the body's line above, the body's line, the band and the line below.
+ */
+export const CHROME: Size = { w: 2 * (2 + 4 + 2), h: 2 + TITLE_BAR + 2 + (2 + 4 + 2) };
 /** How much of a window must stay on the desktop when it is dragged out: 60px across, the title bar down. */
 export const KEEP_VISIBLE = 60;
 export const MIN_SIZE: Size = { w: 220, h: 120 };
@@ -17,6 +24,11 @@ export const MIN_SIZE: Size = { w: 220, h: 120 };
 export const KEY_STEP = 8;
 
 const MARGIN = 8;
+
+/** A window's size for a body of `w`×`h`: the frame added (`CHROME`). */
+export function framed(w: number, h: number): Size {
+  return { w: w + CHROME.w, h: h + CHROME.h };
+}
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -51,4 +63,98 @@ export function centered(size: Size, desk: Size): { x: number; y: number } {
 /** What zoom fills: the desktop less the icon column and an 8px margin. */
 export function zoomRect(desk: Size): Rect {
   return { x: MARGIN, y: MARGIN, w: Math.max(MIN_SIZE.w, desk.w - ICON_COLUMN - MARGIN), h: Math.max(MIN_SIZE.h, desk.h - 2 * MARGIN) };
+}
+
+/**
+ * The studio Readme's two sizes of type (apps.css `.app-studio`): `large` leads the composition, `compact` is for a short or narrow
+ * desktop. `name` is the name's line and the gap under it, `line` a line of the rest, `char` VT323's advance at that size (0.4em).
+ */
+export const STUDIO_TYPE = {
+  large: { name: 72, line: 40, char: 12.8 },
+  compact: { name: 60, line: 32, char: 9.6 },
+} as const;
+export type StudioType = keyof typeof STUDIO_TYPE;
+
+// The Readme's text inside its window: the body's 10px padding and the text's own 10px by 20px margin.
+const STUDIO_INSET = { w: 2 * (10 + 20), h: 2 * (10 + 10) };
+const STUDIO_LINES = plainText(README).split("\n").slice(1);
+
+/** How many lines the Readme's text takes at a body width: each of its lines wrapped at the spaces, as the window wraps it. */
+function studioLines(type: StudioType, bodyWidth: number): number {
+  const fits = Math.max(1, Math.floor((bodyWidth - STUDIO_INSET.w) / STUDIO_TYPE[type].char));
+  return STUDIO_LINES.reduce((count, line) => {
+    let rows = 1;
+    let used = 0;
+    for (const word of line.split(" ")) {
+      const need = used === 0 ? word.length : used + 1 + word.length;
+      if (need > fits && used > 0) {
+        rows++;
+        used = word.length;
+      } else used = need;
+    }
+    return count + rows;
+  }, 0);
+}
+
+/** The Readme's body: as wide as its longest line (when there is room) and as tall as its text, with a band of paper under it. */
+export function studioBody(type: StudioType, room: number): Size {
+  const longest = Math.max(...STUDIO_LINES.map((line) => line.length));
+  const w = Math.min(Math.ceil(longest * STUDIO_TYPE[type].char) + STUDIO_INSET.w + 2, room);
+  return { w, h: STUDIO_INSET.h + STUDIO_TYPE[type].name + studioLines(type, w) * STUDIO_TYPE[type].line + 32 };
+}
+
+/** Where the Readme's text ends, from the window's top: Projects stays below it. */
+export function studioTextEnd(type: StudioType, bodyWidth: number): number {
+  return 2 + TITLE_BAR + 2 + 10 + 10 + STUDIO_TYPE[type].name + studioLines(type, bodyWidth) * STUDIO_TYPE[type].line;
+}
+
+/** Projects' and the Terminal's sizes in the composition on a desktop of 1280x758 (a 1280x800 screen). */
+export const OPENING = {
+  projects: framed(540, 250),
+  terminal: framed(460, 200),
+} as const;
+
+export type Opening = { readme: Rect & { type: StudioType }; projects: Rect; terminal: Rect };
+
+/**
+ * The desktop's opening composition (the approved mockup's): the Readme at the upper left, Projects in front over its lower-right
+ * corner, below and right of where the Readme's text ends, and a smaller Terminal at the lower left under the Readme. On a larger
+ * desktop Projects and the Terminal grow (a third at most) and the Readme gains paper under its text, so the three hold it as the
+ * mockup's do. A desktop too short or narrow for the Readme's large type gets its compact one; there, each window keeps at least the
+ * minimum size, the Readme's text stays clear (Projects gets shorter first), and the Terminal takes what is left, behind Projects.
+ */
+export function opening(desk: Size): Opening {
+  const right = desk.w - ICON_COLUMN; // windows stay clear of the icon column
+  const room = { w: right - 2 * MARGIN, h: desk.h - 2 * MARGIN };
+  const grow = clamp(Math.min(desk.w / 1280, desk.h / 758), 1, 4 / 3);
+  const fit = (size: Size, max: Size): Size => clampSize(Math.min(size.w, max.w), Math.min(size.h, max.h));
+  const y = Math.round(clamp(desk.h * 0.11 - 30, MARGIN, 96));
+  const projectsMin = 160;
+
+  // The large type when Projects still fits under the Readme's text, the compact one otherwise.
+  const layout = (type: StudioType) => {
+    const body = studioBody(type, room.w - CHROME.w);
+    const readme = fit({ w: body.w + CHROME.w, h: Math.round((body.h + CHROME.h) * grow) }, room);
+    return { type, readme, top: y + studioTextEnd(type, readme.w - CHROME.w) + 12 };
+  };
+  const large = layout("large");
+  const { type, readme, top } = desk.h - MARGIN - large.top >= projectsMin ? large : layout("compact");
+
+  const projects = fit({ w: OPENING.projects.w * grow, h: OPENING.projects.h * grow }, { w: room.w, h: desk.h - MARGIN - top });
+  // The room around the group is shared out as the mockup leaves it: a little to the left and above, the rest right and below.
+  const x = Math.round(clamp((right - (readme.w * 0.66 + projects.w)) * 0.2, MARGIN, 120));
+  // Projects: from two thirds across the Readme, just under its last line; pulled back (and up, when even its minimum doesn't fit)
+  // where the desktop ends.
+  const px = Math.round(clamp(x + readme.w * 0.66, MARGIN, right - MARGIN - projects.w));
+  const py = Math.round(clamp(top, MARGIN, desk.h - MARGIN - projects.h));
+
+  // The Terminal: under the Readme, a little further left, as wide as the room left of Projects and as tall as the room below.
+  const tx = Math.max(MARGIN, x - 40);
+  const below = y + readme.h + 24;
+  const terminal = fit(
+    { w: OPENING.terminal.w * grow, h: OPENING.terminal.h * grow },
+    { w: Math.max(MIN_SIZE.w, px - MARGIN - tx), h: Math.max(MIN_SIZE.h, desk.h - MARGIN - below) },
+  );
+  const ty = Math.max(MARGIN, Math.min(below, desk.h - MARGIN - terminal.h));
+  return { readme: { x, y, ...readme, type }, projects: { x: px, y: py, ...projects }, terminal: { x: tx, y: ty, ...terminal } };
 }

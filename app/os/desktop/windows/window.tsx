@@ -21,7 +21,7 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** A window: a 1px frame with a title bar (collapse, zoom and close boxes) and a grip. Its place and size are the store's. */
+/** A window: a paper frame with a title bar (the title, then the collapse, zoom and close boxes) and a grip. Its place and size are the store's. */
 export function Window({ window: win, active, layer, children }: WindowProps) {
   const { id } = win;
   const titleId = useId();
@@ -106,6 +106,7 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
       aria-labelledby={titleId}
       tabIndex={-1}
       className="window"
+      data-app={win.app}
       data-active={active || undefined}
       data-collapsed={win.collapsed || undefined}
       style={{ left: win.x, top: win.y, width: win.w, height: win.collapsed ? COLLAPSED_HEIGHT : win.h, zIndex: layer + 1 }}
@@ -118,13 +119,13 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
         </span>
         <span className="window-boxes">
           <button type="button" aria-label="Collapse" aria-pressed={win.collapsed} onClick={() => toggleCollapse(id)}>
-            <Glyph name="min" />
+            <Glyph name="min" scale={2} />
           </button>
           <button type="button" aria-label="Zoom" aria-pressed={win.restore !== null} onClick={() => toggleZoom(id)}>
-            <Glyph name="max" />
+            <Glyph name="max" scale={2} />
           </button>
           <button type="button" aria-label="Close" onClick={() => close(id)}>
-            <Glyph name="x" />
+            <Glyph name="x" scale={2} />
           </button>
         </span>
       </div>

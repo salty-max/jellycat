@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { cascade, centered, clampPosition, clampSize, zoomRect } from "./geometry";
+import { cascade, centered, CHROME, clampPosition, clampSize, ICON_COLUMN, MIN_SIZE, opening, OPENING, studioBody, studioTextEnd, TITLE_BAR, zoomRect, type Rect } from "./geometry";
 
 const desk = { w: 652, h: 456 };
 
 describe("clampPosition", () => {
   it("keeps 60px of the window in view across and the title bar on the desktop", () => {
     expect(clampPosition(-1000, -50, 300, desk)).toEqual({ x: -240, y: 0 });
-    expect(clampPosition(1000, 1000, 300, desk)).toEqual({ x: 592, y: 434 });
+    expect(clampPosition(1000, 1000, 300, desk)).toEqual({ x: 592, y: 456 - TITLE_BAR });
   });
   it("leaves a position inside alone", () => {
     expect(clampPosition(40, 30, 300, desk)).toEqual({ x: 40, y: 30 });
@@ -27,7 +27,7 @@ describe("cascade", () => {
     expect(cascade(2, { w: 300, h: 200 }, desk)).toEqual({ x: 68, y: 58 });
   });
   it("stays clear of the icon column and the bottom edge", () => {
-    expect(cascade(50, { w: 300, h: 200 }, desk)).toEqual({ x: 652 - 300 - 104, y: 456 - 200 - 8 });
+    expect(cascade(50, { w: 300, h: 200 }, desk)).toEqual({ x: 652 - 300 - ICON_COLUMN, y: 456 - 200 - 8 });
   });
   it("never goes under the 8px margin", () => {
     expect(cascade(0, { w: 640, h: 450 }, desk)).toEqual({ x: 8, y: 8 });
@@ -39,5 +39,64 @@ it("centres a dialog, a little above the middle", () => {
 });
 
 it("zoom fills the desktop less the icon column and an 8px margin", () => {
-  expect(zoomRect(desk)).toEqual({ x: 8, y: 8, w: 540, h: 440 });
+  expect(zoomRect(desk)).toEqual({ x: 8, y: 8, w: 652 - ICON_COLUMN - 8, h: 440 });
+});
+
+describe("opening", () => {
+  const inside = (rect: Rect, room: { w: number; h: number }) =>
+    rect.x >= 8 && rect.y >= 8 && rect.x + rect.w <= room.w - ICON_COLUMN && rect.y + rect.h <= room.h - 8;
+  // A 1280x800 screen, a 1600x1000 one, a 1024x768 one and the smallest the desktop takes (768x520), less the menu bar.
+  const desks = [
+    { w: 1280, h: 758 },
+    { w: 1600, h: 958 },
+    { w: 1024, h: 726 },
+    { w: 768, h: 478 },
+  ];
+
+  it.each(desks)("keeps every window on the desktop, clear of the icon column, at least the minimum size (%o)", (room) => {
+    const { readme, projects, terminal } = opening(room);
+    for (const rect of [readme, projects, terminal]) {
+      expect(inside(rect, room)).toBe(true);
+      expect(rect.w).toBeGreaterThanOrEqual(MIN_SIZE.w);
+      expect(rect.h).toBeGreaterThanOrEqual(MIN_SIZE.h);
+    }
+  });
+
+  it.each(desks)("puts Projects over the Readme's lower right, under its last line, and the Terminal under the Readme (%o)", (room) => {
+    const { readme, projects, terminal } = opening(room);
+    expect(projects.y).toBeGreaterThanOrEqual(readme.y + studioTextEnd(readme.type, readme.w - CHROME.w) + 12);
+    expect(projects.y).toBeLessThan(readme.y + readme.h);
+    expect(projects.x).toBeGreaterThan(readme.x);
+    expect(projects.x + projects.w).toBeGreaterThan(readme.x + readme.w);
+    expect(terminal.x).toBeLessThanOrEqual(readme.x);
+    expect(terminal.y).toBeGreaterThan(readme.y + studioTextEnd(readme.type, readme.w - CHROME.w));
+  });
+
+  it("gives a 1280x800 screen the large type, each line of the Readme on one line, and the Terminal clear of Projects", () => {
+    const { readme, projects, terminal } = opening(desks[0]);
+    expect(readme.type).toBe("large");
+    expect(readme.w).toBe(studioBody("large", 2000).w + CHROME.w);
+    expect(projects).toMatchObject(OPENING.projects);
+    expect(terminal.x + terminal.w).toBeLessThanOrEqual(projects.x);
+    expect(terminal.y).toBeGreaterThanOrEqual(readme.y + readme.h);
+  });
+
+  it("gives the smallest desktop the compact type", () => {
+    expect(opening(desks[3]).readme.type).toBe("compact");
+  });
+
+  it("grows Projects and the Terminal on a larger desktop, a third at most", () => {
+    const { projects } = opening(desks[1]);
+    expect(projects.w).toBeGreaterThan(OPENING.projects.w);
+    const huge = opening({ w: 3840, h: 2118 });
+    expect(huge.projects.w).toBe(Math.round(OPENING.projects.w * (4 / 3)));
+  });
+});
+
+describe("the studio Readme's text", () => {
+  it("wraps its lines at the spaces when the window is narrower than they are", () => {
+    const wide = studioTextEnd("large", 2000);
+    expect(studioTextEnd("large", 400)).toBeGreaterThan(wide);
+    expect(studioTextEnd("compact", 2000)).toBeLessThan(wide);
+  });
 });

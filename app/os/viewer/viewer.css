@@ -1,5 +1,5 @@
-/* The screenshot viewer (docs/design.md Viewer), from the mockups' .shot/.sbox/.sbar. The picture
-   is in its own colours: the CRT layer is an overlay, so nothing here tints it. */
+/* The screenshot viewer's window (docs/design.md Viewer), from the mockups' .shot/.sbox/.sbar, on the window's paper. The picture is in
+   its own colours on the tube's black, in a 2px frame of ink: the CRT layer is an overlay, so nothing here tints it. */
 .vw {
   outline: none;
 }
@@ -16,6 +16,8 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  background: var(--ink);
+  border: 2px solid var(--ink);
 }
 .vw-box picture {
   flex: 1;
@@ -29,11 +31,13 @@
   height: 100%;
   object-fit: contain;
 }
+/* Clear of the window's grip in the corner. */
 .vw-bar {
   flex: none;
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  padding-right: 6px;
 }
 .vw-cap {
   flex: 1;
@@ -48,17 +52,9 @@
 }
 .vw-btn {
   min-width: 0;
-  width: 32px;
+  width: 40px;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.vw-btn:disabled {
-  color: var(--phosphor-dim);
-  border-color: var(--phosphor-dim);
-}
-.vw-btn:active:not(:disabled) {
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
 }

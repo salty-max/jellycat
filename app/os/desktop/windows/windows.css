@@ -1,4 +1,5 @@
-/* Windows and dialogs, from mockups/phosphor-desktop.html (.win, .tb, .grip, .dlg). The colours are the phosphor's own variables. */
+/* Windows and dialogs (docs/design.md Desktop). A window is paper: the phosphor itself (`--paper`), its text and lines the tube's
+   black (`--ink`), as a 1-bit screen draws black on white. Lines are 2px, the screen's pixel at 2x, as the icons are drawn. */
 
 .window-layer {
   position: absolute;
@@ -10,63 +11,89 @@
   pointer-events: none;
 }
 
+/* Double-struck: VT323 has one weight, so text on paper is drawn twice, the second 1px to the right, as a 1-bit screen drew bold (the
+   desktop's other text: desktop.css). Long text stays single-struck: a project's README, the Lab's program and output, what is typed in a
+   field (apps.css, lab.css, contact.css). */
+.window,
+.alert {
+  --struck: 1px 0 0 currentColor;
+}
+
+/* The frame: a 2px ink line, a 4px band of paper, the title bar, then the body in a 2px ink line of its own; a hard shadow, 6px of ink,
+   down and right. */
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
-  border: 1px solid var(--phosphor-fg);
-  box-shadow: 3px 3px 0 var(--phosphor-dim);
+  padding: 0 4px 4px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
   pointer-events: auto;
+  text-shadow: var(--struck);
 }
 .window:focus {
   outline: none;
 }
+.window[data-collapsed] {
+  padding-bottom: 0;
+}
 
+/* The title bar, 36px: the title centred in a box of its own, the boxes on the right. In front, six ink stripes run across it (2px of
+   ink every 5px) and the title and the boxes stand on paper in them; behind, the bar is plain paper, which is how the window in front
+   shows. */
 .window-bar {
   flex: none;
   box-sizing: border-box;
-  height: 22px;
-  display: flex;
+  height: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
-  padding: 0 3px 0 7px;
-  border-bottom: 1px solid var(--phosphor-fg);
   touch-action: none;
   user-select: none;
 }
 .window[data-active] .window-bar {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px) 0 5px / 100% 27px no-repeat;
 }
+/* Focused (Tab, for the arrows), the bar draws its ring around the title, on a 3px halo of paper, so the stripes and the frame's lines
+   don't hide its dashes. */
 .window-bar:focus-visible {
-  outline: 1px dashed var(--phosphor-bg);
-  outline-offset: -3px;
+  outline: none;
 }
-.window:not([data-active]) .window-bar:focus-visible {
-  outline-color: var(--phosphor-fg);
-}
-.window[data-collapsed] .window-bar {
-  border-bottom: 0;
-  height: 22px;
+.window-bar:focus-visible .window-title {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
 .window-title {
-  flex: 1;
+  grid-column: 2;
   min-width: 0;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 12px;
+  line-height: 26px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: var(--paper);
+  border: 2px solid transparent;
+}
+.window[data-active] .window-title {
+  border-color: var(--ink);
 }
 
-/* The boxes stand 0.5rem apart, so their centres are 1.5rem (24px) apart: each is a 24px target by its spacing (WCAG's target
-   size), where the mockup's 3px gaps left 19px. */
+/* The boxes stand 4px apart in a paper gap at the bar's right: 26px squares, their glyphs at 2x, so their centres are 30px apart and
+   each is a 24px target at least (WCAG's target size). */
 .window-boxes {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
-  gap: 0.5rem;
+  gap: 4px;
+  padding-left: 6px;
+  background: var(--paper);
 }
 .window-boxes button,
 .alert-button {
@@ -74,30 +101,27 @@
   box-sizing: border-box;
   cursor: default;
   text-align: center;
-  border: 1px solid var(--phosphor-fg);
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
   text-shadow: inherit;
 }
 .window-boxes button {
-  width: 16px;
-  height: 16px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-/* In front, a box keeps its phosphor outline, which melts into the inverse bar: each shows as a 14px dark square, as in the mockup. */
-.window-boxes button:active svg {
-  transform: translate(1px, 1px);
+.window-boxes button:active {
+  background: var(--ink);
+  color: var(--paper);
 }
 .window-boxes button:focus-visible,
 .alert-button:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
   outline-offset: 2px;
-}
-.window[data-active] .window-boxes button:focus-visible {
-  outline-color: var(--phosphor-bg);
 }
 
 .window-body {
@@ -107,24 +131,38 @@
   padding: 10px;
   display: flex;
   flex-direction: column;
+  border: 2px solid var(--ink);
 }
 .window-body[hidden] {
   display: none;
 }
-
-.window-grip {
-  position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 12px;
-  height: 12px;
-  cursor: nwse-resize;
-  touch-action: none;
-  background: linear-gradient(135deg, transparent 0 45%, var(--phosphor-fg) 45% 55%, transparent 55% 70%, var(--phosphor-fg) 70% 80%, transparent 80%);
+/* The Terminal's body is the tube: the shell's black, its phosphor and its glow, inside the paper frame. */
+.window[data-app="terminal"] .window-body {
+  background: var(--phosphor-bg);
+  color: var(--phosphor-fg);
 }
 
-/* The alert: no title bar, a 3px double border, the same hard shadow. Its layer splits the free space 2:3, above and below, as the
-   mockup puts a dialog (the mockup's /2.5). */
+/* The grip: a 16px box in the body's bottom-right corner, its two lines of ink on the paper; where the content scrolls, it sits at the
+   foot of the scroll bar (apps.css). */
+.window-grip {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  background:
+    linear-gradient(135deg, transparent 0 57%, var(--ink) 57% 71%, transparent 71%),
+    linear-gradient(135deg, transparent 0 28%, var(--ink) 28% 42%, transparent 42%),
+    var(--paper);
+}
+
+/* The alert: no title bar, a double frame (2px of ink, 3px of paper, 2px of ink), the same hard shadow. Its layer splits the free space
+   2:3, above and below, as the mockup puts a dialog (the mockup's /2.5). */
 .alert-layer {
   position: absolute;
   inset: 0;
@@ -140,16 +178,20 @@
 .alert {
   grid-row: 2;
   box-sizing: border-box;
-  width: 320px;
+  width: 420px;
   max-width: 100%;
-  min-height: 140px;
+  min-height: 180px;
   display: flex;
   flex-direction: column;
-  padding: 10px;
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
-  border: 3px double var(--phosphor-fg);
-  box-shadow: 3px 3px 0 var(--phosphor-dim);
+  padding: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 5px var(--ink),
+    6px 6px 0 var(--ink);
+  text-shadow: var(--struck);
 }
 .alert:focus {
   outline: none;
@@ -165,7 +207,11 @@
   margin: 0;
 }
 .alert-text {
-  color: var(--phosphor-dim);
+  color: var(--ink-dim);
+}
+/* The icon on paper: in ink with a paper inside (its `inverted`, in the phosphor's colour), the cat with it. */
+.alert-icon {
+  color: var(--paper);
 }
 .alert-actions {
   display: flex;
@@ -174,22 +220,23 @@
   padding-top: 10px;
 }
 .alert-button {
-  min-width: 72px;
-  height: 24px;
-  padding: 0 12px;
-  line-height: 22px;
+  min-width: 88px;
+  height: 32px;
+  padding: 0 14px;
+  line-height: 28px;
   white-space: nowrap;
 }
 .alert-button:active {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+  background: var(--ink);
+  color: var(--paper);
 }
+/* The default button's second frame: 2px of ink, 2px off its edge. */
 .alert-button[data-default] {
-  outline: 1px solid var(--phosphor-fg);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-/* Focused, the default button's second outline turns dashed, as every focus ring is (and as the mockup draws it). */
+/* Focused, the default button's second frame turns dashed, as every focus ring is (and as the mockup draws it). */
 .alert-button[data-default]:focus-visible {
+  outline-width: 1px;
   outline-style: dashed;
 }

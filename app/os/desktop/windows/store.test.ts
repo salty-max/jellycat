@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { ICON_COLUMN, TITLE_BAR } from "./geometry";
 import { selectActive, useWindows } from "./store";
 
 const size = { w: 300, h: 200 };
@@ -92,7 +93,7 @@ describe("collapse and zoom", () => {
   it("zooms to the desktop less the icon column and puts the window back on a second zoom", () => {
     open("a");
     get().toggleZoom("a");
-    expect(get().windows.a).toMatchObject({ x: 8, y: 8, w: 540, h: 440 });
+    expect(get().windows.a).toMatchObject({ x: 8, y: 8, w: 652 - ICON_COLUMN - 8, h: 440 });
     get().toggleZoom("a");
     expect(get().windows.a).toMatchObject({ x: 16, y: 10, w: 300, h: 200, restore: null });
   });
@@ -110,7 +111,7 @@ describe("move and resize", () => {
     get().moveTo("a", -1000, -1000);
     expect(get().windows.a).toMatchObject({ x: -240, y: 0 });
     get().moveTo("a", 5000, 5000);
-    expect(get().windows.a).toMatchObject({ x: 592, y: 434 });
+    expect(get().windows.a).toMatchObject({ x: 592, y: 456 - TITLE_BAR });
   });
   it("moves by a step", () => {
     open("a");
@@ -130,7 +131,7 @@ it("pulls windows back in when the desktop shrinks", () => {
   open("a", { center: true });
   get().moveTo("a", 300, 300);
   get().setDesk({ w: 400, h: 200 });
-  expect(get().windows.a).toMatchObject({ x: 300, y: 178 });
+  expect(get().windows.a).toMatchObject({ x: 300, y: 200 - TITLE_BAR });
   get().setDesk({ w: 200, h: 200 });
   expect(get().windows.a?.x).toBe(140);
 });
@@ -140,12 +141,32 @@ it("clamps the zoom restore rect too", () => {
   get().moveTo("a", 300, 300);
   get().toggleZoom("a");
   get().setDesk({ w: 400, h: 200 });
-  expect(get().windows.a?.restore).toMatchObject({ y: 178 });
+  expect(get().windows.a?.restore).toMatchObject({ y: 200 - TITLE_BAR });
 });
 
 it("follows the desktop's size", () => {
   get().setDesk({ w: 400, h: 300 });
   open("a");
   get().toggleZoom("a");
-  expect(get().windows.a).toMatchObject({ w: 400 - 104 - 8, h: 284 });
+  expect(get().windows.a).toMatchObject({ w: 400 - ICON_COLUMN - 8, h: 284 });
+});
+
+describe("openMany", () => {
+  it("opens the windows back to front in one change, each where `at` puts it, and skips one already open", () => {
+    open("b");
+    let changes = 0;
+    const stop = useWindows.subscribe(() => void changes++);
+    get().openMany([
+      { app: "a", title: "a", size, at: { x: 40, y: 50 } },
+      { app: "b", title: "b", size, at: { x: 1, y: 1 } },
+      { app: "c", title: "c", size, at: { x: 300, y: 200 } },
+    ]);
+    stop();
+    expect(changes).toBe(1);
+    expect(get().order).toEqual(["b", "a", "c"]);
+    expect(get().windows.a).toMatchObject({ x: 40, y: 50, seq: 1 });
+    expect(get().windows.b).toMatchObject({ seq: 0 });
+    expect(get().windows.c).toMatchObject({ x: 300, y: 200, seq: 2 });
+    expect(get().opened).toBe(3);
+  });
 });

@@ -1,5 +1,5 @@
-/* The desktop's apps, from mockups/phosphor-desktop.html (.info, .grid, .list, .ihead, .kv, .cp, .doc, the 1-bit scroll bar). The
-   colours are the phosphor's own variables. */
+/* The desktop's apps (docs/design.md Desktop, Readme): on the window's paper, ink. The info line, the 1-bit scroll bar, a folder's items,
+   the buttons, the Info window, the text windows and the Control Panel. The colours are app.css's tokens. */
 
 /* An app that fills its window to the edge: the window's body pads by 10px, this takes it back. */
 .app-pane {
@@ -10,87 +10,175 @@
   flex-direction: column;
 }
 
+/* The info line: a folder's count and view, the viewer's count, the Lab's file and version, over a 2px rule. */
 .app-info {
   flex: none;
   display: flex;
   justify-content: space-between;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--phosphor-fg);
-  color: var(--phosphor-dim);
+  gap: 12px;
+  padding: 3px 12px;
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
 }
 
-/* The scroll bar is 1-bit: a track dithered in the dim tone, a hollow thumb, a box at the bottom for the grip. */
-.app-scroll,
-.app-doc {
+/* The 1-bit scroll bar, 16px: a track dithered in ink (a 1px checker), a paper thumb in a 2px frame, and square boxes at the ends with
+   stepped arrows, drawn in ink (each arrow is five rows of a gradient, so it stays on the pixel grid in every phosphor). Where the window's
+   grip sits under it (a folder's two bars meet there; a README's one bar ends with a box for it), the grip is the window's. */
+/* An arrow is five rows of ink, each a layer of this one image, sized and placed by its box. */
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice) {
+  --arrow: linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0);
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  border-left: 2px solid var(--ink);
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-track:horizontal {
+  border-left: 0;
+  border-top: 2px solid var(--ink);
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  min-width: 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button {
+  display: none;
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:start:decrement,
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  background-color: var(--paper);
+  background-repeat: no-repeat;
+  border-left: 2px solid var(--ink);
+}
+/* ▲ and ▼: rows 10, 8, 6, 4 and 2px wide. */
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:vertical:start:decrement {
+  border-bottom: 2px solid var(--ink);
+  background-image: var(--arrow);
+  background-size: 2px 1px, 4px 1px, 6px 1px, 8px 1px, 10px 1px;
+  background-position: 6px 4px, 5px 5px, 4px 6px, 3px 7px, 2px 8px;
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:vertical:end:increment {
+  border-top: 2px solid var(--ink);
+  background-image: var(--arrow);
+  background-size: 10px 1px, 8px 1px, 6px 1px, 4px 1px, 2px 1px;
+  background-position: 2px 3px, 3px 4px, 4px 5px, 5px 6px, 6px 7px;
+}
+/* ◀ and ▶. */
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:horizontal:start:decrement {
+  border-left: 0;
+  border-top: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  background-image: var(--arrow);
+  background-size: 1px 2px, 1px 4px, 1px 6px, 1px 8px, 1px 10px;
+  background-position: 4px 6px, 5px 5px, 6px 4px, 7px 3px, 8px 2px;
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-button:horizontal:end:increment {
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  background-image: var(--arrow);
+  background-size: 1px 10px, 1px 8px, 1px 6px, 1px 4px, 1px 2px;
+  background-position: 3px 2px, 4px 3px, 5px 4px, 6px 5px, 7px 6px;
+}
+:is(.app-scroll, .app-doc, .app-lab-scroll, .ct[data-look="desktop"], .ct[data-look="desktop"] .ct-notice)::-webkit-scrollbar-corner {
+  background: var(--paper);
+}
+/* A README has one bar, which ends in the window's corner: its last box is 32px, the arrow at the top and the grip's place under it. */
+.app-doc::-webkit-scrollbar-button:vertical:end:increment {
+  height: 32px;
+  background-color: transparent;
+  background-image: var(--arrow), linear-gradient(var(--paper) 0 0);
+  background-size: 10px 1px, 8px 1px, 6px 1px, 4px 1px, 2px 1px, 100% 14px;
+  background-position: 2px 3px, 3px 4px, 4px 5px, 5px 6px, 6px 7px, 0 0;
+}
+
+/* A folder's two bars are always there, as the mockup draws them: the grip stands where they meet. */
+.app-scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  padding: 10px;
+  overflow: scroll;
+  padding: 14px 16px;
   outline: none;
 }
 .app-doc {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  padding: 10px 12px;
+  outline: none;
   user-select: text;
 }
 /* Reached by the keyboard (Tab, or opened with Enter), the text shows a dashed ring inside it, as every focus ring is dashed; opened
-   by a click, it shows none, and the window's inverse title bar says where the focus is. */
+   by a click, it shows none, and the window's striped title bar says where the focus is. */
 .app-doc:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
   outline-offset: -4px;
 }
-.app-scroll::-webkit-scrollbar,
-.app-doc::-webkit-scrollbar {
-  width: 14px;
+/* A README's text is long: single-struck, for reading. Its marks (`#`, `-`, the backticks) are the dim ink on paper, and a link's hover
+   is inverse video on paper as it is on the tube. */
+.app-doc .rd-md {
+  text-shadow: none;
 }
-.app-scroll::-webkit-scrollbar-track,
-.app-doc::-webkit-scrollbar-track {
-  border-left: 1px solid var(--phosphor-fg);
-  background: repeating-conic-gradient(var(--phosphor-dim) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+.app-doc .rd-md :is(h2, h3, li)::before,
+.app-doc .rd-md code::before,
+.app-doc .rd-md code::after {
+  color: var(--ink-dim);
 }
-.app-scroll::-webkit-scrollbar-thumb,
-.app-doc::-webkit-scrollbar-thumb {
-  background: var(--phosphor-bg);
-  border: 1px solid var(--phosphor-fg);
-  border-right: 0;
-}
-.app-scroll::-webkit-scrollbar-button:end:increment,
-.app-doc::-webkit-scrollbar-button:end:increment {
-  height: 14px;
-  display: block;
-  background: var(--phosphor-bg);
-  border-left: 1px solid var(--phosphor-fg);
+.app-doc .sh-lk:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 
+/* A folder by icon: the items in rows, the icon over its name; selected, the whole item turns to inverse video, its icon with it. */
+/* Columns of 104px at least, which share out a wider window's room, so a folder's items keep their columns from row to row. The icons
+   are at 3x here (48px), as large as the mockup's folders. */
 .app-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 2px;
-  align-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 12px 20px;
+  justify-items: center;
+  align-content: start;
 }
 .app-item {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  width: 92px;
+  gap: 4px;
+  width: 104px;
+  padding: 6px 2px 4px;
   outline: none;
 }
 .app-item > span {
   padding: 0 4px;
-  line-height: 18px;
+  line-height: 24px;
   text-align: center;
-  background: var(--phosphor-bg);
 }
-.app-item[data-selected="true"] > span {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+.app-item[data-selected="true"],
+.app-row[data-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 .app-item:focus-visible,
 .app-row:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
   outline-offset: 2px;
 }
+/* An icon on paper: drawn in ink with a paper inside (the icon's own `inverted`, in the phosphor's colour), and on an ink selection the
+   other way round, as on the tube. */
+.app-icon {
+  color: var(--paper);
+}
 
+/* A folder by name: Name and Kind over a rule, then a row each. */
 .app-head,
 .app-row {
   display: grid;
@@ -98,11 +186,12 @@
   padding: 0 6px;
 }
 .app-head {
-  border-bottom: 1px solid var(--phosphor-fg);
+  margin-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
 }
 .app-row {
-  padding-top: 1px;
-  padding-bottom: 1px;
+  padding-top: 2px;
+  padding-bottom: 2px;
   white-space: nowrap;
   outline: none;
 }
@@ -111,52 +200,56 @@
   align-items: center;
   gap: 6px;
 }
-.app-row[data-selected="true"] {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
-}
 .app-dim {
-  color: var(--phosphor-dim);
+  color: var(--ink-dim);
 }
 
+/* A button: square, a 2px frame of ink on the paper; pressed, inverse video. The default button has a second frame 2px off its edge. */
 .app-button {
   all: unset;
   box-sizing: border-box;
   display: inline-block;
-  min-width: 72px;
-  height: 24px;
-  padding: 0 12px;
+  min-width: 88px;
+  height: 32px;
+  padding: 0 14px;
   text-align: center;
-  line-height: 22px;
+  line-height: 28px;
   white-space: nowrap;
   cursor: default;
-  border: 1px solid var(--phosphor-fg);
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
   text-shadow: inherit;
 }
 .app-button:active {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 .app-button[data-default] {
-  outline: 1px solid var(--phosphor-fg);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-/* Focused, a button's ring is dashed; the default button's second outline turns dashed too (as the mockup draws it). */
+.app-button:disabled {
+  color: var(--ink-dim);
+  border-color: var(--ink-dim);
+}
+.app-button:disabled:active {
+  background: var(--paper);
+  color: var(--ink-dim);
+}
+/* Focused, a button's ring is dashed; the default button's second frame turns dashed too (as the mockup draws it). */
 .app-button:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
   outline-offset: 2px;
 }
+/* The buttons at the foot of a window, clear of the grip in its corner. */
 .app-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
   margin-top: auto;
-  padding-top: 10px;
+  padding: 10px 6px 0 0;
 }
 
 /* The Info window. */
@@ -175,13 +268,13 @@
   align-items: center;
 }
 .app-rule {
-  border-top: 1px solid var(--phosphor-fg);
+  border-top: 2px solid var(--ink);
   margin: 8px 0;
 }
 .app-kv {
   display: grid;
   grid-template-columns: 11ch minmax(0, 1fr);
-  gap: 2px 10px;
+  gap: 4px 10px;
   align-items: start;
 }
 .app-kv > span {
@@ -201,17 +294,90 @@
   text-decoration: underline;
 }
 
-/* The text windows. */
+/* The text windows: a file's lines as they are. */
 .app-txt {
   white-space: pre-wrap;
   user-select: text;
 }
+/* The studio's Readme: its first line, the studio's name, is the window's one large line (struck three times), the rest larger than the
+   desktop's other text, in a 10px by 20px margin: 64px and 32px on 40px lines, or on a short or narrow desktop 52px and 24px on 32px
+   (geometry.ts `STUDIO_TYPE`, which places the composition by them). */
+.app-studio {
+  padding: 10px 20px;
+  font-size: 32px;
+  line-height: 40px;
+}
+.app-studio-name {
+  margin: 0 0 4px;
+  font-size: 64px;
+  line-height: 68px;
+  text-shadow:
+    1px 0 0 currentColor,
+    2px 0 0 currentColor;
+}
+.app-studio[data-type="compact"] {
+  font-size: 24px;
+  line-height: 32px;
+}
+.app-studio[data-type="compact"] .app-studio-name {
+  font-size: 52px;
+  line-height: 56px;
+}
 
-/* The Control Panel's grid: a label and its controls (app/os/controls/). */
+/* The Control Panel's grid: a label and its controls (app/os/controls/), the label in the dim ink, the boxes the desktop's: a 2px frame,
+   filled inside when checked; a radio a pixel circle, its ring two steps thick, its dot a 6px pixel circle. */
 .app-cp {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: 100px 1fr;
   gap: 12px 10px;
+}
+.app-cp .ctl-label {
+  color: var(--ink-dim);
+}
+.app-cp .ctl-box {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  padding: 2px;
+}
+.app-cp .ctl-box[data-checked] {
+  background-color: var(--ink);
+}
+.app-cp .ctl-box[data-radio] {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: var(--ink);
+  clip-path: polygon(5px 0, 9px 0, 9px 1px, 11px 1px, 11px 2px, 12px 2px, 12px 3px, 13px 3px, 13px 5px, 14px 5px, 14px 9px, 13px 9px, 13px 11px, 12px 11px, 12px 12px, 11px 12px, 11px 13px, 9px 13px, 9px 14px, 5px 14px, 5px 13px, 3px 13px, 3px 12px, 2px 12px, 2px 11px, 1px 11px, 1px 9px, 0 9px, 0 5px, 1px 5px, 1px 3px, 2px 3px, 2px 2px, 3px 2px, 3px 1px, 5px 1px);
+}
+.app-cp .ctl-box[data-radio]::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--paper);
+  clip-path: polygon(3px 0, 7px 0, 7px 1px, 8px 1px, 8px 2px, 9px 2px, 9px 3px, 10px 3px, 10px 7px, 9px 7px, 9px 8px, 8px 8px, 8px 9px, 7px 9px, 7px 10px, 3px 10px, 3px 9px, 2px 9px, 2px 8px, 1px 8px, 1px 7px, 0 7px, 0 3px, 1px 3px, 1px 2px, 2px 2px, 2px 1px, 3px 1px);
+}
+.app-cp .ctl-box[data-radio][data-checked] {
+  background-color: var(--ink);
+}
+.app-cp .ctl-box[data-radio] > span {
+  position: absolute;
+  inset: 4px;
+  background: var(--ink);
+  clip-path: polygon(1px 0, 5px 0, 5px 1px, 6px 1px, 6px 5px, 5px 5px, 5px 6px, 1px 6px, 1px 5px, 0 5px, 0 1px, 1px 1px);
+}
+/* The ring is clipped to the circle, so a radio's focus ring is drawn around its label, as close as the box's own would be. */
+.app-cp .ctl-opt:has(.ctl-box:focus-visible) {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+.app-cp .ctl-box:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+.app-cp .ctl-box[data-radio]:focus-visible {
+  outline: none;
 }
 
 /* The Lab's window when its code could not be loaded: one plain line (here, in the desktop's own stylesheet, since the Lab's is

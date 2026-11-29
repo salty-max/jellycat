@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DesktopContext } from "./apps/context";
 import type { OsPage } from "../os-route";
-import { ICON_TARGETS, openFolder, openTarget } from "./apps/launch";
+import { ICON_TARGETS, openDesktop, openTarget } from "./apps/launch";
 import { closesOnMove, pageWindow, type PageWindow } from "./apps/page-windows";
 import { SystemMenus } from "./menubar/menus";
 import type { AppComponent } from "./registry";
@@ -9,6 +9,7 @@ import { MenuBar } from "./surface/menu-bar";
 import { DesktopSurface } from "./surface/surface";
 import { useWindows } from "./windows/store";
 import { WindowLayer } from "./windows/window-layer";
+import "./desktop.css";
 
 export type DesktopProps = {
   /** The apps windows can hold; the registry's by default (stories pass their own). */
@@ -26,10 +27,10 @@ export type DesktopProps = {
 };
 
 /**
- * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (18px, as the mockup
- * sets it). A chunk of its own, which the layout loads on wide screens only. It starts with the Projects folder open, as the
- * mockup boots, and a page's address adds the window that page opens (`/projects/<slug>`, that project's Info window); back and
- * forward bring it to the front and, once the address leaves it, close it if it is an Info window.
+ * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (24px, double-struck). A
+ * chunk of its own, which the layout loads on wide screens only. It starts with the approved mockup's composition (the Readme, the
+ * Terminal, Projects in front: `openDesktop`), and a page's address adds the window that page opens (`/projects/<slug>`, that
+ * project's Info window); back and forward bring it to the front and, once the address leaves it, close it if it is an Info window.
  */
 export function Desktop({ registry, route, onOpenPage, onClosePage, onRestart, onShutDown }: DesktopProps) {
   // The boxes the drop-downs and the dialogs are drawn in, held in state so they are set before either opens.
@@ -59,11 +60,11 @@ export function Desktop({ registry, route, onOpenPage, onClosePage, onRestart, o
   const actions = useMemo(() => ({ openProject }), [openProject]);
 
   // The address names one window: a deep link opens it, back and forward bring the one they land on to the front, and an Info window
-  // the address no longer names closes (any other window stays, with what it holds). Projects opens first, once, so a desktop that
-  // remounts (the window crossed the breakpoint) keeps its windows as they were.
+  // the address no longer names closes (any other window stays, with what it holds). The opening composition comes first, once, so a
+  // desktop that remounts (the window crossed the breakpoint) keeps its windows as they were.
   const namedId = named?.id;
   useEffect(() => {
-    if (useWindows.getState().opened === 0) openFolder("projects");
+    if (useWindows.getState().opened === 0) openDesktop();
     const asked = namedId === host.current.wanted;
     host.current.wanted = namedId;
     const { windows, close } = useWindows.getState();
@@ -87,7 +88,7 @@ export function Desktop({ registry, route, onOpenPage, onClosePage, onRestart, o
 
   return (
     <DesktopContext.Provider value={actions}>
-      <div ref={setRoot} className="relative flex size-full cursor-default flex-col text-lg leading-[1.1] select-none">
+      <div ref={setRoot} className="desk relative flex size-full cursor-default flex-col text-[24px] leading-[1.125] select-none">
         <MenuBar>
           <SystemMenus container={root} dialogContainer={deskBox} onRestart={onRestart} onShutDown={onShutDown} />
         </MenuBar>

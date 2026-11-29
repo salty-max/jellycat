@@ -129,3 +129,30 @@ test("the studio's Readme carries the address as a link", async ({ page }) => {
   await page.getByRole("option", { name: "Readme" }).dblclick();
   await expect(window(page, "Readme").getByRole("link", { name: "max@jellycat.fr" })).toHaveAttribute("href", "mailto:max@jellycat.fr");
 });
+
+// The opening composition (docs/design.md Desktop): measured in the browser, so a change to the Readme's type or padding that the
+// geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here.
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 768, height: 520 },
+]) {
+  test(`opens the Readme, the Terminal and Projects in front, the Readme's text clear of Projects (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await boot(page);
+    const projects = window(page, "Projects");
+    await expect(projects.getByRole("option", { name: "Web" })).toBeFocused();
+    await expect(window(page, "Terminal").getByLabel("Terminal input")).not.toBeFocused();
+    const top = (await projects.boundingBox())!.y;
+    const lines = window(page, "Readme").locator(".app-studio .app-txt > div");
+    await expect(lines.last()).toContainText("max@jellycat.fr");
+    for (const line of await lines.all()) expect((await line.boundingBox())!.y + (await line.boundingBox())!.height).toBeLessThanOrEqual(top);
+    const desk = (await page.locator(".window-layer").boundingBox())!;
+    for (const name of ["Readme", "Terminal", "Projects"]) {
+      const box = (await window(page, name).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(desk.x);
+      expect(box.y).toBeGreaterThanOrEqual(desk.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(desk.x + desk.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(desk.y + desk.height);
+    }
+  });
+}

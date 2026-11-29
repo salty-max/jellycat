@@ -9,7 +9,8 @@ import "./apps.css";
 
 /**
  * A folder window: the info line (the item count, the view) over its items, by icon or by name. One click selects, a second click or
- * a double click opens, Enter opens the focused one, the arrows move. A folder holding more than it shows scrolls.
+ * a double click opens, Enter opens the focused one, the arrows move. A folder holding more than it shows scrolls. On the window's
+ * paper an icon is drawn the other way round from the tube's (`inverted` unless selected, apps.css `.app-icon`).
  */
 export function FolderWindow({ windowId, folder }: { windowId: string; folder: FolderId }) {
   const { openProject } = useDesktop();
@@ -93,7 +94,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
               const { key, ...rest } = props(item, index);
               return (
                 <div key={key} {...rest} className="app-item">
-                  <Icon name={item.icon} inverted={selected === item.key} />
+                  <Icon name={item.icon} scale={3} inverted={selected !== item.key} className="app-icon" />
                   <span>{item.name}</span>
                 </div>
               );
@@ -111,7 +112,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
                 return (
                   <div key={key} {...rest} className="app-row">
                     <span>
-                      <Icon name={item.icon} scale={1} inverted={selected === item.key} />
+                      <Icon name={item.icon} scale={1} inverted={selected !== item.key} className="app-icon" />
                       {item.name}
                     </span>
                     <span>{item.kind}</span>

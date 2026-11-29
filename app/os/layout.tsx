@@ -136,7 +136,7 @@ export function OsLayout() {
   const playing = useRef(false);
   // The boot has ended (played out or skipped) but its last frame holds until the desktop shows, so the old boot screen never comes back.
   const [over, setOver] = useState(false);
-  // A restart that is skipped before the tube is dark still starts the desktop afresh (its Projects window opens on mount): a new key.
+  // A restart that is skipped before the tube is dark still starts the desktop afresh (its opening windows open on mount): a new key.
   const [desktopKey, setDesktopKey] = useState(0);
   // Leaving the wide layout ends its boot (and a shut-down): the next crossing boots again.
   if (bootedFor !== media) {

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { AppProps } from "../registry";
+import { COLLAPSED_HEIGHT } from "./geometry";
 import { useWindows } from "./store";
 import { WindowLayer } from "./window-layer";
 
@@ -51,7 +52,7 @@ describe("the boxes", () => {
     const boxes = within(frame);
     await user.click(boxes.getByRole("button", { name: "Collapse" }));
     expect(state("note").collapsed).toBe(true);
-    expect(frame.style.height).toBe("24px");
+    expect(frame.style.height).toBe(`${COLLAPSED_HEIGHT}px`);
     await user.click(boxes.getByRole("button", { name: "Zoom" }));
     expect(state("note")).toMatchObject({ x: 8, y: 8, collapsed: false });
     await user.click(boxes.getByRole("button", { name: "Close" }));

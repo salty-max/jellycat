@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "../../icons/icon";
 import { useReportSelection } from "../menubar/selection";
 import { DESKTOP_ICONS, type DesktopIcon } from "./desktop-icons";
+import "../desktop.css";
 
 type SurfaceProps = {
   /** Called with the icon's id: on a second click, a double click or Enter. Opening is the parent's job. */
@@ -11,7 +12,7 @@ type SurfaceProps = {
   children?: ReactNode;
 };
 
-/** The desktop under the windows: the dither, and the icon column on the right with Trash at the bottom. */
+/** The desktop under the windows: the dither, and the icon column on the right with Trash at the bottom (desktop.css). */
 export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: SurfaceProps) {
   const [selected, setSelected] = useState<string | null>(null);
   useReportSelection("desktop", selected, () => setSelected(null));
@@ -47,7 +48,7 @@ export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: Surf
         role="listbox"
         aria-label="Desktop"
         aria-orientation="vertical"
-        className="absolute inset-y-2.5 right-2 flex flex-col items-center gap-2"
+        className="desk-icons"
       >
         {icons.map((item, index) => {
           const on = selected === item.id;
@@ -62,7 +63,8 @@ export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: Surf
               aria-selected={on}
               tabIndex={item.id === tabStop ? 0 : -1}
               data-selected={on}
-              className={`flex w-22 flex-col items-center gap-0.5 outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-phosphor focus-visible:outline-dashed ${item.id === "trash" ? "mt-auto" : ""}`}
+              data-trash={item.id === "trash" || undefined}
+              className="desk-icon"
               onClick={(event) => {
                 // A click selects; a click on the one already selected opens it. A double click is that second click, and
                 // a third click, or the second of a double click on an icon the first already opened, does nothing.
@@ -79,7 +81,7 @@ export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: Surf
               onKeyDown={(event) => onKeyDown(event, index)}
             >
               <Icon name={item.icon} inverted={on} />
-              <span className={`px-1 text-center leading-[18px] ${on ? "inverse" : "bg-screen"}`}>{item.label}</span>
+              <span>{item.label}</span>
             </div>
           );
         })}

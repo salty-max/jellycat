@@ -1,0 +1,94 @@
+/* The desktop's own look (docs/design.md Desktop): the menu bar, the icon column, the type, and the tube's layer over it. The
+   windows are windows/windows.css, the apps apps.css. Only the desktop's chunk loads this file, so nothing here reaches the phone. */
+
+/* Double-struck: VT323 has one weight, so the desktop's text is drawn twice, the second 1px to the right, as a 1-bit screen drew bold.
+   On the tube's black the glow stays beside it; on paper (the menu bar, the windows, the menus and the alerts: their own CSS) there is
+   none. */
+.desk {
+  text-shadow:
+    1px 0 0 currentColor,
+    0 0 2px var(--phosphor-dim);
+}
+:root[data-glow="false"] .desk,
+.desk-bar {
+  text-shadow: 1px 0 0 currentColor;
+}
+
+/* The menu bar: paper across the top, 40px over a 2px rule of ink; the clock on the right. */
+.desk-bar {
+  flex: none;
+  box-sizing: content-box;
+  height: 40px;
+  display: flex;
+  align-items: stretch;
+  padding: 0 8px;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+/* Empty until the client draws it (the page is prerendered): no gap is left for it till then. */
+.desk-bar-clock {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.desk-bar-clock:empty {
+  padding: 0;
+}
+
+/* The icon column: each icon over its label, a patch of the tube's black behind the label; selected, the icon inverted and the label
+   in inverse video. */
+.desk-icons {
+  position: absolute;
+  top: 14px;
+  bottom: 12px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+/* A short desktop (520px, the smallest) brings the icons closer, so Trash still stands clear at the foot. */
+@media (max-height: 700px) {
+  .desk-icons {
+    top: 6px;
+    bottom: 4px;
+    gap: 2px;
+  }
+}
+.desk-icon {
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  outline: none;
+}
+.desk-icon[data-trash] {
+  margin-top: auto;
+}
+.desk-icon > span {
+  padding: 0 4px;
+  line-height: 24px;
+  text-align: center;
+  background: var(--phosphor-bg);
+}
+.desk-icon[data-selected="true"] > span {
+  background: var(--phosphor-fg);
+  color: var(--phosphor-bg);
+  text-shadow: 1px 0 0 currentColor;
+}
+.desk-icon:focus-visible {
+  outline: 1px dashed var(--phosphor-fg);
+  outline-offset: 2px;
+}
+
+/* The tube's layer over the desktop: the scanlines a quarter as dark as the boot's and the phone's, a faint grain on the paper rather
+   than stripes across it, and the vignette smaller, so the paper's edges stay sharp to the corners. Each still turns off with the Control
+   Panel. */
+[data-layout="desktop"] .crt-overlay {
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 78%, rgb(0 0 0 / 0.2) 100%);
+}

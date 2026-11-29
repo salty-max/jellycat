@@ -1,9 +1,10 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { projectBySlug } from "../../../core/projects";
 import type { Line } from "../../../core/shell";
 import { loadSamples } from "../../../lab/samples";
 import { fullScreenViews } from "../../full-screen-views";
 import { Shell, type ShellProps } from "../../shell/shell";
+import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
 import { openLab, openProjectReadme, openViewer } from "./launch";
 import "./apps.css";
@@ -11,9 +12,17 @@ import "./apps.css";
 /**
  * The Terminal: the shell in a window. `open` opens the project's Info window, and `less` (or `more`) on a project's README opens its
  * Readme window; any other file is printed, as `more` prints a file that fits. `view` on a project opens its Screenshots window. `gero` opens the Lab, `gero run <program>` opens it on that program and runs it. `browse` is full screen inside the window.
+ * Opened, or opened again, it puts the focus at its prompt; the desktop's opening composition opens it with `focusOnOpen` false, so
+ * Projects keeps the focus (and a tablet's keyboard doesn't come up).
  */
-export function TerminalApp() {
+export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string; focusOnOpen?: boolean }) {
   const { openProject } = useDesktop();
+  const pane = useRef<HTMLDivElement>(null);
+  // A second open (the icon, Jelly HD) brings the window forward and its prompt takes the focus, as a first open's does.
+  const entered = useWindows((state) => (state.entered?.id === windowId ? state.entered.n : 0));
+  useEffect(() => {
+    if (entered > 0 && matchMedia("(hover: hover) and (pointer: fine)").matches) pane.current?.querySelector<HTMLElement>(".sh-input")?.focus({ preventScroll: true });
+  }, [entered]);
   const onPage = useCallback<NonNullable<ShellProps["onPage"]>>(({ source }): readonly Line[] => {
     if (source.kind === "lines") return source.lines;
     const project = projectBySlug(source.slug);
@@ -33,8 +42,8 @@ export function TerminalApp() {
   }, []);
   const onLabPrograms = useCallback(async () => (await loadSamples()).map((program) => program.name), []);
   return (
-    <div className="app-pane">
-      <Shell onOpenProject={openProject} onPage={onPage} onView={onView} onOpenLab={onOpenLab} onLabPrograms={onLabPrograms} fullScreen={fullScreenViews} autoFocus />
+    <div ref={pane} className="app-pane">
+      <Shell onOpenProject={openProject} onPage={onPage} onView={onView} onOpenLab={onOpenLab} onLabPrograms={onLabPrograms} fullScreen={fullScreenViews} autoFocus={focusOnOpen} />
     </div>
   );
 }

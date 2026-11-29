@@ -1,15 +1,20 @@
 # Jelly-OS design rules
 
 What the mockups (`mockups/phosphor-desktop.html`, `mockups/phosphor-shell.html`, `mockups/phosphor-phone.html`, and for Phase 2's
-Lab, contact form, Sound row and link previews `mockups/phase-2.html`) settled. A component that breaks one of these rules changes
-this file in the same pull request.
+Lab, contact form, Sound row and link previews `mockups/phase-2.html`) settled, and for the desktop's look the approved old-school
+mockup (`old-school-desktop-v1.png`, a composition reference, not coordinates: see Desktop). A component that breaks one of these rules
+changes this file in the same pull request.
 
 ## Screen
 
 - One phosphor at a time: a screen colour (`--phosphor-fg`), its dim tone for secondary text (`--phosphor-dim`), and the tube's
   black (`--phosphor-bg`). Green, amber and white are defined in `app/app.css`; each dim tone keeps 4.5:1 against its black.
 - No other colours in the OS. Emphasis is the full colour against the dim one, or inverse video (dark text on a phosphor block).
-  Bold doesn't exist: VT323 has one weight.
+  Bold doesn't exist as a weight (VT323 has one): the desktop double-strikes its text instead (see Type).
+- The desktop's paper (`--paper`, `--ink`, `--ink-dim` in `app/app.css`): its windows, menus and menu bar are the phosphor itself with
+  the tube's black for text and lines, as a 1-bit screen draws black on white. `--ink-dim` is the dim tone's counterpart on paper (the
+  black with 30% of the phosphor in it), for secondary text; it keeps at least 5:1 against the paper in each phosphor. Only the desktop
+  uses them.
 - Screenshots of the projects are the one exception: they are shown in their own colours.
 - The CRT layer (scanlines, vignette, a soft glow on text) sits over everything, takes no clicks and is hidden from screen readers.
   Flicker is off by default and never runs under `prefers-reduced-motion`. The Control Panel turns each effect off.
@@ -17,10 +22,15 @@ this file in the same pull request.
   in the settings store (`app/core/settings.ts`, persisted under `jelly-os:settings`). A script in `<head>` sets them from the saved
   values before first paint, so a saved amber screen never flashes green; the store reads them again in an effect after hydration.
   A missing attribute is the default: full tube, flicker off.
-- The glow is `0 0 2px` in the dim tone, but for the boot's log, where it widens to `0 0 8px` in the phosphor as the raster opens and settles
+- The glow is `0 0 2px` in the dim tone, on text on the tube's black only (paper has none), but for the boot's log, where it widens to `0 0 8px` in the phosphor as the raster opens and settles
   back over 700 ms (see Boot). The desktop mockup used that and the shell mockup `0 0 3px` in the text's own colour;
   one value now serves both, the softer one, which keeps 18px and 20px text crisp. Inverse video (`inverse`) takes the glow off.
-- The dither is the desktop's 2px checkerboard of the phosphor at 20% over the tube's black (`dither` utility); it can be turned off.
+- The dither is the desktop's coarse 1-bit stipple: one pixel of the dim tone in every eight over the tube's black, on a diagonal 4px
+  grid (`dither` utility); it can be turned off.
+- Over the desktop the CRT layer is lighter than over the boot and the phone: scanlines at 7% (28% elsewhere), a faint grain on the
+  paper rather than stripes across it, and a vignette that starts at 78% out and reaches 20% black (60% from 60% elsewhere), so the
+  paper stays sharp to the corners. It follows
+  `[data-layout="desktop"]`, so the boot screen keeps the full tube.
 - On a computer the screen has rounded corners, 22px as the mockups' frames (`Crt`), on the black of the page around it. On a phone
   there are none: the page is the screen, its background the tube's black (also where iOS overscrolls and under a short page), and
   its CRT layer is fixed over the viewport (see Phone). The text is never warped: curvature would take it out of the DOM.
@@ -33,7 +43,11 @@ this file in the same pull request.
 
 - VT323, self-hosted (`@fontsource/vt323`), with ligatures off.
 - VT323 has no box-drawing characters: trees and frames are drawn in ASCII (`|--`, `` `-- ``) or with CSS borders.
-- Desktop UI text 18px, shell text 20px.
+- Desktop UI text 24px on 27px lines, shell text 20px (the desktop's Terminal included).
+- Double-struck: on the desktop, text is drawn twice, the second 1px to the right (`text-shadow: 1px 0 0 currentColor`), as 1-bit
+  screens drew bold; on the tube's black the glow stays beside it. Long text stays single-struck: a project's README, the Lab's program
+  and output, what is typed in a field, and the shell. The studio Readme's name is struck three times (1px and 2px). VT323 is condensed
+  (0.4em a character), so the text is as heavy as the approved mockup's and nearly as tall, but narrower.
 
 ## Icons
 
@@ -41,11 +55,15 @@ this file in the same pull request.
   live in `branding/source/mark.json`, rendered by `app/brand/mark.tsx`; it replaces the mockups' placeholder cat. It occupies
   the existing 16px and 32px icon slots, and the 64px boot slot, with its proportions preserved. Its foreground follows the
   selected phosphor, its counters are opaque tube black, and both swap for inverse video. No new features or smoothing.
-- Other icons are 1-bit pixel art, drawn on a 16×16 grid and shown at 2× (32px) on the desktop and in folders, 1× in lists and menus. The title-bar
-  glyphs (close, collapse, zoom, previous, next) are 8×8, shown at 1×.
+- Other icons are 1-bit pixel art, drawn on a 16×16 grid and shown at 2× (32px) on the desktop, 3× (48px) in a folder window's icon
+  view, 1× in lists and menus. The title-bar
+  glyphs (close, collapse, zoom, previous, next) are 8×8, shown at 2× in a window's boxes and 1× elsewhere.
 - Two tones: the outline in the phosphor colour (`currentColor`), the inside in the tube's black (so the dithered desktop doesn't show
   through).
 - A selected icon is drawn inverted (outline in the black, inside in the phosphor), and its label turns to inverse video.
+- On paper (a folder window, the Info window, an alert, the menu bar) an icon is drawn the other way round: ink outline, paper inside
+  (`inverted`, in the phosphor's colour), and back to phosphor on ink when selected. The cat on the menu bar is the approved mark drawn
+  the same way (ink with paper counters), and turns with the bar's titles when its menu is open; it is never redrawn.
 - They are SVG components (`app/os/icons/`), one square path per pixel, never scaled to a fraction, and hidden from screen readers:
   the label next to an icon names it. Their grids are the mockup's.
 - All four project folders (web, addons, engines, tools) use the folder icon.
@@ -66,26 +84,49 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 
 ## Desktop
 
-- A menu bar across the top: the cat menu (About, Control Panel), File, Edit, View, Special, Window, and the clock on the right.
-  An item that can't act now is shown dim, not hidden.
+- A menu bar across the top, paper, 40px over a 2px rule of ink: the cat menu (About, Control Panel), File, Edit, View, Special,
+  Window, and the clock on the right (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). An item that can't act
+  now is shown in the dim ink, not hidden.
   - The cat menu: About (a dialog naming the OS, its version and the studio) and Control Panel. File: Open and Get Info (the selected
     icon; Get Info for a project only) and Close Window (the front window). Edit is all dim. View: by Icon and by Name, the front folder
     window's view checked, dim when no folder is in front. Special: the three phosphors, CRT effects (scanlines and glow on, or every effect off), Dither
     pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the open windows in the order they opened, the front one checked.
   - A menu opens on a click and while one is open, hover moves between them; ↑ ↓ ← → move, Enter picks, Esc closes. A checked item has a
-    6px square at its left.
+    6px square at its left. An open menu's title is in inverse video. The drop-down is paper in the windows' 2px frame of ink, with a
+    hard 4px shadow of ink; its items are 30px, the highlighted one in inverse video, the separators a dotted rule of ink.
   - Restart closes every window and boots again (see Boot); Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
     screen, and a click restarts.
-- The desktop is a 1px checker dither of the phosphor at 20% (a Control Panel setting turns it off). Icons stand in a column on
-  the right; Trash at the bottom.
-- The Control Panel window is 400×196: four rows on a two-column grid (an 84px dim label, then the controls), 32px apart: Phosphor
-  (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern) and Sound (one checkbox, `On`). Phosphor, Effects and Sound
-  are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's own.
-- Windows: a 1px phosphor frame, a hard 3px shadow in the dim tone, a 22px title bar. The window in front has an inverse title bar.
-  Three boxes on the right: collapse to the title bar, zoom, close. In front, a box's outline melts into the inverse bar, so each
-  shows as a 14px dark square, as the mockup draws it. The boxes stand 0.5rem apart, where the mockup has 3px: their centres are
-  1.5rem (24px) apart, so each is a 24px target by its spacing (WCAG's minimum target size, Lighthouse's `target-size`). A grip in
-  the bottom-right corner resizes.
+- The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 96px
+  wide, 14px apart (2px under 700px tall, so Trash still fits); Trash at the bottom. A label sits on a patch of the tube's black. Windows
+  keep clear of the column's 112px.
+- The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
+  studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
+  right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall
+  as its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 540x250 and the Terminal's 460x200,
+  the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the Terminal's windows, and the
+  Readme's height, by up to a third, so they hold it as the mockup's do. Opened from its icon, the Terminal's body is 460x240. A desktop too short or narrow for Projects to fit under the Readme's large type gets the
+  compact one; there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text stays clear
+  (Projects gets shorter first, to 160px), and the Terminal sits behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't
+  take the focus (so a tablet's keyboard doesn't come up); opened again, it does. A desktop that remounts keeps its windows.
+- The studio Readme leads the composition: its name at 64px (struck three times), the rest of the file at 32px on 40px lines, in a
+  10px by 20px margin, each sentence on its own line as the file writes them (`app/core/studio.ts`) where the window has the width, wrapped
+  at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which places the
+  composition by them). Opened from its icon it takes the large type.
+- The Control Panel window's body is 520×172: four rows on a two-column grid (a 100px label in the dim ink, then the controls), 39px
+  apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern) and Sound (one checkbox, `On`). Phosphor,
+  Effects and Sound are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
+  own. On the desktop a box is a 14px square in a 2px frame of ink, filled inside when checked; a radio is a pixel circle (a 2px ring of
+  ink, a 6px dot), whose focus ring goes around its label, the circle being clipped. The phone's sheet keeps its own look.
+- Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 36px title bar, then the body in a 2px line of ink of its own;
+  a hard 6px shadow of ink down and right. Every window's size is its body's plus the frame (`framed`, `CHROME` in `geometry.ts`), the
+  mockups' bodies grown for the 24px type, and no larger than the desktop less 8px all round when it opens. The title is centred in a
+  box of its own. The window in front shows six stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
+  paper in them; a window behind has a plain bar, its title unboxed. Three boxes on the right: collapse to the title bar, zoom, close,
+  26px squares in a 2px frame with their glyphs at 2×, 4px apart, so their centres are 30px apart and each is a 24px target (WCAG's
+  minimum target size, Lighthouse's `target-size`); pressed, inverse video. Focused by the keyboard, the bar draws its ring around the
+  title, on a 3px halo of paper. A grip, a
+  16px box with two diagonal lines, in the body's bottom-right corner resizes; the buttons at a window's foot keep clear of it. The
+  Terminal's body is the tube's black, with the shell's phosphor and glow, inside the paper frame.
   - A new window cascades 26px right and 24px down from the one before, clear of the icon column and the bottom edge; a dialog
     stands centred, a little above the middle. A second open of a window brings it to the front.
   - A drag keeps 60px of the window in view across and its title bar on the desktop. The minimum size is 220×120.
@@ -93,17 +134,20 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - Keyboard: arrows on the focused title bar move the window by 8px, Shift+arrows resize it by 8px.
   - A window is a non-modal dialog (`role="dialog"`, `aria-modal="false"`). Focus goes into it when it opens, unless its app has
     already put it inside, and back to what had it before when it closes. Esc is the app's to handle.
-- Folder windows have an info line (item count, view) and show their items by icon, in the order the data lists them, or by name, a
-  list sorted by name with its kind (View menu). A folder holding more than it shows scrolls, with the 1-bit scroll bar (see
-  Readme). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
-- Dialogs have a 3px double border and no title bar. The default button has a second outline; focused, it turns dashed, as every
-  focus ring is.
-  - An alert (Base UI's AlertDialog) is modal, at least 320×140: the icon beside the message, centred in the space above the
-    buttons, the first line naming it, buttons at the bottom right.
+- Folder windows have an info line (item count, view, over a 2px rule) and show their items by icon (48px), in the order the data lists
+  them, in columns of 104px at least that share out the window's width, or by name, a list sorted by name with its kind (View menu). A selected
+  item turns to inverse video whole, its icon with it. Both scroll bars are always there, as the mockup draws them, the grip where they
+  meet (see Readme for the bar). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
+- Buttons are square: a 2px frame of ink on the paper, 32px tall; pressed, inverse video; dim ink when disabled. The default button has a
+  second 2px frame, 2px off its edge; focused, it turns dashed, as every focus ring is.
+- Dialogs have a double frame (2px of ink, 3px of paper, 2px of ink), the windows' hard shadow and no title bar.
+  - An alert (Base UI's AlertDialog) is modal, at least 420×180: the icon beside the message, centred in the space above the
+    buttons, the first line naming it, further lines in the dim ink, buttons at the bottom right.
     Focus is on the default button; Enter presses it. A click outside doesn't close it. It sits in the same place as a dialog window.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
 - Arrows move between icons and select. A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
+- Focus rings are a 1px dashed line in ink on paper and in the phosphor on the tube's black.
 - The boot screen is the dark tube: its name, `Jelly-OS 1.0` (the page's `h1`), and `Starting up` are in the page as visually hidden
   text (`sr-only`), for readers and crawlers, and nothing is painted. It is the page's first paint on a computer, and what shows until
   the desktop's code is there when no boot plays (a later load in a tab, a window widened past 768x520, reduced motion): no wait of its
@@ -143,7 +187,7 @@ asks for it and has no boot.
   doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed: nothing is tested.
 - **Largest and first contentful paint are the boot's, honestly.** The first paint is the dark tube, so nothing is painted until the
   log's first character, about 1.1 to 1.2 s from the navigation in real Chrome, and the largest contentful paint is the desktop's first
-  large text (the `Jelly HD` label) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
+  large text (the studio Readme's name, `Jellycat Studio`, in the opening composition) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
   `sr-only`, which paints nothing. The log is one block of inline text, never a block per line, so it isn't the largest paint itself;
   the effects hold no text; the cursor is a fresh element for each place it stands (one element moving as the text grew was a layout
   shift of 0.0007). CLS is 0.
@@ -184,7 +228,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   in a new tab, as every https link does, its hit area the whole card. The Lab itself is the desktop's only. The section's icon is
   drawn at 32px as the folders' are; the phase 2 mockup draws the three at 16px, where `mockups/phosphor-phone.html` and the shipped
   folder bars have 32px.
-- A card is a window's frame (1px, the hard 3px shadow in the dim tone): the name (24px) with a pixel arrow, the kind (dim), the
+- A card has a 1px frame and the hard 3px shadow in the dim tone (the phone keeps the tube's frame, not the desktop's paper): the
+  name (24px) with a pixel arrow, the kind (dim), the
   description, and `3 pictures` (dim) when it has some. The name is the card's one link, its hit area the whole card; the description
   is text outside it. Pressed, the card is inverse video; keyboard focus draws the dashed ring around the card.
 - A project's page: `< Web`, a 40px-tall link back to the home page at that folder (`/#web`); the name as the `h1`, the kind (dim),
@@ -201,7 +246,7 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
 - The footer, on every page: `Jelly-OS 1.0` in the dim tone under a 1px rule.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
-  1px frame, hard shadow and an inverse title bar (`Control Panel`, and a close box: the desktop's glyph in a dark square, a 44×32
+  1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel`, and a close box: the desktop's glyph in a dark square, a 44×32
   target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker) and Sound (`On`) in 44px rows;
   the Dither pattern is left out, a phone has no desktop. It is a modal dialog: a 1-bit dither dims the page behind it, and a tap on
   that, Esc, Android's back gesture or the close box closes it; focus goes to the checked phosphor (a frame after it opens, once the
@@ -247,7 +292,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 ## Viewer
 
 - A project's screenshots open in a viewer: a window on the desktop, a full-screen dialog on a phone (below).
-- The picture is shown whole, scaled to fit, in its own colours, with the CRT layer on top. Desktop-sized and phone-sized pictures
+- The picture is shown whole, scaled to fit, in its own colours, with the CRT layer on top; on the desktop it sits on the tube's black in
+  a 2px frame of ink, in the paper window. Desktop-sized and phone-sized pictures
   share one window, which keeps its size from one picture to the next. The picture box is fixed, so the buttons stay put.
 - The count (`2 of 3`) is in the window's info line. The caption is the picture's alt text, kept to two lines.
 - Previous and next are buttons with pixel arrows; ← and → work too. At the first or last picture the control is dim. Esc closes
@@ -267,7 +313,7 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   open (`overscroll-behavior: contain` on the dialog keeps iOS from scrolling the page behind it); each carries its own CRT layer
   (`crt-overlay`, `crt-flicker`, over the whole screen, taking no clicks, hidden from screen readers), since the page's layer sits below
   the top layer. The sheet's window is docked inside a full-screen dialog
-  (8px from the screen's edges, at most 640px wide, the window's 1px frame and its hard 3px shadow in the dim tone); the dialog's
+  (8px from the screen's edges, at most 640px wide, a 1px frame and a hard 3px shadow in the dim tone); the dialog's
   background is a 1-bit dither of the tube's black at 72% (a 2px checkerboard), which dims the page behind it. Its title bar is 32px in
   inverse video, with the close box on the right, the desktop's glyph in a 22px dark square inside a 44x32 target. Under it the
   Phosphor, Effects and Sound settings the desktop's Control Panel has, in rows 44px tall with 16px boxes. The viewer and the sheet
@@ -284,8 +330,10 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   blocks; an item's text hangs. An https link opens in a new tab; a link to `/projects/<slug>` opens that project, as its name
   does elsewhere.
 - Desktop: the Info window, sized to its content, ends with a default button, Open Readme (Enter works too). It opens
-  `<Name> Readme`, a text window that scrolls. Its scroll bar is 1-bit: a track dithered in the dim tone, a hollow thumb, a box at
-  the bottom for the grip. Esc closes it. The window takes the focus, shown by its inverse title bar; opened by a click, the text
+  `<Name> Readme`, a text window that scrolls. Its scroll bar is 1-bit and always there: 16px, a track dithered in ink (a 1px checker),
+  a paper thumb in a 2px frame, square boxes at the ends with stepped arrows of ink (five rows, 10px wide at most), the last box twice as
+  tall for the grip under its arrow. The desktop's other scroll boxes (a folder, the Lab's editor and output, the contact form and its
+  notice) have the same bar. Esc closes it. The window takes the focus, shown by its striped title bar; opened by a click, the text
   has no focus ring of its own. Reached by the keyboard (Tab, or opened with Enter), it shows a 1px dashed ring inside it, where
   the mockup has none: the window's own boxes are tab stops too, and without it the step from them to the text showed nothing.
 - Shell: `cat` prints it. `less` (or `more`) pages it full screen, like `browse`: the path in the top border (cut with `…` when
@@ -310,7 +358,7 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   - the alert's beep when About or Shut Down... appears;
   - a short high click when a window opens, a lower one when one closes, only when a click or a key came half a second before (the
     browser's Back between two projects is silent; one click that swaps a project's Info window for another's usually clicks twice); none for
-    the window the desktop opens by itself at start, nor for the windows Restart and Shut Down clear, which have their own tone;
+    the windows the desktop opens by itself at start (its opening composition, opened in one change), nor for the windows Restart and Shut Down clear, which have their own tone;
   - a rising tone on Restart, from the menu or from the shut-down screen's click, a falling one on Shut Down;
   - a short beep, `post` (a square at 1175 Hz with a triangle an octave below, 70 ms), when the boot's log prints `Starting up`: with
     sound on, and so only after a click or a key has woken the audio, never on a page's first load; a skipped boot doesn't play it;
@@ -331,15 +379,16 @@ only: it has no address and no phone version, where the home page has one card t
 a chunk of the desktop's loaded when the window first opens; the module it runs, `gero.wasm`, loads on the first Run (`app/lab/`).
 
 - The icon is a flask (the 16×16 grid the mockup draws), in the icon column under Terminal, and `Lab` in Jelly HD is an
-  Application. One window, 532×432, titled `Lab`; opening it again brings it to the front.
+  Application. One window, its body 696×528, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
+  a 2px frame of ink, single-struck.
 - The info line holds the file the editor shows (`fizzbuzz.gr`, or `-` until the programs have come) on the left and
   `gero 0.5.5` on the right. Under it, in the body's 10px padding and 8px gaps: a row, the editor, `Output` with the run's state, and the
-  output pane, 121px tall.
-- The row: the picker (a button with the program's file, or its name when it is several files (`banks`), and a pixel arrow, 150px wide at least), then Reset and Run, the default
+  output pane, 148px tall.
+- The row: the picker (a button with the program's file, or its name when it is several files (`banks`), and a pixel arrow, 180px wide at least), then Reset and Run, the default
   button. The picker opens a menu drawn as the menu bar's drops: Gero's seven programs, a dashed separator, the five in assembly,
   the open one marked with the 6px square; ↑ ↓ Enter Esc. Picking one shows its text and clears the last run. The Terminal's `gero run <program>` does the same and then runs it, with the program's edit if there is one; the window opens on that program instead of `fizzbuzz`, and a run still going is ended first. Run becomes Stop while the
   program runs, and keeps the focus; Reset puts the program's own text back and clears the output and the state.
-- The editor is a `textarea`, the window's 18px VT323, no wrapping, with the 1-bit scroll bars both ways (the Readme's, and a
+- The editor is a `textarea`, the window's 24px VT323, no wrapping, with the 1-bit scroll bars both ways (the Readme's, and a
   box where they meet), labelled `Program`. Spelling, correction and capitals are off. Tab leaves it, so the keyboard can always get out;
   Ctrl+Enter (⌘+Enter) runs from it; Enter on the window itself runs, since the window has the focus when it opens (opened by `gero run`, the focus is on Stop while it runs). An edit lasts while
   the window is open, for each program, whatever page the desktop moves to; nothing is stored.
@@ -403,9 +452,10 @@ rest is below.
 
 **Desktop.** A `Contact` icon (a 1-bit envelope, `mail`) under Lab in the icon column and in Jelly HD, and the address
 `/contact`, which opens the window over Projects as a project's address opens its Info window; closing the window the address
-names goes back to `/`, a window opened from its icon leaves the address as it is. The window is 380x370, the body's 10px padding
-around: `To` and `max@jellycat.fr` (text, not a field), Name, Email and Message on a grid of a 64px dim label and the control (24px
-fields, Message 104px, 8px apart, a field's message in the control's column), the notice in a box at most 80px tall that scrolls
+names goes back to `/`, a window opened from its icon leaves the address as it is. The window's body is 504x404, its 10px padding
+around: `To` and `max@jellycat.fr` (text, not a field), Name, Email and Message on a grid of an 84px label in the dim ink and the control
+(30px fields, paper in a 2px frame of ink, Message 120px, 8px apart, a field's message in the control's column; a refused field's second
+frame is 1px of paper then 1px of ink inside its own), the notice in a box at most 96px tall that scrolls
 with the 1-bit scroll bar (a tab stop, so a keyboard can scroll it), and Send, the default button, at the bottom right with the state
 at its left. When the messages or a wrapped state outgrow the window the notice gives way (24px at least), then the form scrolls.
 The focus goes to Name when the window opens, which shows the 1px dashed ring a text field always shows (the mockup has none), and

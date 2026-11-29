@@ -3,12 +3,13 @@ import { README, type Span, type TextFile } from "../../../core/studio";
 import { ShellContext } from "../../shell/context";
 import { Readme } from "../../shell/output";
 import "../../shell/shell.css";
+import type { StudioType } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
 import "./apps.css";
 
 /** A text file as lines of spans: a link (an address, the e-mail) is underlined. */
-export function TextView({ file }: { file: TextFile }) {
+export function TextView({ file, className }: { file: TextFile; className?: string }) {
   const span = (part: Span, index: number) =>
     typeof part === "string" ? (
       part
@@ -18,7 +19,7 @@ export function TextView({ file }: { file: TextFile }) {
       </a>
     );
   return (
-    <div className="app-txt">
+    <div className={className ? `app-txt ${className}` : "app-txt"}>
       {file.map((line, index) => (
         <div key={index}>{line.length ? line.map(span) : " "}</div>
       ))}
@@ -26,9 +27,19 @@ export function TextView({ file }: { file: TextFile }) {
   );
 }
 
-/** The studio's Readme: its text, from `app/core/studio.ts`, as the shell's `~/README` is. */
-export function StudioReadme() {
-  return <TextView file={README} />;
+/**
+ * The studio's Readme: its text, from `app/core/studio.ts`, as the shell's `~/README` is. Its first line, the studio's name, is drawn
+ * large: the desktop's opening composition leads with it. `type` is its size (geometry.ts `STUDIO_TYPE`): the composition picks the
+ * compact one on a short or narrow desktop.
+ */
+export function StudioReadme({ type = "large" }: { type?: StudioType }) {
+  const [name, ...rest] = README;
+  return (
+    <div className="app-studio" data-type={type}>
+      <TextView file={[name]} className="app-studio-name" />
+      <TextView file={rest} />
+    </div>
+  );
 }
 
 /**

@@ -17,12 +17,12 @@ test("the generated browser icons are served as assets and named in the head", a
 
 const rgbToHex = (rgb: string) => rgb.replace(/^rgb\((\d+), (\d+), (\d+)\)$/, (_m, r, g, b) => `#${[r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`);
 
-for (const [phosphor, ink, paper] of [
+for (const [phosphor, fg, bg] of [
   ["green", "rgb(51, 255, 102)", "rgb(3, 18, 8)"],
   ["amber", "rgb(255, 176, 0)", "rgb(20, 11, 0)"],
   ["white", "rgb(232, 238, 248)", "rgb(11, 13, 18)"],
 ] as const) {
-  test(`the approved mark follows the ${phosphor} screen`, async ({ page }, info) => {
+  test(`the approved mark follows the ${phosphor} screen`, async ({ page, isMobile }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(({ key, version, state }) => localStorage.setItem(key, JSON.stringify({ version, state })), { key: SETTINGS_KEY, version: SETTINGS_VERSION, state: { ...DEFAULT_SETTINGS, phosphor } });
     await page.goto("/");
@@ -30,8 +30,11 @@ for (const [phosphor, ink, paper] of [
     const mark = page.locator('[data-brand-mark="jellycat"]:visible').first();
     await expect(mark).toBeVisible();
     await expect(mark).toHaveAttribute("viewBox", BRAND_MARK.viewBox);
-    await expect(mark.locator("use").nth(0)).toHaveCSS("fill", paper);
-    await expect(mark.locator("use").nth(1)).toHaveCSS("fill", ink);
+    // `fg` and `bg` are the phosphor and the tube's black. On the desktop the first mark is the menu bar's, on its paper (docs/design.md
+    // Icons): drawn the other way round, its lines in the black and its counters in the phosphor. On the phone it is the header's, on the tube.
+    const [lines, counters] = isMobile ? [fg, bg] : [bg, fg];
+    await expect(mark.locator("use").nth(0)).toHaveCSS("fill", counters);
+    await expect(mark.locator("use").nth(1)).toHaveCSS("fill", lines);
     // The pixels the screen shows are the pixels the shared art draws: the same mark, as a plain image of brandSvg over the same spot.
     const box = (await mark.boundingBox())!;
     const clip = { x: box.x, y: box.y, width: box.width, height: box.height };
@@ -44,7 +47,7 @@ for (const [phosphor, ink, paper] of [
       if (next.equals(shown)) break;
       shown = next;
     }
-    const expected = brandSvg({ ink: rgbToHex(ink), counter: rgbToHex(paper), width: box.width, height: box.height }).replace("<svg ", '<svg shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet" ');
+    const expected = brandSvg({ ink: rgbToHex(lines), counter: rgbToHex(counters), width: box.width, height: box.height }).replace("<svg ", '<svg shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet" ');
     await mark.evaluate((el, svg) => {
       const img = document.createElement("img");
       img.src = `data:image/svg+xml;base64,${btoa(svg)}`;

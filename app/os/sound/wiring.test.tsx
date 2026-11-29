@@ -42,6 +42,16 @@ describe("the desktop's windows", () => {
     expect(cues()).toEqual(["open", "close"]);
   });
 
+  it("the desktop's opening composition, three windows in one change, is silent", () => {
+    act(() =>
+      useWindows.getState().openMany(["readme", "terminal", "projects"].map((id) => ({ id, app: "note", title: id, size: { w: 200, h: 100 } }))),
+    );
+    expect(Object.keys(useWindows.getState().windows)).toHaveLength(3);
+    expect(cues()).toEqual([]);
+    open("a");
+    expect(cues()).toEqual(["open"]);
+  });
+
   it("goes silent when it is unmounted with no click or key behind it (a phone turned wide), but not when Esc or Android's back closes it", async () => {
     stubDialog();
     gesture.mockReturnValue(false);

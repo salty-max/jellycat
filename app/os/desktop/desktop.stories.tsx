@@ -39,13 +39,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** No window of the story's own: the desktop opens its composition (the Readme, the Terminal, Projects), whose apps this story's registry
+ * doesn't hold, so only the menu bar and the icons show. */
 export const Empty: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("listbox", { name: "Desktop" })).toBeInTheDocument();
   },
 };
 
-/** The mockup's first two windows: Projects behind, the Readme in front with its inverse title bar. */
+/** Two windows: Projects behind with a plain title bar, the Readme in front with its striped one. */
 export const Windows: Story = {
   args: {
     windows: [

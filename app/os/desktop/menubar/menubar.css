@@ -1,4 +1,5 @@
-/* The menu bar's menus, from mockups/phosphor-desktop.html (.mt, .dd, .mi, .msep). */
+/* The menu bar's menus (docs/design.md Desktop): on the bar's paper, ink; a menu open, its title in inverse video; the drop-downs paper
+   with the windows' 2px ink frame and a hard shadow, their items 30px. */
 
 .menubar-bar {
   display: flex;
@@ -10,23 +11,27 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: 0 9px;
+  padding: 0 12px;
   cursor: default;
   font: inherit;
   text-shadow: inherit;
 }
 .menubar-trigger[data-popup-open],
 .menubar-trigger[data-pressed] {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 .menubar-trigger:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
-  outline-offset: -3px;
+  outline: 1px dashed var(--ink);
+  outline-offset: -4px;
 }
 .menubar-trigger[data-popup-open]:focus-visible {
-  outline-color: var(--phosphor-bg);
+  outline-color: var(--paper);
+}
+/* The cat on the bar: the approved mark drawn in ink with paper counters, as a selected icon is (its `inverted`, in the phosphor's
+   colour); open, it turns as the bar's titles do, back to the phosphor on ink. */
+.menubar-cat {
+  color: var(--paper);
 }
 
 .menubar-positioner {
@@ -34,45 +39,47 @@
 }
 .menubar-popup {
   box-sizing: border-box;
-  min-width: 180px;
-  padding: 3px 0;
-  background: var(--phosphor-bg);
-  color: var(--phosphor-fg);
-  border: 1px solid var(--phosphor-fg);
-  box-shadow: 3px 3px 0 var(--phosphor-dim);
+  min-width: 230px;
+  padding: 4px 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
   outline: none;
+  text-shadow: 1px 0 0 currentColor;
 }
 
 .menubar-item {
   position: relative;
   box-sizing: border-box;
-  height: 21px;
+  height: 30px;
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 28px;
   white-space: nowrap;
   cursor: default;
   outline: none;
 }
 .menubar-item[data-highlighted]:not([data-disabled]) {
-  background: var(--phosphor-fg);
-  color: var(--phosphor-bg);
-  text-shadow: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 .menubar-item[data-disabled] {
-  color: var(--phosphor-dim);
+  color: var(--ink-dim);
 }
 /* The checked item's mark: a 6px square. */
 .menubar-mark {
   position: absolute;
-  left: 9px;
-  top: 8px;
+  left: 11px;
+  top: 12px;
   width: 6px;
   height: 6px;
   background: currentColor;
 }
 
+/* A rule of dotted ink across the drop-down, 1px dots 2px apart. */
 .menubar-separator {
-  border-top: 1px dashed var(--phosphor-dim);
-  margin: 3px 0;
+  height: 2px;
+  margin: 4px 0;
+  background: repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 4px);
 }

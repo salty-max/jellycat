@@ -70,9 +70,11 @@ test("a click on the bare desktop deselects", async () => {
   expect(screen.queryByRole("option", { selected: true })).toBeNull();
 });
 
-test("a selected icon is inverted", async () => {
+test("a selected icon is inverted: its inside drawn in the phosphor (its label's inverse video is desktop.css's, on data-selected)", async () => {
   render(<DesktopSurface onOpen={() => {}} />);
   await userEvent.click(option("Trash"));
-  expect(option("Trash").querySelector("span")).toHaveClass("inverse");
-  expect(option("Jelly HD").querySelector("span")).not.toHaveClass("inverse");
+  expect(option("Trash")).toHaveAttribute("data-selected", "true");
+  expect(option("Trash").querySelector("path")).toHaveAttribute("fill", "currentColor");
+  expect(option("Jelly HD")).toHaveAttribute("data-selected", "false");
+  expect(option("Jelly HD").querySelector("path")).toHaveAttribute("fill", "var(--phosphor-bg)");
 });

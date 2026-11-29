@@ -76,7 +76,8 @@ textarea.ct-input {
   color: var(--phosphor-dim);
 }
 
-/* ---- The desktop's window: 380x370, the mockup's .kvf (a 64px label column), the notice in a box of 80px at most, Send last. ---- */
+/* ---- The desktop's window: the mockup's .kvf (an 84px label column), the notice in a box of 96px at most, Send last; on the window's paper (docs/design.md Desktop): the fields paper in a 2px frame of ink, the dim tone the paper's
+   (`--ink-dim`), the 1-bit scroll bars the apps' (app/os/desktop/apps/apps.css). ---- */
 .ct[data-look="desktop"] {
   flex: 1;
   min-height: 0;
@@ -92,7 +93,7 @@ textarea.ct-input {
 }
 .ct[data-look="desktop"] .ct-fields {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
 }
@@ -100,12 +101,27 @@ textarea.ct-input {
 .ct[data-look="desktop"] .ct-field {
   display: contents;
 }
+.ct[data-look="desktop"] .text-phosphor-dim {
+  color: var(--ink-dim);
+}
 .ct[data-look="desktop"] .ct-input {
-  height: 24px;
-  padding: 2px 6px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  caret-color: var(--ink);
+  text-shadow: none;
+}
+/* A refused field: a second frame inside its own, 1px of paper then 1px of ink. */
+.ct[data-look="desktop"] .ct-input[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--paper),
+    inset 0 0 0 2px var(--ink);
 }
 .ct[data-look="desktop"] textarea.ct-input {
-  height: 104px;
+  height: 120px;
+  padding: 1px 6px;
 }
 .ct[data-look="desktop"] label[data-field="message"] {
   align-self: start;
@@ -115,46 +131,24 @@ textarea.ct-input {
   grid-column: 2;
 }
 .ct[data-look="desktop"] :focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
   outline-offset: 2px;
 }
 /* The notice gives way when a message stands under a field or the state wraps, and scrolls with the 1-bit scroll bar (the Readme's). */
 .ct[data-look="desktop"] .ct-notice {
   flex: 0 1 auto;
   min-height: 24px;
-  max-height: 80px;
+  max-height: 96px;
   overflow-y: auto;
   padding-right: 4px;
   user-select: text;
-}
-.ct-notice::-webkit-scrollbar,
-.ct[data-look="desktop"]::-webkit-scrollbar {
-  width: 14px;
-}
-.ct-notice::-webkit-scrollbar-track,
-.ct[data-look="desktop"]::-webkit-scrollbar-track {
-  border-left: 1px solid var(--phosphor-fg);
-  background: repeating-conic-gradient(var(--phosphor-dim) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
-}
-.ct-notice::-webkit-scrollbar-thumb,
-.ct[data-look="desktop"]::-webkit-scrollbar-thumb {
-  background: var(--phosphor-bg);
-  border: 1px solid var(--phosphor-fg);
-  border-right: 0;
-}
-.ct-notice::-webkit-scrollbar-button:end:increment,
-.ct[data-look="desktop"]::-webkit-scrollbar-button:end:increment {
-  height: 14px;
-  display: block;
-  background: var(--phosphor-bg);
-  border-left: 1px solid var(--phosphor-fg);
 }
 .ct[data-look="desktop"] .ct-actions {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: auto;
-  padding-top: 10px;
+  padding: 10px 6px 0 0;
 }
 .ct[data-look="desktop"] .ct-status {
   flex: 1;
@@ -163,17 +157,34 @@ textarea.ct-input {
 }
 .ct[data-look="desktop"] .ct-send {
   flex: none;
-  min-width: 72px;
-  height: 24px;
-  padding: 0 12px;
-  line-height: 22px;
+  min-width: 88px;
+  height: 32px;
+  padding: 0 14px;
+  line-height: 28px;
   white-space: nowrap;
-  /* The default button's second outline, as the Readme's Open Readme has it. */
-  outline: 1px solid var(--phosphor-fg);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  /* The default button's second frame, as the Info window's Open Readme has it. */
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+.ct[data-look="desktop"] .ct-send:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ct[data-look="desktop"] .ct-send[aria-disabled="true"],
+.ct[data-look="desktop"] .ct-send:disabled {
+  color: var(--ink-dim);
+  border-color: var(--ink-dim);
+}
+.ct[data-look="desktop"] .ct-send[aria-disabled="true"]:active,
+.ct[data-look="desktop"] .ct-send:disabled:active {
+  background: var(--paper);
+  color: var(--ink-dim);
+}
 .ct[data-look="desktop"] .ct-send:focus-visible {
-  outline: 1px dashed var(--phosphor-fg);
+  outline: 1px dashed var(--ink);
 }
 
 /* ---- The phone's page: the rows 14px under the name, as the mockup's intro has them; each label above its field, fields 44px tall at 20px (iOS zooms into less than 16px), Message six lines. ---- */

@@ -128,7 +128,7 @@ export function SystemMenus({ container, dialogContainer, onRestart, onShutDown 
           host={host}
           container={container}
           onClosed={flush}
-          trigger={(open) => <Icon name="cat" scale={1} inverted={open} />}
+          trigger={(open) => <Icon name="cat" inverted={!open} className="menubar-cat" />}
         />
         {MENU_LABELS.map(([id, label]) => (
           <MenuView key={id} id={id} label={label} host={host} container={container} onClosed={flush} />

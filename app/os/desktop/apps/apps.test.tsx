@@ -30,6 +30,17 @@ const contactPage: OsPage = { page: "contact", params: {}, data: undefined };
 const titles = () => Object.values(useWindows.getState().windows).map((window) => window.title);
 
 describe("the desktop's first windows", () => {
+  it("opens the mockup's composition: the Readme, the Terminal, then Projects in front, which has the focus", async () => {
+    render(<Desktop />);
+    const projects = await win("Projects");
+    expect(titles()).toEqual(["Readme", "Terminal", "Projects"]);
+    expect(useWindows.getState().order.at(-1)).toBe("folder:projects");
+    expect(within(await win("Readme")).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
+    // The Terminal is open but leaves the focus to Projects' first folder (its prompt doesn't take it).
+    await waitFor(() => expect(within(projects).getByRole("option", { name: "Web" })).toHaveFocus());
+    expect(within(await win("Terminal")).getByLabelText("Terminal input")).not.toHaveFocus();
+  });
+
   it("opens Projects, with its four folders read from the file system", async () => {
     render(<Desktop />);
     const projects = await win("Projects");

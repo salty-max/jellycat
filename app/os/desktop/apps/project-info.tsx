@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { projectBySlug } from "../../../core/projects";
 import { Icon } from "../../icons/icon";
+import { CHROME } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { openProjectReadme, openViewer } from "./launch";
 import "./apps.css";
@@ -15,8 +16,8 @@ const address = (url: string) =>
     </a>
   );
 
-// The window's frame around its body: the two 1px borders, the 22px title bar and the body's 10px padding above and below.
-const CHROME = 2 + 22 + 20;
+// The window's frame around its body (geometry.ts `CHROME`) and the body's 10px padding above and below.
+const FRAME = CHROME.h + 20;
 const MARGIN = 8;
 
 /**
@@ -32,7 +33,7 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
     const { windows, desk, resizeTo, moveTo } = useWindows.getState();
     const win = windows[windowId];
     if (!element || !win) return;
-    const height = element.offsetHeight + CHROME;
+    const height = element.offsetHeight + FRAME;
     resizeTo(windowId, win.w, height);
     if (win.y + height > desk.h - MARGIN) moveTo(windowId, win.x, Math.max(0, desk.h - height - MARGIN));
     // Focus on the sheet itself, so Enter reaches it without a button taking it (the window's own focus would sit outside).
@@ -50,7 +51,7 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
   return (
     <div ref={root} className="app-sheet" tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="app-ihead">
-        <Icon name="app" />
+        <Icon name="app" inverted className="app-icon" />
         <div className="app-head-text">
           <p>{project.name}</p>
           <p className="app-dim">{project.kind}</p>
