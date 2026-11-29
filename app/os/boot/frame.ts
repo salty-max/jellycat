@@ -13,7 +13,7 @@ export type Beam = {
 };
 
 export type BootFrame = {
-  phase: Phase | "done";
+  phase: Phase;
   /** Black bars from the top and from the bottom, each this many percent of the tube's height: the picture closing. */
   bars: number;
   /** An opaque black layer over everything: the tube is off or warming up. */
@@ -41,15 +41,18 @@ const CLOSING = 0.42;
 const SETTLE_MS = 700;
 const CURSOR_MS = 265;
 
-const IDLE: BootFrame = { phase: "done", bars: 0, cover: false, band: 50, tint: 0, beam: null, bloom: 0, log: null, cursor: false };
+const BASE: BootFrame = { phase: "log", bars: 0, cover: false, band: 50, tint: 0, beam: null, bloom: 0, log: null, cursor: false };
 
+/**
+ * The frame at time `t`. Past the end it is the last one, held: the log complete under its cover, which is what shows if the desktop's
+ * code isn't there yet when the boot ends or is skipped (never the boot screen: the tube stays dark and the log stays on it).
+ */
 export function bootFrame(timeline: Timeline, t: number): BootFrame {
-  const { segments, total } = timeline;
-  if (t >= total) return IDLE;
+  const { segments } = timeline;
   const segment = [...segments].reverse().find((s) => t >= s.start) ?? segments[0]!;
   const u = Math.max(0, t - segment.start);
-  const x = segment.duration ? u / segment.duration : 1;
-  const frame: BootFrame = { ...IDLE, phase: segment.phase };
+  const x = segment.duration ? Math.min(1, u / segment.duration) : 1;
+  const frame: BootFrame = { ...BASE, phase: segment.phase };
 
   switch (segment.phase) {
     case "off":
@@ -78,11 +81,9 @@ export function bootFrame(timeline: Timeline, t: number): BootFrame {
       frame.cover = true;
       frame.band = 0;
       frame.log = logSpans(timeline.log, u);
-      frame.cursor = u < timeline.log.last || Math.floor((u - timeline.log.last) / CURSOR_MS) % 2 === 0;
+      frame.cursor = u >= segment.duration || u < timeline.log.last || Math.floor((u - timeline.log.last) / CURSOR_MS) % 2 === 0;
       break;
     }
-    case "still":
-      break;
   }
 
   // The afterglow of the raster opening: the screen's brightness and the text's bloom settle from where the line has opened.

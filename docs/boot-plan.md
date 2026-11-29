@@ -31,23 +31,39 @@ and the boot's code is there. Then:
 | Before hydration | The prerendered boot screen, unchanged | the page's own time |
 | Dark | The picture cuts to black (an opaque cover over the boot screen, which stays mounted under it) | 260 ms |
 | On | A dot, the dot stretching into a line, the raster opening from the line, its brightness and the glow settling | 700 ms |
-| Log | The log types out (below) | 2158 ms |
-| Boot screen | The cover goes: the boot screen again | 700 ms |
+| Log | The log types out (below), then holds on screen until the desktop is there | 2158 ms |
 | Desktop | As today, once its chunk is there | |
 
-**3818 ms from the hydrated page.** On the desktop preset (a fast line) that is about 4.1 s from the first paint, where the still screen
-showed the desktop at 1.3 s.
+**3118 ms from the hydrated page** (see the user's note below: the mockup's boot screen after the log, 700 ms, is gone). On the desktop
+preset (a fast line) that is about 3.4 s from the first paint, where the still screen showed the desktop at 1.3 s.
 
 From **Special > Restart** (and the shut-down screen's click, which restarts) the picture closes first: Restart closes every window as
 today (`closeAllWindows()`, before `onRestart`), then the picture (the bare desktop, or the shut-down screen) closes to a bright line
 and the line to a dot (520 ms), and the same phases follow, the layout swapping the desktop for the boot screen while the tube is
-dark. **4338 ms from the pick.**
+dark. **3638 ms from the pick.**
 
 The cut to dark on a page load is the price of A that the plan warned about: on a slow line the visitor sees `Starting up` for a
 second or two, then the screen goes off and comes back on. The user chose it knowing that.
 
 The other two sequences stayed in the mockup as the record: B (the boot screen is the first frame and the log follows, 2.42 s) and C
 (the lines check in under the boot screen, 1.68 s).
+
+## After the user's first look (29 Nov 2026)
+
+"I found out that the old loading screen is still present before and after the boot animation." The still boot screen showed in
+these places (f42e502):
+
+1. **Before**: the prerendered first paint, until the page hydrated and the boot's code arrived, then the cut to dark.
+2. **After the log**: the `still` phase, 700 ms, on a load and on a Restart.
+3. **After the log or a skip, while the desktop's code was still loading**: the cover went and the boot screen showed. Not in the first
+   list; found while building the fix.
+4. **Without an animation**: a later load in the tab, a window widened past the breakpoint and reduced motion hold it for `BOOT_MS`
+   (1300 ms), and a Restart under reduced motion shows it until the desktop is ready.
+
+**Built now: 2 and 3.** The still phase is gone, the log goes to the desktop (3118 ms, 3638 ms from Restart), and if the desktop's code
+isn't there when the boot ends or is skipped, the log is held, complete, under its cover until it is: the dark tube, never the boot
+screen. The first paint (1) and the no-animation cases (4) are the user's to decide: the options and their Lighthouse numbers are in
+the section below.
 
 ## The words
 
@@ -199,15 +215,15 @@ is (a bright band passing down once, 0.5 s, the text visible all along, none und
 - **Unit** (`app/os/boot/boot.test.ts`, `boot-sequence.test.tsx`): the lines from the facts (`-` for a missing value; memory under 1 GB
   in MB; the clock in the shell's `date` format; the banner equal to the shell's own; the walk's totals computed from `HOME`; the
   projects and the Lab from their data; no line saying OK or passed); the script (the first painted text is one character, the
-  count rewritten in place, 2158 ms); the timelines (3818 and 4338 ms); `bootFrame` at chosen times (each phase, the closing picture,
+  count rewritten in place, 2158 ms); the timelines (3118 and 3638 ms); `bootFrame` at chosen times (each phase, the closing picture,
   the settling glow, the end); the policy (the first load claims the tab, a claimed tab doesn't, throwing storage plays); the
   component (hidden from screen readers, nothing focusable, the page's `h1` stays, one block of inline text, the phases and the total
   on a fake clock, `onCovered` and `onDone` once each, the beep once, a key or a click skips, a lone modifier, a shortcut, a held key and an
   event from before it mounted don't, nothing listens once unmounted).
 - **Stories** (`boot-sequence.stories.tsx`): the layers at the moments the sequence passes through (the picture closing, a dot, a
-  line, the raster opening, the log's banner, the walk and its end, the boot screen again), each under every phosphor, so the story
+  line, the raster opening, the log's banner, the walk and its end), each under every phosphor, so the story
   tests' axe runs on them.
-- **E2E** (`boot.spec.ts`): a first load goes dark, on, log, still, desktop, by the page's clock, with its phases in order; the layer
+- **E2E** (`boot.spec.ts`): a first load goes dark, on, log, desktop, by the page's clock, with its phases in order; the layer
   is `aria-hidden`, holds nothing focusable, and the page's `h1` is there all along; a key and a click skip; a reload in the same
   tab doesn't play; the last LCP entry is the boot screen's `h1` and no layout shift; reduced motion plays none of it, on a load or on
   Restart; Restart (and the shut-down screen's click) closes the picture, goes through the phases and comes back to the desktop with

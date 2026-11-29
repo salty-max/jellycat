@@ -3,8 +3,8 @@ import type { LogScript } from "./script";
 /** `load`: a first load in a tab, from the prerendered boot screen. `restart`: Special > Restart or the shut-down screen's click, from the desktop. */
 export type BootMode = "load" | "restart";
 
-/** off: the picture closes to a line and the line to a dot. dark. on: a dot, a line, the raster opening. log. still: the boot screen again. */
-export type Phase = "off" | "dark" | "on" | "log" | "still";
+/** off: the picture closes to a line and the line to a dot. dark. on: a dot, a line, the raster opening. log: the last phase, held on screen until the desktop is there. */
+export type Phase = "off" | "dark" | "on" | "log";
 
 export type Segment = { phase: Phase; start: number; duration: number };
 
@@ -18,7 +18,7 @@ export type Timeline = {
 };
 
 /** The phases' lengths in ms (the mockup's sequence A at its standard length); the log's own comes from its script. */
-export const PHASE_MS = { off: 520, dark: 260, on: 700, still: 700 } as const;
+export const PHASE_MS = { off: 520, dark: 260, on: 700 } as const;
 
 export function buildTimeline(mode: BootMode, log: LogScript): Timeline {
   const order: [Phase, number][] = [
@@ -26,7 +26,6 @@ export function buildTimeline(mode: BootMode, log: LogScript): Timeline {
     ["dark", PHASE_MS.dark],
     ["on", PHASE_MS.on],
     ["log", log.duration],
-    ["still", PHASE_MS.still],
   ];
   let start = 0;
   const segments = order.map(([phase, duration]) => {

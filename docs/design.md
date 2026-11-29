@@ -114,10 +114,11 @@ The first load in a tab and every Restart play an old-school start-up over the t
 in `docs/boot-plan.md`). Its code is `app/os/boot/`, a chunk of its own that a wide screen fetches with the desktop's; a phone never
 asks for it and has no boot.
 
-- **The sequence.** From a page load, 3818 ms after the page has hydrated: the prerendered boot screen is the first paint and stays
-  until then; the picture cuts to dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the boot screen again
-  (700 ms); the desktop, once its code is there. From Restart, 4338 ms: the picture, the desktop or the shut-down screen, closes to a
-  bright line and the line to a dot first (520 ms), then the same. A restart swaps the desktop for the boot screen while the tube is dark.
+- **The sequence.** From a page load, 3118 ms after the page has hydrated: the prerendered boot screen is the first paint and stays
+  until then; the picture cuts to dark (260 ms); a dot, a line and the raster opening (700 ms); the log (2158 ms); the desktop. No boot
+  screen after the log: if the desktop's code isn't there yet the log holds, complete, on the dark tube until it is. From Restart, 3638
+  ms: the picture, the desktop or the shut-down screen, closes to a bright line and the line to a dot first (520 ms), then the same. A
+  restart swaps the desktop for the boot screen while the tube is dark, under the cover.
 - **When.** Once per tab: the first load claims it (`jelly-os:booted` in `sessionStorage`; storage that throws plays it), so a reload,
   a page opened from a link in the same tab and moving between the OS's pages don't replay it, and get the still boot screen. Restart
   and the shut-down screen's click play it every time. A window widened past 768x520 keeps the still boot screen. Under

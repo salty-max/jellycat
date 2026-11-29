@@ -53,8 +53,8 @@ The mockups that settled the look are in [`mockups/`](../mockups) (`pnpm` isn't 
   Turnstile only if spam gets through.
 - **Link preview images**: one PNG per page, 1200x630, drawn at build with satori and sharp in the phosphor's look.
 - **Boot**: the first load in a tab and every Restart play a start-up over the tube: dark, a dot, a line, the raster, a log of true
-  facts (the visitor's own machine and the OS's own data, `-` where unknown), the boot screen, the desktop; 3.8 s from the hydrated
-  page, 4.3 s from a Restart, any key or click skips, none under reduced motion, none on phones. The prerendered first paint is still
+  facts (the visitor's own machine and the OS's own data, `-` where unknown), the desktop; 3.1 s from the hydrated
+  page, 3.6 s from a Restart, any key or click skips, none under reduced motion, none on phones. The prerendered first paint is still
   the boot screen, and Lighthouse's CLS (0) and LCP (the boot screen's `h1`) are held in CI. [boot-plan.md](boot-plan.md) has the
   decisions; [design.md](design.md) the rules (Boot).
 - **Sound**: generated in the browser (oscillators, no audio files), a few system sounds, off by default, and no `AudioContext`

@@ -138,6 +138,8 @@ export function OsLayout() {
   // effect below, which must not start the still boot screen's timer under one.
   const [sequence, setSequence] = useState<BootMode | null>(null);
   const playing = useRef(false);
+  // The boot has ended (played out or skipped) but its last frame holds until the desktop shows, so the old boot screen never comes back.
+  const [over, setOver] = useState(false);
   // A restart that is skipped before the tube is dark still starts the desktop afresh (its Projects window opens on mount): a new key.
   const [desktopKey, setDesktopKey] = useState(0);
   // Leaving the wide layout ends its boot (and a shut-down): the next crossing boots again.
@@ -146,12 +148,14 @@ export function OsLayout() {
     setBooted(false);
     setOff(false);
     setSequence(null);
+    setOver(false);
   }
   const restart = useCallback(() => {
     if (playing.current) return;
     // The picture closes over what shows now (the desktop, or the shut-down screen); the sequence swaps in the boot screen once it is dark.
     if (Sequence && !reducedMotion()) {
       playing.current = true;
+      setOver(false);
       setSequence("restart");
     } else {
       setOff(false);
@@ -166,7 +170,7 @@ export function OsLayout() {
   }, []);
   const played = useCallback(() => {
     playing.current = false;
-    setSequence(null);
+    setOver(true);
     setBooted(true);
   }, []);
   const shutDown = useCallback(() => setOff(true), []);
@@ -193,7 +197,7 @@ export function OsLayout() {
       // Not guarded by `live`: a run of this effect that was cleaned up (StrictMode) leaves the decision to the next, which sees `playing`.
       loadSequence().then(
         // Unless the window crossed the breakpoint meanwhile (that clears `playing`): a widened window keeps the still boot screen.
-        () => playing.current && setSequence("load"),
+        () => playing.current && (setOver(false), setSequence("load")),
         () => played(),
       );
       return () => void (live = false);
@@ -208,6 +212,8 @@ export function OsLayout() {
 
   const layout: LayoutName =
     media === "unknown" ? "unknown" : media === "narrow" || desktop === "failed" ? "phone" : off ? "off" : desktop && booted ? "desktop" : "boot";
+  // The desktop is up and the boot is over: the held frame goes, for good (a later Shut Down must not bring it back).
+  if (sequence && over && layout === "desktop") setSequence(null);
 
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -243,7 +249,7 @@ export function OsLayout() {
               <Desktop key={desktopKey} route={route} onOpenPage={openPage} onClosePage={closePage} onRestart={restart} onShutDown={shutDown} />
             )}
             {/* Last, so it keeps its place in the tree whichever of the above shows: a restart's sequence outlives the desktop. */}
-            {sequence && Sequence && <Sequence key={boots} mode={sequence} onCovered={covered} onDone={played} />}
+            {sequence && Sequence && !(over && layout === "desktop") && <Sequence key={boots} mode={sequence} onCovered={covered} onDone={played} />}
           </Crt>
         </main>
       )}

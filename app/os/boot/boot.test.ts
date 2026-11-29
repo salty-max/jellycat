@@ -91,18 +91,18 @@ describe("the log's script", () => {
 describe("the timeline", () => {
   const log = logScript(bootFacts(machine), fsWalk());
 
-  test("a load goes dark, warms up, logs and shows the boot screen: 3818 ms", () => {
+  test("a load goes dark, warms up and logs, and ends on the log: 3118 ms, no boot screen after it", () => {
     const load = buildTimeline("load", log);
-    expect(load.segments.map((s) => s.phase)).toEqual(["dark", "on", "log", "still"]);
-    expect(load.total).toBe(PHASE_MS.dark + PHASE_MS.on + log.duration + PHASE_MS.still);
-    expect(load.total).toBe(3818);
+    expect(load.segments.map((s) => s.phase)).toEqual(["dark", "on", "log"]);
+    expect(load.total).toBe(PHASE_MS.dark + PHASE_MS.on + log.duration);
+    expect(load.total).toBe(3118);
     expect(load.covered).toBe(0);
   });
 
-  test("a restart closes the picture first: 4338 ms, covered once it is dark", () => {
+  test("a restart closes the picture first: 3638 ms, covered once it is dark", () => {
     const restart = buildTimeline("restart", log);
-    expect(restart.segments.map((s) => s.phase)).toEqual(["off", "dark", "on", "log", "still"]);
-    expect(restart.total).toBe(4338);
+    expect(restart.segments.map((s) => s.phase)).toEqual(["off", "dark", "on", "log"]);
+    expect(restart.total).toBe(3638);
     expect(restart.covered).toBe(PHASE_MS.off);
   });
 });
@@ -130,11 +130,17 @@ describe("a frame", () => {
     expect(at(load, "on", 0.95).band).toBeLessThan(2);
   });
 
-  test("the log shows its text, over the cover; the boot screen shows again after it", () => {
+  test("the log shows its text, over the cover", () => {
     const logging = at(load, "log", 0.5);
     expect(logging).toMatchObject({ phase: "log", cover: true });
     expect(logging.log!.length).toBeGreaterThan(1);
-    expect(at(load, "still", 0.5)).toMatchObject({ phase: "still", cover: false, log: null, bars: 0 });
+  });
+
+  test("past the end the last frame is held: the log complete under its cover, never the boot screen", () => {
+    const held = bootFrame(load, load.total + 5000);
+    expect(held).toMatchObject({ phase: "log", cover: true, tint: 0, bloom: 0, beam: null });
+    expect(held.log!.at(-1)).toEqual({ text: "Starting up", dim: true });
+    expect(held.cursor).toBe(true);
   });
 
   test("a restart closes the picture to a line and a dot", () => {
@@ -153,11 +159,7 @@ describe("a frame", () => {
     const late = bootFrame(load, on.start + 0.4 * on.duration + 650);
     expect(early.tint).toBeGreaterThan(late.tint);
     expect(early.bloom).toBeGreaterThan(0.9);
-    expect(at(load, "still", 0.5)).toMatchObject({ tint: 0, bloom: 0 });
-  });
-
-  test("past the end it shows nothing", () => {
-    expect(bootFrame(load, load.total)).toMatchObject({ phase: "done", cover: false, bars: 0, beam: null, log: null, tint: 0 });
+    expect(at(load, "log", 0.9)).toMatchObject({ tint: 0, bloom: 0 });
   });
 
   test("the cursor blinks once the log has ended", () => {

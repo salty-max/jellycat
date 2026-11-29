@@ -10,7 +10,10 @@ export type BootSequenceProps = {
   mode: BootMode;
   /** A restart: the picture has closed and the tube is dark, so the layout may swap the desktop for the boot screen under it. */
   onCovered: () => void;
-  /** The boot is over, played out or skipped. */
+  /**
+   * The boot is over, played out or skipped. It stays mounted, its last frame held (the log, complete, over the dark tube), until the
+   * layout takes it away once the desktop shows: the old boot screen never comes back under it.
+   */
   onDone: () => void;
 };
 
@@ -19,7 +22,7 @@ const skips = (event: KeyboardEvent) => !event.repeat && !event.ctrlKey && !even
 
 /**
  * The boot, drawn over the tube: the picture closes (a restart), the tube is dark, a dot becomes a line and the line the raster, the
- * log types out, then the boot screen shows again. Every frame is `bootFrame` of the time since it mounted. It is decoration:
+ * log types out and is held, complete, until the desktop shows. Every frame is `bootFrame` of the time since it mounted. It is decoration:
  * `aria-hidden`, taking no clicks and no focus, with no live region, so a screen reader hears the page's `h1` (the boot screen,
  * which the layout keeps mounted under it) and none of the log. A key or a click skips it.
  */
@@ -39,10 +42,16 @@ export function BootSequence({ mode, onCovered, onDone }: BootSequenceProps) {
     let beeped = false;
     let over = false;
     const log = timeline.segments.find((segment) => segment.phase === "log")!;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
     const finish = () => {
       if (over) return;
       over = true;
-      cancelAnimationFrame(frame);
+      stop();
+      setT(timeline.total);
       if (!covered) handlers.current.onCovered();
       handlers.current.onDone();
     };
@@ -72,7 +81,18 @@ export function BootSequence({ mode, onCovered, onDone }: BootSequenceProps) {
     const onPointer = (event: PointerEvent) => {
       if (event.timeStamp <= started) return;
       event.stopPropagation();
-      document.addEventListener("click", (click) => click.stopPropagation(), { capture: true, once: true });
+      // The click that follows this press is the boot's too; the swallower goes once the press has ended, with or without a click
+      // (a touch that turned into a scroll leaves none, and must not eat the next real one).
+      const swallow = (click: Event) => click.stopPropagation();
+      const release = () => {
+        document.removeEventListener("pointerup", release, true);
+        document.removeEventListener("pointercancel", release, true);
+        // A touch's click comes from a later gesture event, not the same dispatch as `pointerup`: give it a moment.
+        setTimeout(() => document.removeEventListener("click", swallow, true), 300);
+      };
+      document.addEventListener("click", swallow, true);
+      document.addEventListener("pointerup", release, true);
+      document.addEventListener("pointercancel", release, true);
       finish();
     };
     document.addEventListener("keydown", onKey, true);
@@ -80,9 +100,7 @@ export function BootSequence({ mode, onCovered, onDone }: BootSequenceProps) {
     frame = requestAnimationFrame(tick);
     return () => {
       over = true;
-      cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("pointerdown", onPointer, true);
+      stop();
     };
   }, [timeline]);
 

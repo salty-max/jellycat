@@ -23,7 +23,7 @@ test.describe("the first load in a tab", () => {
   test.skip(({ isMobile }) => isMobile, "the boot is the desktop's");
   test.use({ boot: true, reducedMotion: "no-preference" });
 
-  test("goes dark, warms up, logs, shows the boot screen, then the desktop", async ({ page }) => {
+  test("goes dark, warms up, logs, then the desktop, with no boot screen between", async ({ page }) => {
     await watchPhases(page);
     await page.clock.install({ time: new Date("2026-11-20T18:30:00") });
     await page.clock.pauseAt(new Date("2026-11-20T19:30:00"));
@@ -42,13 +42,11 @@ test.describe("the first load in a tab", () => {
     await page.clock.runFor(1500);
     await page.clock.runFor(300);
     await expect(page.locator(".boot-log")).toContainText("Starting up");
+    // The log ends at 3118 ms and the desktop follows at once: no boot screen between.
     await page.clock.runFor(700);
-    await expect(fx(page)).toHaveAttribute("data-boot", "still");
-    await expect(layout(page)).toHaveAttribute("data-layout", "boot");
-    await page.clock.runFor(500);
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     await expect(fx(page)).toHaveCount(0);
-    expect(await phases(page)).toEqual(["dark", "on", "log", "still"]);
+    expect(await phases(page)).toEqual(["dark", "on", "log"]);
   });
 
   test("tells a screen reader the OS's name and none of the log", async ({ page }) => {
@@ -101,8 +99,8 @@ test.describe("the first load in a tab", () => {
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/");
-    await expect(fx(page)).toHaveAttribute("data-boot", "still", { timeout: 10_000 });
-    await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
+    await expect(fx(page)).toHaveAttribute("data-boot", "log", { timeout: 10_000 });
+    await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 10_000 });
     const { lcp, shift } = await page.evaluate(() => {
       const w = window as unknown as { lcp: { tag: string; text: string }[]; shift: number };
       return { lcp: w.lcp, shift: w.shift };
@@ -152,7 +150,7 @@ test.describe("Restart", () => {
     await expect(layout(page)).toHaveAttribute("data-layout", "boot");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 10_000 });
     await expect(fx(page)).toHaveCount(0);
-    expect(await phases(page)).toEqual(["off", "dark", "on", "log", "still"]);
+    expect(await phases(page)).toEqual(["off", "dark", "on", "log"]);
     await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
   });
 

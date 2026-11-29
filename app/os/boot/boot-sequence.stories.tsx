@@ -36,4 +36,3 @@ export const RasterOpening: Story = { args: { mode: "load", phase: "on", share: 
 export const LogBanner: Story = { args: { mode: "load", phase: "log", share: 0.05 } };
 export const LogWalk: Story = { args: { mode: "load", phase: "log", share: 0.6 } };
 export const LogDone: Story = { args: { mode: "load", phase: "log", share: 0.95 } };
-export const BootScreenAgain: Story = { args: { mode: "load", phase: "still", share: 0.5 } };
