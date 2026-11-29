@@ -32,7 +32,7 @@ test.describe("the phone", () => {
       - main:
         - region "Jellycat Studio":
           - heading "Jellycat Studio" [level=1]
-          - paragraph: Web apps, World of Warcraft addons, engines and tools.
+          - paragraph: I'm Max. I design and build web and mobile apps in TypeScript, React and React Native.
           - term: Email
           - definition:
             - link "max@jellycat.fr":
@@ -41,7 +41,11 @@ test.describe("the phone", () => {
           - definition:
             - link "github.com/salty-max":
               - /url: https://github.com/salty-max
-        - navigation "Folders":
+          - term: LinkedIn
+          - definition:
+            - link "linkedin.com/in/maxblanc":
+              - /url: https://www.linkedin.com/in/maxblanc
+        - navigation "On this page":
           - link "Web 4":
             - /url: /#web
           - link /Addons \\d+/:
@@ -50,6 +54,8 @@ test.describe("the phone", () => {
             - /url: /#engines
           - link "Tools 3":
             - /url: /#tools
+          - link "Readme":
+            - /url: /#readme
         - region "Web 4 items":
           - heading "Web 4 items" [level=2]
           - list:
@@ -148,6 +154,15 @@ test.describe("the phone", () => {
               - heading "harness" [level=3]:
                 - link "harness":
                   - /url: /projects/harness
+        - region "Readme":
+          - heading "Readme" [level=2]
+          - paragraph: "My own projects are in the projects folder: web apps, World of Warcraft addons, engines and tools, each with its README."
+          - heading "Experience" [level=3]
+          - list
+          - heading "Skills" [level=3]
+          - list
+          - heading "Languages" [level=3]
+          - paragraph: French (native), English (C2), Japanese (elementary).
         - region "Lab":
           - heading "Lab" [level=2]
           - list:
@@ -180,6 +195,10 @@ test.describe("the phone", () => {
           - definition:
             - link "github.com/salty-max":
               - /url: https://github.com/salty-max
+          - term: LinkedIn
+          - definition:
+            - link "linkedin.com/in/maxblanc":
+              - /url: https://www.linkedin.com/in/maxblanc
         - text: Name
         - textbox "Name"
         - text: Email

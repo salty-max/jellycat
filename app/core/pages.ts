@@ -24,7 +24,7 @@ export const HOME_PAGE: Page = {
   kind: "home",
   path: "/",
   title: STUDIO_NAME,
-  description: "Jellycat Studio makes web apps, World of Warcraft addons, engines and tools.",
+  description: "Max's portfolio: web and mobile apps in TypeScript, React and React Native, World of Warcraft addons, engines and tools.",
 };
 
 /** The contact page: the phone's form, and on the desktop the address that opens the Contact window. */

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { FOLDERS, FOLDER_NAMES, PROJECTS, projectBySlug } from "../../core/projects";
 import type { Block } from "../../core/readme";
-import { CONTACT_EMAIL, GITHUB_URL } from "../../core/studio";
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../core/studio";
 import { Picture } from "../viewer/picture";
 import { PhoneCrt } from "./crt";
 import { PhoneFooter } from "./footer";
@@ -13,7 +13,7 @@ import { PhoneHome } from "./home";
 import { PhoneLegal } from "../legal/legal-page";
 import { PhonePage } from "./page";
 import { PhoneProject } from "./project";
-import { STUDIO_LINE } from "./text";
+import { STUDIO_LEAD } from "./text";
 
 const Where = () => {
   const { pathname, hash } = useLocation();
@@ -74,19 +74,32 @@ describe("the header", () => {
 });
 
 describe("the home page", () => {
-  it("has one h1, the studio's line and the contact's two rows", () => {
+  it("has one h1, the studio Readme's lead as a paragraph and the contact's three rows", () => {
     inRouter(<PhoneHome />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Jellycat Studio");
-    expect(STUDIO_LINE).toBe("Web apps, World of Warcraft addons, engines and tools.");
-    expect(screen.getByText(STUDIO_LINE)).toBeInTheDocument();
+    expect(STUDIO_LEAD).toBe("I'm Max. I design and build web and mobile apps in TypeScript, React and React Native.");
+    expect(screen.getByText(STUDIO_LEAD)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
     expect(screen.getByRole("link", { name: "github.com/salty-max" })).toHaveAttribute("href", GITHUB_URL);
+    expect(screen.getByRole("link", { name: "linkedin.com/in/maxblanc" })).toHaveAttribute("href", LINKEDIN_URL);
+  });
+
+  it("has the studio Readme's rest in a section of its own, after the folders, its headings under the section's bar", () => {
+    inRouter(<PhoneHome />);
+    const section = screen.getByRole("region", { name: "Readme" });
+    expect(section).toHaveAttribute("id", "readme");
+    expect(within(section).getByRole("heading", { level: 2 })).toHaveTextContent("Readme");
+    expect(within(section).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Experience", "Skills", "Languages"]);
+    expect(within(section).getByText(/^2026, GeoRide, senior front-end developer\./)).toBeInTheDocument();
+    const folders = screen.getByRole("region", { name: /^Tools/ });
+    expect(folders.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("has a tab for each folder with its count, and one section and bar for each", () => {
     inRouter(<PhoneHome />);
-    const tabs = within(screen.getByRole("navigation", { name: "Folders" }));
+    const tabs = within(screen.getByRole("navigation", { name: "On this page" }));
+    expect(tabs.getByRole("link", { name: "Readme" })).toHaveAttribute("href", "/#readme");
     for (const folder of FOLDERS) {
       const count = PROJECTS.filter((project) => project.folder === folder).length;
       expect(tabs.getByRole("link", { name: `${FOLDER_NAMES[folder]} ${count}` })).toHaveAttribute("href", `/#${folder}`);

@@ -19,7 +19,8 @@ test("the sections below the folders: a title bar like a folder's, then cards dr
     </MemoryRouter>,
   );
   const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-  expect(headings.slice(FOLDERS.length)).toEqual(["Away", "Here"]);
+  // After the folders, the studio's Readme, then the sections.
+  expect(headings.slice(FOLDERS.length)).toEqual(["Readme", "Away", "Here"]);
 
   const away = screen.getByRole("region", { name: "Away" });
   const off = within(away).getByRole("link", { name: "Elsewhere" });

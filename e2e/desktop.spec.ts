@@ -54,6 +54,11 @@ test("Open Readme opens the README in a window that scrolls, and Esc closes it",
   const doc = readme.locator(".app-doc");
   await expect(doc).toBeFocused();
   expect(await doc.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  // Opened again while open (the Info window's button, by the keyboard: the Readme may cover it), it comes forward with its text
+  // focused again.
+  await window(page, "Hundo Info").getByRole("button", { name: "Open Readme" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(doc).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(readme).toHaveCount(0);
 });
@@ -128,6 +133,46 @@ test("the studio's Readme carries the address as a link", async ({ page }) => {
   await boot(page);
   await page.getByRole("option", { name: "Readme" }).dblclick();
   await expect(window(page, "Readme").getByRole("link", { name: "max@jellycat.fr" })).toHaveAttribute("href", "mailto:max@jellycat.fr");
+});
+
+test("the studio's Readme scrolls from its lead to its rest, which the opening composition keeps out of view at 1280x800", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await boot(page);
+  const readme = window(page, "Readme");
+  const doc = readme.locator(".app-studio");
+  const rest = readme.locator(".app-studio-rest");
+  // The rest starts where the window's paper ends at its opening height.
+  const view = (await doc.boundingBox())!;
+  expect((await rest.boundingBox())!.y).toBeGreaterThanOrEqual(view.y + view.height - 1);
+  await expect(rest.getByRole("heading", { level: 3 })).toHaveText(["Experience", "Skills", "Languages"]);
+  await doc.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(rest.getByRole("heading", { name: "Languages" })).toBeInViewport();
+  // Esc closes it, as a project's Readme window.
+  await doc.focus();
+  await page.keyboard.press("Escape");
+  await expect(readme).toHaveCount(0);
+});
+
+test("less ~/README in the Terminal brings the studio's Readme forward with its text focused, or opens it again once closed", async ({ page }) => {
+  await boot(page);
+  const terminal = window(page, "Terminal");
+  const input = terminal.getByLabel("Terminal input");
+  const readme = window(page, "Readme");
+  const text = readme.locator(".app-studio");
+  // The composition's Readme is still open: it comes forward and its text takes the focus, so the keys scroll it and Esc closes it.
+  await input.fill("less ~/README");
+  await input.press("Enter");
+  await expect(terminal.getByText("opened Readme")).toBeVisible();
+  await expect(text).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(readme.getByRole("heading", { name: "Languages" })).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(readme).toHaveCount(0);
+  // Closed, it opens again, focused.
+  await input.fill("less ~/README");
+  await input.press("Enter");
+  await expect(readme.getByRole("heading", { name: "Experience" })).toBeAttached();
+  await expect(text).toBeFocused();
 });
 
 // The opening composition (docs/design.md Desktop): measured in the browser, so a change to the Readme's type or padding that the

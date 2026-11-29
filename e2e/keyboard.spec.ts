@@ -246,7 +246,7 @@ test.describe("the phone", () => {
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
 
     // A folder tab, then a card's link: Enter follows each.
-    await tabTo(page, page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: /Engines/ }));
+    await tabTo(page, page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: /Engines/ }));
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/#engines$/);
     await tabTo(page, page.getByRole("link", { name: "Gero", exact: true }));

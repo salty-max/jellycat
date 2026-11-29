@@ -16,7 +16,7 @@ test("the home page is prerendered HTML", async ({ request }) => {
   const html = await res.text();
   expect(html).toContain("<title>Jellycat Studio</title>");
   // Both layouts are in the page before any script runs: the phone's page and the desktop's boot screen.
-  expect(html).toContain("Web apps, World of Warcraft addons, engines and tools.");
+  expect(html).toContain("I design and build web and mobile apps in TypeScript, React and React Native.");
   expect(html).toContain("Jelly-OS 1.0");
 });
 

@@ -57,8 +57,8 @@ test.describe("the phone", () => {
   test("the home page and a project page", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
-    // The header's two, the contact's two, the four tabs and a card a project.
-    await expectEveryStopShown(page, 27);
+    // The header's two, the contact's three, the five tabs (four folders and the Readme) and a card a project.
+    await expectEveryStopShown(page, 29);
     await page.goto("/projects/hundo");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
     // The header's two, the back link, the two addresses, three pictures, the README's link and Next.
@@ -68,8 +68,8 @@ test.describe("the phone", () => {
   test("the contact page", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
-    // The header's two, the two addresses, the three fields, the notice's address and Send.
-    await expectEveryStopShown(page, 9);
+    // The header's two, the three addresses, the three fields, the notice's address and Send.
+    await expectEveryStopShown(page, 10);
   });
 
   test("the viewer and the Control Panel's sheet", async ({ page }) => {

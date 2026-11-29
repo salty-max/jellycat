@@ -136,4 +136,14 @@ describe("parseReadme", () => {
   ])("refuses %s, naming the line", (_what, source, line) => {
     expect(() => parseReadme(source, "x.md")).toThrow(new RegExp(`^x\\.md:${line}: `));
   });
+
+  test("reads a file without a title when asked, and refuses one with a title then", () => {
+    expect(parseReadme("Text.\n\n## B\n\n- one\n", "x.md", { titled: false })).toEqual([
+      { kind: "paragraph", content: [{ kind: "text", text: "Text." }] },
+      { kind: "heading", text: "B" },
+      { kind: "list", items: [[{ kind: "text", text: "one" }]] },
+    ]);
+    expect(() => parseReadme("# A\n\nText.\n", "x.md", { titled: false })).toThrow(/^x\.md:1: a title in a file that has none/);
+    expect(() => parseReadme("Text.\n\n# A\n", "x.md", { titled: false })).toThrow(/^x\.md:3: /);
+  });
 });

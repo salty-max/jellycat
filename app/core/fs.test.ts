@@ -52,9 +52,11 @@ test("paths print as ~ and /home/guest", () => {
   expect(absolutePath(["projects"])).toBe("/home/guest/projects");
 });
 
-test("fileText is the file as plain text", () => {
+test("fileText is the file as plain text, the studio Readme's rest after its lead", () => {
   const node = nodeAt(["contact.txt"]);
   expect(node?.kind === "file" && fileText(node)).toContain("max@jellycat.fr");
+  const readme = nodeAt(["README"]);
+  expect(readme?.kind === "file" && fileText(readme)).toMatch(/Contact: max@jellycat\.fr\n\nMy own projects are in the projects folder[^]*\nLanguages\n\nFrench \(native\)/);
 });
 
 test("findProject takes a slug or a name's start, in the data's order", () => {

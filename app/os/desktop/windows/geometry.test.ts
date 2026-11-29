@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { cascade, centered, CHROME, clampPosition, clampSize, ICON_COLUMN, MIN_SIZE, opening, OPENING, studioBody, studioTextEnd, TITLE_BAR, zoomRect, type Rect } from "./geometry";
+import {
+  cascade,
+  centered,
+  CHROME,
+  clampPosition,
+  clampSize,
+  ICON_COLUMN,
+  MIN_SIZE,
+  opening,
+  OPENING,
+  STUDIO_MIN_CHARS,
+  STUDIO_TYPE,
+  studioBody,
+  studioTextEnd,
+  TITLE_BAR,
+  zoomRect,
+  type Rect,
+} from "./geometry";
 
 const desk = { w: 652, h: 456 };
 
@@ -97,6 +114,12 @@ describe("opening", () => {
 });
 
 describe("the studio Readme's text", () => {
+  it("keeps the window at least 54 characters of its type wide, though its lead's lines are shorter", () => {
+    expect(studioBody("large", 2000).w).toBe(Math.ceil(STUDIO_MIN_CHARS * STUDIO_TYPE.large.char) + 60 + 2);
+    expect(studioBody("compact", 2000).w).toBe(Math.ceil(STUDIO_MIN_CHARS * STUDIO_TYPE.compact.char) + 60 + 2);
+    expect(studioBody("large", 500).w).toBe(500);
+  });
+
   it("wraps its lines at the spaces when the window is narrower than they are", () => {
     const wide = studioTextEnd("large", 2000);
     expect(studioTextEnd("large", 400)).toBeGreaterThan(wide);

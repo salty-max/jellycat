@@ -116,8 +116,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   Trash at the bottom. A label sits on a patch of the tube's black and never wraps. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
-  right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall as
-  its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
+  right, 12px below the Readme's lead, with the focus on its first folder. The Readme is as wide as its lead's longest line, and at least
+  54 characters of its type (the width the composition was approved at, so a shorter lead keeps its shape), and as tall as its lead
+  with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
   five opening lines whole), the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the
   Terminal's windows, and the Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for
   Projects to fit 160px under the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at
@@ -126,10 +127,15 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't take the focus (so a tablet's
   keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is 640x320. A desktop that remounts keeps
   its windows.
-- The studio Readme leads the composition: its name at 64px (double-struck), the rest of the file at 32px on 40px lines, in a
-  10px by 20px margin, each sentence on its own line as the file writes them (`app/core/studio.ts`) where the window has the width, wrapped
-  at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which places the
-  composition by them). Opened from its icon it takes the large type.
+- The studio Readme leads the composition with its lead (`README` in `app/core/studio.ts`): its name at 64px (double-struck), the rest of
+  the lead at 32px on 40px lines, 20px down and 30px in from the window's body, each line as the file writes it where the window has the
+  width, wrapped at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which
+  places the composition by them). The Readme's rest (`app/content/studio.md`) follows in the same window at 28px on 32px lines (24px in
+  the compact type), drawn as a project's README is (see Readme), 52px under the lead: where the window's paper ends at its opening
+  height, so the composition shows none of it at 1280x800 and its first lines where a larger desktop gives the Readme more paper. The
+  window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
+  leaves the focus to Projects; opened from its icon (in the large type) or by `less ~/README` in the Terminal it takes it. Esc closes
+  it.
 - The Control Panel window's body is 560×196: four rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
   apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern) and Sound (one checkbox, `On`). Phosphor,
   Effects and Sound are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
@@ -242,11 +248,14 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   content lines up with it.
 - The header, on every page: the desktop's menu bar, sticky, 44px tall with a 1px rule under it. On the left the cat at 2× and
   `Jellycat Studio`, a link home; on the right the Control Panel's button (see Icons). Both are 44px targets.
-- The home page: `Jellycat Studio` as the `h1` (40px), the studio Readme's line, and `contact.txt`'s two rows (Email, GitHub) as a
-  dim label and an underlined link. Then the folders as tabs that jump to each (`Web 4`, `Addons 11`, `Engines 1`, `Tools 3`: a 36px
-  framed link, the count dim; `Link to="#<folder>"`, so back after a tab works as after any move). Each folder is a section with an
+- The home page: `Jellycat Studio` as the `h1` (40px), the studio Readme's lead as one paragraph (its name and its contact line left
+  out), and `contact.txt`'s three rows (Email, GitHub, LinkedIn) as a dim label and an underlined link. Then the folders and the
+  Readme as tabs that jump to each, in a navigation labelled `On this page` (`Web 4`, `Addons 11`, `Engines 1`, `Tools 3`, `Readme`: a
+  36px framed link, a folder's count dim; `Link to="#<folder>"`, so back after a tab works as after any move). Each folder is a section with an
   `h2` title bar in inverse video (the folder icon inverted, its name, `11 items` as the folder window's info line says it), 32px
-  tall and sticky under the header while its projects scroll by, then the projects as cards in the data's order. Below the folders come
+  tall and sticky under the header while its projects scroll by, then the projects as cards in the data's order. After the folders, the
+  studio Readme's rest (`app/content/studio.md`) under a title bar of its own drawn as a folder's (the document icon inverted, `Readme`,
+  no count), the text as a project's page draws its README, without the pane: its headings `h3`s under the bar's `h2`. Below it come
   the sections of `app/os/phone/home-sections.ts`, drawn the same way (a title bar in inverse video with its icon, then cards, without
   an item count): the Lab's is `Lab` (the flask inverted) with one card, `Gero Lab`, its kind line `gero-lab.vercel.app` (dim) and its
   line `Browser playground for the Gero VM.`, the first line of gero-lab's README. The card's name links to `https://gero-lab.vercel.app`
@@ -351,6 +360,9 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 
 - Every project has a README, 250 to 500 words: one `#` title, `##` headings, paragraphs, one-level lists, code spans and links.
   In the file system a project is a directory holding it, `~/projects/<folder>/<slug>/README`.
+- The studio's own Readme, `~/README`, is a lead (`README` in `app/core/studio.ts`: lines of text, the address a link) and a rest
+  (`app/content/studio.md`, in the same subset without the title, `STUDIO_REST`). `cat` prints the lead, a blank line, then the rest
+  as a README is printed; its name in `ls` pages it, as a README's does. In `browse` the right pane shows both.
 - It reads the same everywhere. A heading keeps its `#` or `##`, a list item its `-` and a code span its backticks, drawn dim by
   CSS so the HTML holds only the words, in real headings, lists and `code`. A blank line comes before each heading and between
   blocks; an item's text hangs. An https link opens in a new tab; a link to `/projects/<slug>` opens that project, as its name
@@ -367,7 +379,7 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   Page Up/Down, `g` and `G` work too. `q` goes back to where it was opened, the prompt or `browse`.
 - The `open` card's README row shows the path and runs `less`. In `browse`, a project's directory shows its card and its README
   the text; Enter on the README pages it.
-- In the desktop's Terminal, `less` opens the README's window; any other file is printed, as `more` prints a file that fits. From `browse` in the Terminal a README or a file pages inside the window, so `q` comes back to `browse`.
+- In the desktop's Terminal, `less` opens the README's window (on `~/README`, the studio's Readme window); any other file is printed, as `more` prints a file that fits. From `browse` in the Terminal a README or a file pages inside the window, so `q` comes back to `browse`.
 - Phone: the project's page shows it in the shell's double-bordered pane (see Phone); a link to another project moves to its page.
 - `/projects/<slug>` prerenders the phone's page: the project's facts as a list and the README in the pane, with the desktop's boot
   screen beside it. That is the text phones, crawlers and link previews read. The project's name is the page's `h1`, the README's
@@ -443,7 +455,8 @@ the default screen, since a preview has no settings.
 - A title bar 80px tall with the approved cat mark in a 48px slot and `Jellycat Studio`, over a 2px rule. Under it, at 56px
   from the edges: the page's name at 128px, shrunk to fit one line when it is longer than 21 characters; its kind dim under it
   (a project's; a page that is no project has none); its description in up to three lines of 56 characters, broken at spaces and
-  after a hyphen before a letter as a browser does, the last cut with `...`. The home page has the studio's line, in up to two
+  after a hyphen before a letter as a browser does, the last cut with `...`. The home page has what the studio makes (the studio
+  Readme's second sentence, `STUDIO_MAKES`), in up to two
   lines, and the four folders as framed tabs with their counts, as the phone's home shows them, in place of a kind.
 - At the bottom, 40px from the edge and 40px type, dim: the address (`jellycat.fr/projects/hundo`) on the left and `Jelly-OS 1.0`
   on the right.
@@ -540,3 +553,12 @@ are `app/core/legal.ts`'s, from one set of facts:
 - Project facts come from the project's own repository: its README, or its code where the README is stale. Unknown is `-`.
   Placeholders say so (`hello@your-domain (placeholder)`).
 - No taglines, jokes, invented numbers or statuses. System messages are plain: "Jelly-OS has shut down."
+- The studio's Readme is Max's portfolio, in the first person, from their CV and the projects' repositories. It reads as a person's
+  portfolio, not a business: it says what Max builds and has built, and offers nothing (no "I run this studio", no "one-person
+  studio", no availability, prices or call to hire), since the site's publisher is a private individual (see Mentions légales). The
+  site keeps its name, Jellycat Studio. The site is public, so it gives the first name only (`Max`; the LinkedIn row's address, `linkedin.com/in/maxblanc`, is the profile's own and
+  carries the surname, which the user chose to show), names past employers from 2020 on (before that, one line), dates a role by its
+  years (no months, no count of years), and leaves out the phone, the address and every employer's city, the birth date, age, family,
+  nationality, photo and education. The skills are the CV's, and those the projects' stacks add (Zig, Lua, Hono, SQLite, Bun, Vite). The home page's meta
+  description gives the first name alone: `Max's portfolio: web and mobile apps in TypeScript, React and React Native, World of
+  Warcraft addons, engines and tools.`

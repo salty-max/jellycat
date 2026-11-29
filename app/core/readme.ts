@@ -31,9 +31,10 @@ const MARKUP = /[*_<>\\|\]]/;
 /**
  * The README's blocks. Throws a `ReadmeError` naming the file and line of the first thing outside the subset: one
  * `# title` first, `##` headings, one-line paragraphs, one-level `- ` lists, a blank line between blocks, and inline
- * code spans and links (`https://…`, or `/projects/<slug>` for a project on the site).
+ * code spans and links (`https://…`, or `/projects/<slug>` for a project on the site). A file read `titled: false` has
+ * no title (the studio Readme's rest, which follows its lead: app/core/studio-readme.ts).
  */
-export function parseReadme(source: string, file = "README"): Block[] {
+export function parseReadme(source: string, file = "README", { titled = true }: { titled?: boolean } = {}): Block[] {
   const fail = (line: number, what: string): never => {
     throw new ReadmeError(`${file}:${line}: ${what}`);
   };
@@ -59,9 +60,10 @@ export function parseReadme(source: string, file = "README"): Block[] {
     if (afterBlank && nextItem) fail(at, "a blank line inside a list");
 
     if (line.startsWith("# ")) {
+      if (!titled) fail(at, "a title in a file that has none: its headings are `## `");
       if (blocks.length > 0) fail(at, "a second title: only the first line is a `# ` title");
       blocks.push({ kind: "title", text: plain(line.slice(2), at, fail) });
-    } else if (blocks.length === 0) {
+    } else if (titled && blocks.length === 0) {
       fail(at, "the first line is the title, `# Name`");
     } else if (line.startsWith("## ")) {
       blocks.push({ kind: "heading", text: plain(line.slice(3), at, fail) });

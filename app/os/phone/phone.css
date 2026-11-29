@@ -157,6 +157,10 @@
 .ph-fh-n {
   margin-left: auto;
 }
+/* The studio Readme's rest, under its title bar as a folder's cards are. */
+.ph-readme {
+  margin-top: 14px;
+}
 .ph-cards {
   list-style: none;
   margin: 14px 0 0;

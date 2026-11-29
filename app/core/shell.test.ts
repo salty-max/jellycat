@@ -1,6 +1,7 @@
 import { COMMAND_NAMES, banner, lastLogin, newSession, prompt, run, welcome, type Line, type Session } from "./shell";
 import { OS_NAME, OS_VERSION } from "./site";
 import { PROJECTS } from "./projects";
+import { STUDIO_REST } from "./studio-readme";
 
 const NOW = new Date(2026, 10, 20, 2, 55, 0);
 const go = (line: string, session: Session = newSession()) => run(line, session, { now: NOW });
@@ -45,7 +46,9 @@ test("ls lists directories first, project names as links", () => {
   const home = go("ls").lines[0];
   expect(home.map((s) => ("text" in s ? s.text : ""))).toEqual(["projects/", "  ", "contact.txt", "  ", "mentions-legales.txt", "  ", "README"]);
   expect(home[0]).toEqual({ kind: "command", text: "projects/", command: "cd projects && ls" });
-  expect(home[6]).toEqual({ kind: "command", text: "README", command: "cat README" });
+  // The studio's Readme is paged, as a project's README is; contact.txt is printed.
+  expect(home[2]).toEqual({ kind: "command", text: "contact.txt", command: "cat contact.txt" });
+  expect(home[6]).toEqual({ kind: "command", text: "README", command: "less README" });
   const web = go("ls projects/web").lines[0];
   expect(web[0]).toEqual({ kind: "project", text: "farseer/", slug: "farseer" });
   const hundo = go("ls projects/web/hundo").lines[0];
@@ -59,7 +62,8 @@ test("ls joins names to the directory as typed", () => {
 });
 
 test("ls of a file prints its name as a button, of nothing an error", () => {
-  expect(go("ls README").lines).toEqual([[{ kind: "command", text: "README", command: "cat README" }]]);
+  expect(go("ls README").lines).toEqual([[{ kind: "command", text: "README", command: "less README" }]]);
+  expect(go("ls contact.txt").lines).toEqual([[{ kind: "command", text: "contact.txt", command: "cat contact.txt" }]]);
   expect(go("ls projects/web/hundo/README").lines[0][0]).toEqual({ kind: "command", text: "projects/web/hundo/README", command: "less projects/web/hundo/README" });
   expect(words(go("ls nope").lines)).toEqual(["ls: cannot access 'nope': No such file or directory"]);
 });
@@ -85,10 +89,22 @@ test("pwd prints the absolute path", () => {
 
 test("cat prints a file, a README by its slug, and says what is wrong", () => {
   expect(words(go("cat").lines)).toEqual(["cat: missing file operand"]);
-  expect(words(go("cat README").lines)).toEqual(["Jellycat Studio", "", "Web apps, World of Warcraft addons, engines and tools.", "", "Each project has a README in the projects folder.", "Contact: max@jellycat.fr"]);
-  expect(go("cat contact.txt").lines[0]).toEqual([{ kind: "text", text: "Email   " }, { kind: "link", text: "max@jellycat.fr", href: "mailto:max@jellycat.fr" }]);
+  // The studio's Readme: its lead, a blank line, then its rest as blocks the renderer draws.
+  expect(words(go("cat README").lines)).toEqual([
+    "Jellycat Studio",
+    "",
+    "I'm Max.",
+    "I design and build web and mobile apps",
+    "in TypeScript, React and React Native.",
+    "Contact: max@jellycat.fr",
+    "",
+    "blocks",
+  ]);
+  expect(go("cat README").lines.at(-1)).toEqual([{ kind: "blocks", blocks: STUDIO_REST }]);
+  expect(go("cat contact.txt").lines[0]).toEqual([{ kind: "text", text: "Email    " }, { kind: "link", text: "max@jellycat.fr", href: "mailto:max@jellycat.fr" }]);
+  expect(words(go("cat contact.txt").lines)).toEqual(["Email    max@jellycat.fr", "GitHub   github.com/salty-max", "LinkedIn linkedin.com/in/maxblanc"]);
   expect(go("cat projects/web/hundo/README").lines).toEqual([[{ kind: "readme", slug: "hundo" }]]);
-  expect(go("cat nope projects README").lines.length).toBe(1 + 1 + 6);
+  expect(go("cat nope projects README").lines.length).toBe(1 + 1 + 8);
   expect(words(go("cat nope").lines)).toEqual(["cat: nope: No such file or directory"]);
   expect(words(go("cat projects").lines)).toEqual(["cat: projects: Is a directory"]);
 });
@@ -96,7 +112,9 @@ test("cat prints a file, a README by its slug, and says what is wrong", () => {
 test("less and more page a file and end the line", () => {
   const r = go("less README && whoami");
   expect(r.lines).toEqual([]);
-  expect(r.effects).toEqual([{ kind: "page", command: "less", path: "~/README", source: { kind: "lines", lines: expect.any(Array) } }]);
+  // The studio's Readme is its own source, so the desktop's Terminal can open its window; its lines are what `cat` prints.
+  expect(r.effects).toEqual([{ kind: "page", command: "less", path: "~/README", source: { kind: "studio", lines: go("cat README").lines } }]);
+  expect(go("more contact.txt").effects).toEqual([{ kind: "page", command: "more", path: "~/contact.txt", source: { kind: "lines", lines: go("cat contact.txt").lines } }]);
   expect(go("more projects/web/hundo/README").effects).toEqual([{ kind: "page", command: "more", path: "~/projects/web/hundo/README", source: { kind: "readme", slug: "hundo" } }]);
 });
 

@@ -1,7 +1,7 @@
 import { Component, Suspense, use, useLayoutEffect, type MouseEvent, type ReactNode } from "react";
 import { readmePath } from "../../core/fs";
 import { projectBySlug } from "../../core/projects";
-import { loadReadme } from "../../core/readme";
+import { loadReadme, type Block } from "../../core/readme";
 import type { Line, Segment } from "../../core/shell";
 import { plainClick } from "../readme/click";
 import { ReadmeBlocks } from "../readme/readme-blocks";
@@ -87,13 +87,18 @@ function Card({ slug }: { slug: string }) {
   );
 }
 
+/** Text in the README subset: a link to a project runs `open <slug>`, as a pressed name does; the links keep the prompt's focus. */
+function Blocks({ blocks }: { blocks: readonly Block[] }) {
+  const { run } = useShell();
+  return <ReadmeBlocks blocks={blocks} onOpenProject={(target) => run(`open ${target}`)} linkClassName="sh-lk" onLinkMouseDown={keepFocus} />;
+}
+
 function ReadmeLoaded({ slug }: { slug: string }) {
-  const { run, settled } = useShell();
+  const { settled } = useShell();
   const loading = loadReadme(slug);
   const blocks = loading ? use(loading) : undefined;
   useLayoutEffect(settled, [settled]);
-  // A link to another project runs `open <slug>`, as a pressed name does; the links keep the prompt's focus.
-  return blocks ? <ReadmeBlocks blocks={blocks} onOpenProject={(target) => run(`open ${target}`)} linkClassName="sh-lk" onLinkMouseDown={keepFocus} /> : <div>-</div>;
+  return blocks ? <Blocks blocks={blocks} /> : <div>-</div>;
 }
 
 class Failed extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -133,12 +138,14 @@ function SegmentView({ segment }: { segment: Segment }) {
       return <Card slug={segment.slug} />;
     case "readme":
       return <Readme slug={segment.slug} />;
+    case "blocks":
+      return <Blocks blocks={segment.blocks} />;
   }
 }
 
-/** One line of output; the project's card and a README stand alone, and fill their own lines. */
+/** One line of output; the project's card and a README (or a README's blocks) stand alone, and fill their own lines. */
 export function LineView({ line }: { line: Line }) {
-  if (line.length === 1 && (line[0].kind === "card" || line[0].kind === "readme")) return <SegmentView segment={line[0]} />;
+  if (line.length === 1 && (line[0].kind === "card" || line[0].kind === "readme" || line[0].kind === "blocks")) return <SegmentView segment={line[0]} />;
   return (
     <div>
       {line.length === 0

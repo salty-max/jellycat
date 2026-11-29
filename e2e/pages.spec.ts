@@ -87,8 +87,15 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("heading", { level: 1, name: STUDIO_NAME })).toBeVisible();
     await expect(main(page).getByRole("link", { name: "max@jellycat.fr" })).toHaveAttribute("href", "mailto:max@jellycat.fr");
     await expect(main(page).getByRole("link", { name: "github.com/salty-max" })).toHaveAttribute("href", "https://github.com/salty-max");
-    const tabs = page.getByRole("navigation", { name: "Folders" }).getByRole("link");
-    await expect(tabs).toHaveText(FOLDERS.map((folder) => `${FOLDER_NAMES[folder]} ${PROJECTS.filter((project) => project.folder === folder).length}`));
+    await expect(main(page).getByRole("link", { name: "linkedin.com/in/maxblanc" })).toHaveAttribute("href", "https://www.linkedin.com/in/maxblanc");
+    const tabs = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
+    await expect(tabs).toHaveText([...FOLDERS.map((folder) => `${FOLDER_NAMES[folder]} ${PROJECTS.filter((project) => project.folder === folder).length}`), "Readme"]);
+    // The Readme's tab jumps to the studio Readme's rest, below the folders, its bar under the header.
+    await tabs.getByText("Readme").click();
+    await expect(page).toHaveURL(/\/#readme$/);
+    const readme = main(page).getByRole("region", { name: "Readme" });
+    await expect(readme.getByRole("heading", { level: 3 })).toHaveText(["Experience", "Skills", "Languages"]);
+    await expect(readme.getByRole("heading", { level: 2 })).toBeInViewport();
     // The folders' sections, not the sections below them (app/os/phone/home-sections.ts).
     const folders = main(page).locator(FOLDERS.map((folder) => `section#${folder}`).join(", "));
     await expect(folders.getByRole("heading", { level: 2 })).toHaveCount(FOLDERS.length);
@@ -132,7 +139,7 @@ test.describe("on a phone", () => {
 
   test("a folder tab jumps to its folder, and back returns to the top", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: /Tools/ }).click();
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: /Tools/ }).click();
     await expect(page).toHaveURL("/#tools");
     await expect(page.getByRole("heading", { level: 2, name: /^Tools/ })).toBeInViewport();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);

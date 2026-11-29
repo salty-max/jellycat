@@ -38,10 +38,10 @@ export function openViewer(slug: string) {
   if (project) open({ id: ids.viewer(slug), app: "viewer", title: `${project.name} Screenshots`, size: framed(600, 460), props: { slug } });
 }
 
-/** The studio's Readme, in its large type, as wide as its longest line when the desktop has the room left of the icon column. */
+/** The studio's Readme, in its large type, as wide as its lead's longest line (geometry.ts `studioBody`) when the desktop has the room left of the icon column. It takes the focus. */
 export function openStudioReadme() {
   const body = studioBody("large", Math.max(0, useWindows.getState().desk.w - ICON_COLUMN - 2 * 8 - CHROME.w));
-  open({ app: "readme", title: "Readme", size: framed(body.w, body.h) });
+  open({ app: "readme", title: "Readme", size: framed(body.w, body.h), props: { focusOnOpen: true } });
 }
 export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(560, 196) });
 export const openTerminal = () => open({ app: "terminal", title: "Terminal", size: framed(640, 320) });

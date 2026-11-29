@@ -1,5 +1,5 @@
 import { SITE_URL } from "./site";
-import { CONTACT, CONTACT_EMAIL, plainText, README, type TextFile } from "./studio";
+import { CONTACT, CONTACT_EMAIL, plainText, README, STUDIO_MAKES, type TextFile } from "./studio";
 
 const links = (file: TextFile) => file.flat().filter((span) => typeof span !== "string");
 
@@ -23,7 +23,17 @@ test("no placeholder address is left", () => {
 });
 
 test("plain text shows links as their text", () => {
-  expect(plainText(CONTACT)).toBe(`Email   ${CONTACT_EMAIL}\nGitHub  github.com/salty-max`);
+  expect(plainText(CONTACT)).toBe(`Email    ${CONTACT_EMAIL}\nGitHub   github.com/salty-max\nLinkedIn linkedin.com/in/maxblanc`);
+});
+
+test("what the studio makes is the lead's second sentence", () => {
+  expect(STUDIO_MAKES).toBe("I design and build web and mobile apps in TypeScript, React and React Native.");
+});
+
+test("the Readme's lead is the name, whose portfolio it is and what they build, and the address last", () => {
+  expect(plainText(README)).toBe(
+    ["Jellycat Studio", "", "I'm Max.", "I design and build web and mobile apps", "in TypeScript, React and React Native.", `Contact: ${CONTACT_EMAIL}`].join("\n"),
+  );
 });
 
 test("the site's address is https with no trailing slash", () => {

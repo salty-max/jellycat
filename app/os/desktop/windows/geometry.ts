@@ -75,9 +75,16 @@ export const STUDIO_TYPE = {
 } as const;
 export type StudioType = keyof typeof STUDIO_TYPE;
 
-// The Readme's text inside its window: the body's 10px padding and the text's own 10px by 20px margin.
-const STUDIO_INSET = { w: 2 * (10 + 20), h: 2 * (10 + 10) };
+// The Readme's text inside its window: 20px down and 30px in from its body on each side, the scroll bar's 16px taken from the right
+// margin (apps.css `.app-studio`). Its lead's lines are what the composition places; the rest scrolls under them.
+const STUDIO_INSET = { w: 2 * 30, h: 2 * 20 };
 const STUDIO_LINES = plainText(README).split("\n").slice(1);
+/**
+ * The Readme's text at its narrowest, in characters of its lead's type: the width the opening composition was approved at, so a shorter
+ * lead keeps its shape (at 1280x800 the Terminal keeps its full width left of Projects), and the rest reads in lines of 54 to 61
+ * characters, as a project's Readme window's 58.
+ */
+export const STUDIO_MIN_CHARS = 54;
 
 /** How many lines the Readme's text takes at a body width: each of its lines wrapped at the spaces, as the window wraps it. */
 function studioLines(type: StudioType, bodyWidth: number): number {
@@ -96,16 +103,19 @@ function studioLines(type: StudioType, bodyWidth: number): number {
   }, 0);
 }
 
-/** The Readme's body: as wide as its longest line (when there is room) and as tall as its text, with a band of paper under it. */
+/**
+ * The Readme's body: as wide as its lead's longest line, and at least `STUDIO_MIN_CHARS` across, when there is room; as tall as its lead,
+ * with a band of paper under it.
+ */
 export function studioBody(type: StudioType, room: number): Size {
-  const longest = Math.max(...STUDIO_LINES.map((line) => line.length));
+  const longest = Math.max(STUDIO_MIN_CHARS, ...STUDIO_LINES.map((line) => line.length));
   const w = Math.min(Math.ceil(longest * STUDIO_TYPE[type].char) + STUDIO_INSET.w + 2, room);
   return { w, h: STUDIO_INSET.h + STUDIO_TYPE[type].name + studioLines(type, w) * STUDIO_TYPE[type].line + 32 };
 }
 
-/** Where the Readme's text ends, from the window's top: Projects stays below it. */
+/** Where the Readme's lead ends, from the window's top: Projects stays below it. */
 export function studioTextEnd(type: StudioType, bodyWidth: number): number {
-  return 2 + TITLE_BAR + 2 + 10 + 10 + STUDIO_TYPE[type].name + studioLines(type, bodyWidth) * STUDIO_TYPE[type].line;
+  return 2 + TITLE_BAR + 2 + STUDIO_INSET.h / 2 + STUDIO_TYPE[type].name + studioLines(type, bodyWidth) * STUDIO_TYPE[type].line;
 }
 
 /** Projects' and the Terminal's sizes in the composition on a desktop of 1280x754 (a 1280x800 screen). */

@@ -15,7 +15,7 @@ import sharp from "sharp";
 import { FOLDERS, FOLDER_NAMES, PROJECTS } from "../app/core/projects";
 import type { Page } from "../app/core/pages";
 import { OS_NAME, OS_VERSION, PREVIEW_IMAGE, SITE_URL, pageImagePath } from "../app/core/site";
-import { README, STUDIO_NAME, plainText } from "../app/core/studio";
+import { STUDIO_MAKES, STUDIO_NAME } from "../app/core/studio";
 import { brandSvg } from "../app/brand/art";
 
 const { width: WIDTH, height: HEIGHT } = PREVIEW_IMAGE;
@@ -57,8 +57,8 @@ export function cardFor(page: Page): Card {
   if (page.kind === "home") {
     return {
       name: page.title,
-      // The studio's line, as the README file's third line holds it.
-      description: plainText([README[2]]),
+      // What the studio makes, the studio Readme's second sentence.
+      description: STUDIO_MAKES,
       tabs: FOLDERS.map((folder) => ({ name: FOLDER_NAMES[folder], count: PROJECTS.filter((project) => project.folder === folder).length })),
       address,
     };

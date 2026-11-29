@@ -1,4 +1,5 @@
-// The studio's own files: the Readme (the desktop's Readme window, and `~/README` in the shell) and `~/contact.txt`.
+// The studio's own files: the Readme (the desktop's Readme window, `~/README` in the shell, the phone's home page) and `~/contact.txt`.
+// Every fact on them comes from the user's CV or from a project's repository (docs/design.md Words).
 
 /** A stretch of a line: plain text, or a link (`mailto:` or `https:`) the OS renders as one. */
 export type Span = string | { text: string; href: string };
@@ -13,20 +14,35 @@ export const CONTACT_EMAIL = "max@jellycat.fr";
 
 export const GITHUB_URL = "https://github.com/salty-max";
 
+/** The user's profile, as their CV gives it. */
+export const LINKEDIN_URL = "https://www.linkedin.com/in/maxblanc";
+
 const email: Span = { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` };
 
+/**
+ * The Readme's lead: the site's name, whose portfolio it is and what they build, and the address. It reads as a person's portfolio,
+ * not a business (docs/design.md Words). The desktop's opening composition places itself by these lines (geometry.ts `studioBody`), so
+ * each stays short enough for the Readme's large type; the rest of the Readme follows them (`app/content/studio.md`,
+ * app/core/studio-readme.ts).
+ */
 export const README: TextFile = [
   [STUDIO_NAME],
   [],
-  ["Web apps, World of Warcraft addons, engines and tools."],
-  [],
-  ["Each project has a README in the projects folder."],
+  ["I'm Max."],
+  ["I design and build web and mobile apps"],
+  ["in TypeScript, React and React Native."],
   ["Contact: ", email],
 ];
 
+/** What Max builds, the lead's second sentence in one line: the home page's link preview says it (scripts/og.ts). */
+export const STUDIO_MAKES = plainText(README.slice(3, 5)).replaceAll("\n", " ");
+
+const address = (url: string): Span => ({ text: url.replace(/^https:\/\/(www\.)?/, ""), href: url });
+
 export const CONTACT: TextFile = [
-  ["Email   ", email],
-  ["GitHub  ", { text: GITHUB_URL.replace(/^https:\/\//, ""), href: GITHUB_URL }],
+  ["Email    ", email],
+  ["GitHub   ", address(GITHUB_URL)],
+  ["LinkedIn ", address(LINKEDIN_URL)],
 ];
 
 /** The file as plain text, each link as its text. */

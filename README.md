@@ -12,7 +12,7 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   the Contact window and on the `/contact` page; `os/legal/` the mentions légales, their window and the `/mentions-legales` page), `app.css` Tailwind and the phosphor tokens.
 - `app/core/`: what both layouts read. `projects.ts` is the project data (every fact from the project's own repository, its
   README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`),
-  `studio.ts` the studio's Readme and `contact.txt`, `site.ts` the OS's name and the site's address, `pages.ts` every page with
+  `studio.ts` the studio's Readme's lead and `contact.txt`, `studio-readme.ts` the Readme's rest, read with the page, `site.ts` the OS's name and the site's address, `pages.ts` every page with
   its address, title and description (the routes' meta, the prerender list and the sitemap read it), `readme.ts` the
   projects' READMEs, each a chunk of its own, loaded and parsed on first use, `contact.ts` the contact form's fields, limits and
   validation (the form and the function both read it), `contact-handler.ts` the function's handler, `privacy.ts` the form's
@@ -21,7 +21,7 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   ([Hosting](#hosting)). `scripts/serve.mjs` and `pnpm e2e` don't run it: `e2e/contact.spec.ts` stubs it.
 - `app/content/readme/`: one README per project, `<slug>.md`, in a small Markdown subset (one `#` title, `##` headings,
   one-line paragraphs, one-level `- ` lists, code spans, links to `https://` or `/projects/<slug>`); `readme.ts` refuses
-  anything else, naming the file and line.
+  anything else, naming the file and line. `app/content/studio.md` is the studio Readme's rest, in the same subset without a title.
 - `app/lab/`: what the Lab runs on (its window is `app/os/lab/`: the window and its picker, the editor and the output pane, a chunk
   of the desktop's loaded when it opens). `gero.ts` is the pin of the gero release (tag, version, the two assets' names and
   SHA-256s), `module.ts` the typed binding over `gero.wasm` (ported from gero-lab, its MIT notice kept), `run.ts` the run (built,

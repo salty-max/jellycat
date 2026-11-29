@@ -1,6 +1,6 @@
 // The shell's command runner, ported from `mockups/phosphor-shell.html`. It is pure and synchronous: it takes a line and the
 // session and returns typed output, the new session and the effects the host performs (settings, windows, full-screen
-// views). It prints no README itself: the renderer fills a `readme` segment from `loadReadme(slug)`.
+// views). It prints no README itself: the renderer fills a `readme` segment from `loadReadme(slug)`, and draws a `blocks` one.
 
 import {
   absolutePath,
@@ -11,9 +11,11 @@ import {
   sortedChildren,
   type FsDir,
   type FsNode,
+  type FsText,
 } from "./fs";
+import type { Block } from "./readme";
 import { OS_NAME, OS_VERSION } from "./site";
-import { STUDIO_NAME, type TextFile } from "./studio";
+import { STUDIO_NAME } from "./studio";
 
 /** A stretch of a line of output; the renderer makes `command` a button, `project` a link to the project's page. */
 export type Segment =
@@ -27,7 +29,9 @@ export type Segment =
   /** The project's card (`docs/design.md`), alone on its line; its README row is `readmePath(project)`, which runs `less`. */
   | { kind: "card"; slug: string }
   /** The project's README, alone on its line, filled by the renderer. */
-  | { kind: "readme"; slug: string };
+  | { kind: "readme"; slug: string }
+  /** Text in the README subset (the studio Readme's rest), alone on its line, drawn as a README is. */
+  | { kind: "blocks"; blocks: readonly Block[] };
 
 /** One line of output; an empty line is `[]`. */
 export type Line = readonly Segment[];
@@ -35,8 +39,11 @@ export type Line = readonly Segment[];
 export const PHOSPHORS = ["green", "amber", "white"] as const;
 export type Phosphor = (typeof PHOSPHORS)[number];
 
-/** What `less` and `more` page: a README by its slug, or a text file's lines. */
-export type PageSource = { kind: "readme"; slug: string } | { kind: "lines"; lines: readonly Line[] };
+/**
+ * What `less` and `more` page: a README by its slug, a text file's lines, or the studio's Readme, whose lines end with its rest
+ * (a `blocks` line) and which the desktop's Terminal opens in its window instead.
+ */
+export type PageSource = { kind: "readme"; slug: string } | { kind: "lines"; lines: readonly Line[] } | { kind: "studio"; lines: readonly Line[] };
 
 /**
  * What the host does, in order. `clear` empties the log before this line's output is printed (the echo of the line
@@ -92,10 +99,14 @@ export function welcome(): Line[] {
   ];
 }
 
-/** A text file's lines as output: a link is a `link` segment, the rest text. */
-function fileLines(file: TextFile): Line[] {
-  return file.map((line) => line.map((span): Segment => (typeof span === "string" ? text(span) : { kind: "link", text: span.text, href: span.href })));
+/** A text file's lines as output: a link is a `link` segment, the rest text; a file's rest follows after a blank line. */
+function fileLines(file: FsText): Line[] {
+  const lines = file.content.map((line) => line.map((span): Segment => (typeof span === "string" ? text(span) : { kind: "link", text: span.text, href: span.href })));
+  return file.rest ? [...lines, [], [{ kind: "blocks", blocks: file.rest }]] : lines;
 }
+
+/** What a file's name runs: a README (a project's, or the studio's) is paged, any other file printed. */
+const reads = (node: FsNode) => (node.kind === "readme" || (node.kind === "file" && node.rest) ? "less" : "cat");
 
 const HELP = [
   "ls [dir]          list a directory",
@@ -141,7 +152,7 @@ function entry(node: FsNode, target: string): Segment {
       ? { kind: "project", text: node.name + "/", slug: node.project.slug }
       : command(node.name + "/", `cd ${joinTo(target, node.name)} && ls`);
   }
-  return command(node.name, `${node.kind === "readme" ? "less" : "cat"} ${joinTo(target, node.name)}`);
+  return command(node.name, `${reads(node)} ${joinTo(target, node.name)}`);
 }
 
 function view(args: string[], out: Out, name: "open" | "view") {
@@ -163,7 +174,8 @@ function page(name: "less" | "more"): Handler {
     const node = nodeAt(path);
     if (!node) return say(out, plain(`${name}: ${target}: No such file or directory`));
     if (node.kind === "dir") return say(out, plain(`${name}: ${target}: Is a directory`));
-    const source: PageSource = node.kind === "readme" ? { kind: "readme", slug: node.project.slug } : { kind: "lines", lines: fileLines(node.content) };
+    const source: PageSource =
+      node.kind === "readme" ? { kind: "readme", slug: node.project.slug } : { kind: node.rest ? "studio" : "lines", lines: fileLines(node) };
     out.effects.push({ kind: "page", command: name, path: homePath(path), source });
     out.stop = true;
   };
@@ -175,7 +187,7 @@ const COMMANDS: Record<string, Handler> = {
     const target = args.find((arg) => !arg.startsWith("-")) ?? ".";
     const node = nodeAt(resolve(out.cwd, target));
     if (!node) return say(out, plain(`ls: cannot access '${target}': No such file or directory`));
-    if (node.kind !== "dir") return say(out, [command(target, `${node.kind === "readme" ? "less" : "cat"} ${target}`)]);
+    if (node.kind !== "dir") return say(out, [command(target, `${reads(node)} ${target}`)]);
     const names = sortedChildren(node).flatMap((child, index): Segment[] => (index ? [text("  "), entry(child, target)] : [entry(child, target)]));
     say(out, names);
   },
@@ -195,7 +207,7 @@ const COMMANDS: Record<string, Handler> = {
       if (!node) say(out, plain(`cat: ${target}: No such file or directory`));
       else if (node.kind === "dir") say(out, plain(`cat: ${target}: Is a directory`));
       else if (node.kind === "readme") say(out, [{ kind: "readme", slug: node.project.slug }]);
-      else say(out, ...fileLines(node.content));
+      else say(out, ...fileLines(node));
     }
   },
   less: page("less"),

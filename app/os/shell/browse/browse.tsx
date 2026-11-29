@@ -6,7 +6,7 @@ import type { FullScreenApi, FullScreenView } from "../full-screen";
 
 type BrowseView = Extract<FullScreenView, { kind: "browse" }>;
 import { KeyBar } from "../key-bar";
-import { Readme } from "../output";
+import { LineView, Readme } from "../output";
 import "./browse.css";
 
 /** Where the browser stood: the directory (names from `~`) and the selected entry. */
@@ -72,7 +72,15 @@ function Peek({ path, entry }: { path: readonly string[]; entry: FsNode | typeof
   if (entry.kind === "readme") return <Readme slug={entry.project.slug} />;
   if (entry.kind === "file") {
     const source = sourceOf([...path, entry.name]);
-    return source?.kind === "lines" ? source.lines.map((line, at) => <div key={at}>{line.map((part) => ("text" in part ? part.text : "")).join("") || " "}</div>) : null;
+    if (!source || source.kind === "readme") return null;
+    return source.lines.map((line, at) =>
+      // The studio Readme's rest is drawn as a project's README is beside it.
+      line.length === 1 && line[0].kind === "blocks" ? (
+        <LineView key={at} line={line} />
+      ) : (
+        <div key={at}>{line.map((part) => ("text" in part ? part.text : "")).join("") || " "}</div>
+      ),
+    );
   }
   if (entry.project) return <CardText slug={entry.project.slug} />;
   const names = sortedChildren(entry).map(label).join("\n");

@@ -141,6 +141,9 @@ test("the home page prerenders the studio, a heading per folder and a link to ev
     FOLDERS.map((folder) => `${FOLDER_NAMES[folder]}${itemCount(PROJECTS.filter((project) => project.folder === folder).length)}`),
   );
   for (const project of PROJECTS) expect(html, project.slug).toContain(`href="/projects/${project.slug}"`);
+  // The studio Readme's rest follows the folders, its headings h3s under its own bar.
+  expect(tags(html, "h2")[FOLDERS.length]).toBe("Readme");
+  expect(tags(html, "h3")).toEqual(expect.arrayContaining(["Experience", "Skills", "Languages"]));
   // The shell's session isn't in the page any more.
   expect(html).not.toContain("Type help for the commands");
 });

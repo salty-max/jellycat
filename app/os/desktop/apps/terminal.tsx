@@ -6,12 +6,12 @@ import { fullScreenViews } from "../../full-screen-views";
 import { Shell, type ShellProps } from "../../shell/shell";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
-import { openLab, openProjectReadme, openViewer } from "./launch";
+import { openLab, openProjectReadme, openStudioReadme, openViewer } from "./launch";
 import "./apps.css";
 
 /**
  * The Terminal: the shell in a window. `open` opens the project's Info window, and `less` (or `more`) on a project's README opens its
- * Readme window; any other file is printed, as `more` prints a file that fits. `view` on a project opens its Screenshots window. `gero` opens the Lab, `gero run <program>` opens it on that program and runs it. `browse` is full screen inside the window.
+ * Readme window, on `~/README` the studio's Readme window; any other file is printed, as `more` prints a file that fits. `view` on a project opens its Screenshots window. `gero` opens the Lab, `gero run <program>` opens it on that program and runs it. `browse` is full screen inside the window.
  * Opened, or opened again, it puts the focus at its prompt; the desktop's opening composition opens it with `focusOnOpen` false, so
  * Projects keeps the focus (and a tablet's keyboard doesn't come up).
  */
@@ -25,6 +25,10 @@ export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string
   }, [entered]);
   const onPage = useCallback<NonNullable<ShellProps["onPage"]>>(({ source }): readonly Line[] => {
     if (source.kind === "lines") return source.lines;
+    if (source.kind === "studio") {
+      openStudioReadme();
+      return [[{ kind: "text", text: "opened Readme" }]];
+    }
     const project = projectBySlug(source.slug);
     if (!project) return [];
     openProjectReadme(source.slug);

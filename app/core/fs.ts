@@ -4,7 +4,9 @@
 
 import { LEGAL_FILE } from "./legal";
 import { FOLDERS, PROJECTS, type Project } from "./projects";
+import { readmeText, type Block } from "./readme";
 import { CONTACT, plainText, README, type TextFile } from "./studio";
+import { STUDIO_REST } from "./studio-readme";
 
 export type FsDir = {
   kind: "dir";
@@ -14,8 +16,12 @@ export type FsDir = {
   project?: Project;
 };
 
-/** A text file of the studio's: `README`, `contact.txt` and `mentions-legales.txt` in the home directory. */
-export type FsText = { kind: "file"; name: string; content: TextFile };
+/**
+ * A text file of the studio's: `README`, `contact.txt` and `mentions-legales.txt` in the home directory. The Readme has a `rest` after
+ * its lines, in the README subset (app/core/studio-readme.ts): it is the studio's Readme, which `less` pages and the desktop opens in
+ * its window.
+ */
+export type FsText = { kind: "file"; name: string; content: TextFile; rest?: readonly Block[] };
 
 /** A project's README: its text is `app/core/readme.ts`'s, loaded by slug, so the tree holds only the project. */
 export type FsReadme = { kind: "readme"; name: "README"; project: Project };
@@ -31,7 +37,7 @@ export function sortedChildren(parent: FsDir): FsNode[] {
 
 /** `~`: the home directory the session starts in. */
 export const HOME: FsDir = dir("~", [
-  { kind: "file", name: "README", content: README },
+  { kind: "file", name: "README", content: README, rest: STUDIO_REST },
   { kind: "file", name: "contact.txt", content: CONTACT },
   { kind: "file", name: "mentions-legales.txt", content: LEGAL_FILE },
   dir(
@@ -79,8 +85,8 @@ export const absolutePath = (path: readonly string[]) => "/home/guest" + (path.l
 /** A project's README path (`~/projects/<folder>/<slug>/README`): projects.ts's, so a page can name it without the tree. */
 export { readmePath } from "./projects";
 
-/** A text file as plain text, each link as its words. */
-export const fileText = (file: FsText) => plainText(file.content);
+/** A text file as plain text, each link as its words, and its rest after a blank line. */
+export const fileText = (file: FsText) => plainText(file.content) + (file.rest ? "\n\n" + readmeText(file.rest) : "");
 
 /** The project whose slug or name starts with the words, as `open` and `view` take them: the first in the project data. */
 export function findProject(query: string): Project | undefined {

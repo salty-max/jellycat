@@ -94,10 +94,10 @@ describe("fitSize", () => {
 });
 
 describe("cardFor", () => {
-  test("the home page: the studio's name and line, the folders with their counts, and the bare address", () => {
+  test("the home page: the studio's name, what it makes, the folders with their counts, and the bare address", () => {
     const card = cardFor(HOME_PAGE);
     expect(card.name).toBe("Jellycat Studio");
-    expect(card.description).toBe("Web apps, World of Warcraft addons, engines and tools.");
+    expect(card.description).toBe("I design and build web and mobile apps in TypeScript, React and React Native.");
     expect(card.tabs?.map((tab) => tab.name)).toEqual(["Web", "Addons", "Engines", "Tools"]);
     expect(card.tabs?.map((tab) => tab.count)).toEqual(FOLDERS.map((folder) => PROJECTS.filter((project) => project.folder === folder).length));
     expect(card.address).toBe("jellycat.fr");

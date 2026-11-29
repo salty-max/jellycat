@@ -6,7 +6,7 @@ import "./phone.css";
 const label = (row: readonly Span[]) => (typeof row[0] === "string" ? row[0].trim() : "");
 const link = (row: readonly Span[]) => row.find((span) => typeof span !== "string");
 
-/** `contact.txt`'s rows (Email, GitHub) as a dim label and an underlined link: the home page's and the contact page's. */
+/** `contact.txt`'s rows (Email, GitHub, LinkedIn) as a dim label and an underlined link: the home page's and the contact page's. */
 export function ContactRows() {
   return (
     <dl className="ph-kv">
