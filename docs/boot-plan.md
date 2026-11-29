@@ -65,6 +65,47 @@ isn't there when the boot ends or is skipped, the log is held, complete, under i
 screen. The first paint (1) and the no-animation cases (4) are the user's to decide: the options and their Lighthouse numbers are in
 the section below.
 
+## The first paint and the no-animation cases: options (29 Nov 2026, measured, not built)
+
+The still boot screen is the page's first paint and the whole LCP today. Taking it away costs something, and each option below was
+prototyped on top of 24700d4 and measured: Lighthouse's desktop preset (three runs each of `/`, `/projects/hundo`, `/contact`, with
+this machine busy: load average 14 to 26, which moved single runs by up to 0.1) and, because Lighthouse's throttled estimate can hide
+what a visitor sees, real Chrome unthrottled (FCP, every LCP entry, CLS). The prototypes are `.cache/boot/proto/proto-a.patch` and
+`proto-c.patch`; the probe is `lcpprobe.mjs`.
+
+| | Lighthouse desktop (median) | Real Chrome, first load | CI bounds (LCP at most 1000 ms, CLS 0) |
+| --- | --- | --- | --- |
+| **Today** (the still boot screen, then the cut to dark) | performance 1.00, FCP 0.25 to 0.3 s, LCP 0.25 to 0.3 s, SI 0.5 s, CLS 0 | LCP is the `h1` at 0.1 to 0.2 s | hold |
+| **(a)** the dark tube is the first paint; the boot screen's name and line stay in the DOM, visually hidden | performance **0.96**, FCP 0.2 to 0.3 s, LCP 0.7 to 0.8 s, SI 1.9 s, CLS 0 | FCP **1.1 to 1.2 s** (the log's first character), LCP **3.3 s**: the desktop's `Jelly HD` label, the first large text to paint | hold, but only because Lighthouse's estimate (0.7 s) is far under what Chrome observed (3.3 s): an honest bound is ~4 s observed |
+| **(b)** (a) plus the power-on in CSS on the prerendered page, before any script | the same as (a), by construction: no text or image paints sooner, only a dot, a line and a glow. Not built or measured separately | the same as (a): FCP and LCP follow text | the same as (a) |
+| **(c)** the first paint is the log's own first line, `Jelly-OS 1.0 tty1`, the page's `h1`, at the log's corner of the dark tube; the log continues from it | performance **0.98** on `/`, 0.96 to 0.97 on the other two (one run 0.87 from a busy machine), FCP 0.28 to 0.32 s, LCP 0.28 s on `/`, **0.84 to 0.87 s** on `/contact` and `/projects/hundo` (1.06 s once), SI 1.5 to 1.6 s, CLS 0 | FCP and LCP **0.06 to 0.2 s**, one LCP entry, the `h1`; CLS 0 | hold on `/`; the other two come close to 1000 ms (see below) |
+
+What I'd say about each:
+
+- **(a)** is the cheapest and the least honest: a visitor on a normal line waits 1.1 s for the first character and 3.3 s for the
+  desktop, and the CI number says 0.7 s. The score holds (0.96), but the LCP assertion would have to move to an observed bound.
+- **(b)** hides the dead time before hydration (the dot and the line start at once), at the same cost as (a). It also puts the
+  power-on in CSS, which the pure frame function and its tests don't cover, and it runs twice the effect code.
+- **(c)** is the only one whose first paint is real, contentful text, and it makes the first paint part of the boot, not a screen the
+  boot replaces: the machine is already printing its first line when the page arrives. The price: a page load has no power-on (dark,
+  dot, line, raster: Restart keeps it, since a restart has a picture to close), and its log is 2158 ms from the first paint minus the
+  banner, about 2.1 s from the hydrated page. It also costs Speed Index (0.5 to 1.5 s) and so about 0.02 of performance. The two
+  non-home pages' LCP (0.85 s) is the log's block painted a hair larger than the `h1` (it carries the banner and the cursor): the
+  build would paint the banner only in the `h1` and start the log's block under it, so its first paint is smaller, which the e2e
+  LCP check and the 1000 ms bound would keep honest. I expect LCP back at 0.3 s; that is not measured.
+
+A crawler and a visitor without script get the prerendered HTML in every option: the phone's page (the studio's text, the projects,
+the README) is in it and shown when script is off, and the page's `h1` (`Jelly-OS 1.0`; `Jelly-OS 1.0 tty1` in (c)) is in the HTML. In
+(a) and (b) the name and `Starting up` are visually hidden text. Nothing in any option paints text invisibly to move LCP.
+
+**The no-animation cases** (a later load in the tab, a window widened past the breakpoint, reduced motion, a Restart under reduced
+motion): they show the first paint's tube until the desktop's code is there, and the 1300 ms floor goes, since there is no boot
+screen left to show for a while: the desktop shows as soon as it can (a frame or two on a window widened, about 0.3 s on a first
+visit's line). In (c) that tube is the banner line and a cursor; in (a) and (b) it is dark.
+
+**Recommendation: (c)**, with a Restart that keeps the full power-on and a page load whose "power-on" is the page arriving. If the
+user wants the power-on on loads too, (b) is the way, and its price is the (a) row.
+
 ## The words
 
 The log, as the mockup prints it (this machine's values):
