@@ -6,10 +6,10 @@ import { plainText, README } from "../../../core/studio";
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Size = { w: number; h: number };
 
-/** Width of the icon column on the desktop's right (its 96px icons, 8px from the edge, 8px clear). Zoom and cascade keep clear of it. */
-export const ICON_COLUMN = 112;
+/** Width of the icon column on the desktop's right (its 104px icons, 8px from the edge, 8px clear). Zoom and cascade keep clear of it. */
+export const ICON_COLUMN = 120;
 /** The title bar's height. */
-export const TITLE_BAR = 36;
+export const TITLE_BAR = 42;
 /** A window's collapsed height: its title bar and the 2px frame above and below. */
 export const COLLAPSED_HEIGHT = TITLE_BAR + 4;
 /**
@@ -108,9 +108,9 @@ export function studioTextEnd(type: StudioType, bodyWidth: number): number {
   return 2 + TITLE_BAR + 2 + 10 + 10 + STUDIO_TYPE[type].name + studioLines(type, bodyWidth) * STUDIO_TYPE[type].line;
 }
 
-/** Projects' and the Terminal's sizes in the composition on a desktop of 1280x758 (a 1280x800 screen). */
+/** Projects' and the Terminal's sizes in the composition on a desktop of 1280x754 (a 1280x800 screen). */
 export const OPENING = {
-  projects: framed(540, 250),
+  projects: framed(600, 280),
   terminal: framed(460, 200),
 } as const;
 
@@ -126,30 +126,34 @@ export type Opening = { readme: Rect & { type: StudioType }; projects: Rect; ter
 export function opening(desk: Size): Opening {
   const right = desk.w - ICON_COLUMN; // windows stay clear of the icon column
   const room = { w: right - 2 * MARGIN, h: desk.h - 2 * MARGIN };
-  const grow = clamp(Math.min(desk.w / 1280, desk.h / 758), 1, 4 / 3);
+  const grow = clamp(Math.min(desk.w / 1280, desk.h / 754), 1, 4 / 3);
   const fit = (size: Size, max: Size): Size => clampSize(Math.min(size.w, max.w), Math.min(size.h, max.h));
-  const y = Math.round(clamp(desk.h * 0.11 - 30, MARGIN, 96));
   const projectsMin = 160;
 
-  // The large type when Projects still fits under the Readme's text, the compact one otherwise.
-  const layout = (type: StudioType) => {
+  // The large type when Projects still fits under the Readme's text, the compact one otherwise; and when even that leaves Projects less
+  // than 160px, the group starts at the top margin.
+  const layout = (type: StudioType, y: number) => {
     const body = studioBody(type, room.w - CHROME.w);
     const readme = fit({ w: body.w + CHROME.w, h: Math.round((body.h + CHROME.h) * grow) }, room);
-    return { type, readme, top: y + studioTextEnd(type, readme.w - CHROME.w) + 12 };
+    return { type, readme, y, top: y + studioTextEnd(type, readme.w - CHROME.w) + 12 };
   };
-  const large = layout("large");
-  const { type, readme, top } = desk.h - MARGIN - large.top >= projectsMin ? large : layout("compact");
+  const fits = (option: { top: number }) => desk.h - MARGIN - option.top >= projectsMin;
+  const usual = Math.round(clamp(desk.h * 0.11 - 30, MARGIN, 96));
+  const options = [layout("large", usual), layout("compact", usual), layout("compact", MARGIN)];
+  const { type, readme, y, top } = options.find(fits) ?? options[2];
 
-  const projects = fit({ w: OPENING.projects.w * grow, h: OPENING.projects.h * grow }, { w: room.w, h: desk.h - MARGIN - top });
+  const wanted = fit({ w: OPENING.projects.w * grow, h: OPENING.projects.h * grow }, { w: room.w, h: desk.h - MARGIN - top });
   // The room around the group is shared out as the mockup leaves it: a little to the left and above, the rest right and below.
-  const x = Math.round(clamp((right - (readme.w * 0.66 + projects.w)) * 0.2, MARGIN, 120));
+  const x = Math.round(clamp((right - (readme.w * 0.66 + wanted.w)) * 0.2, MARGIN, 120));
+  const tx = Math.max(MARGIN, x - 40);
+  // Projects leaves at least 88px of the Terminal in view at its left, on the narrowest desktop too.
+  const projects = { ...wanted, w: Math.max(MIN_SIZE.w, Math.min(wanted.w, right - MARGIN - tx - 88)) };
   // Projects: from two thirds across the Readme, just under its last line; pulled back (and up, when even its minimum doesn't fit)
   // where the desktop ends.
   const px = Math.round(clamp(x + readme.w * 0.66, MARGIN, right - MARGIN - projects.w));
   const py = Math.round(clamp(top, MARGIN, desk.h - MARGIN - projects.h));
 
   // The Terminal: under the Readme, a little further left, as wide as the room left of Projects and as tall as the room below.
-  const tx = Math.max(MARGIN, x - 40);
   const below = y + readme.h + 24;
   const terminal = fit(
     { w: OPENING.terminal.w * grow, h: OPENING.terminal.h * grow },

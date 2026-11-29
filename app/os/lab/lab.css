@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-width: 180px;
+  min-width: 200px;
 }
 .app-lab-menu {
   max-height: none;
@@ -71,7 +71,7 @@
 }
 .app-lab-out {
   flex: none;
-  height: 148px;
+  height: 168px;
   box-sizing: border-box;
   border: 2px solid var(--ink);
   padding: 0 6px;

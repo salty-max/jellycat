@@ -43,7 +43,9 @@ changes this file in the same pull request.
 
 - VT323, self-hosted (`@fontsource/vt323`), with ligatures off.
 - VT323 has no box-drawing characters: trees and frames are drawn in ASCII (`|--`, `` `-- ``) or with CSS borders.
-- Desktop UI text 24px on 27px lines, shell text 20px (the desktop's Terminal included).
+- Desktop UI text 28px on 32px lines (window titles, labels, info lines, menus, fields, buttons, the Control Panel, lists, the Lab):
+  of 26px to 30px, 28px renders VT323 cleanest in Chrome at 1:1 (the fewest grey edge pixels, 2.6px stems against 2.3px at 24px). Shell
+  text 20px, the desktop's Terminal included: its columns and its 24px rows are set by it.
 - Double-struck only where VT323's pixel is 2px or more: the glyph is drawn twice, the second 1px to the right (`text-shadow: 1px 0 0
   currentColor`), as 1-bit screens drew bold, and a pixel of 2px leaves a counter at least 1px open under the second strike. Below that
   the counters are 1 to 2px and the strike fills them. Measured from 20px to 64px (the narrowest open run across the middle of the glyph,
@@ -89,7 +91,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 
 ## Desktop
 
-- A menu bar across the top, paper, 40px over a 2px rule of ink: the cat menu (About, Control Panel), File, Edit, View, Special,
+- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, Control Panel), File, Edit, View, Special,
   Window, and the clock on the right (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). An item that can't act
   now is shown in the dim ink, not hidden.
   - The cat menu: About (a dialog naming the OS, its version and the studio) and Control Panel. File: Open and Get Info (the selected
@@ -98,36 +100,38 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the open windows in the order they opened, the front one checked.
   - A menu opens on a click and while one is open, hover moves between them; ↑ ↓ ← → move, Enter picks, Esc closes. A checked item has a
     6px square at its left. An open menu's title is in inverse video. The drop-down is paper in the windows' 2px frame of ink, with a
-    hard 4px shadow of ink; its items are 30px, the highlighted one in inverse video, the separators a dotted rule of ink.
+    hard 4px shadow of ink; its items are 34px, the highlighted one in inverse video, the separators a dotted rule of ink.
   - Restart closes every window and boots again (see Boot); Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
     screen, and a click restarts.
-- The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 96px
-  wide, 14px apart (2px under 700px tall, so Trash still fits); Trash at the bottom. A label sits on a patch of the tube's black. Windows
-  keep clear of the column's 112px.
+- The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 104px
+  wide, 14px apart (2px, on 28px label lines, under 700px tall, so Trash still fits); Trash at the bottom. A label sits on a patch of the
+  tube's black and never wraps. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
   right, 12px below the Readme's last line, with the focus on its first folder. The Readme is as wide as its longest line and as tall
-  as its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 540x250 and the Terminal's 460x200,
+  as its text with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 460x200,
   the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the Terminal's windows, and the
-  Readme's height, by up to a third, so they hold it as the mockup's do. Opened from its icon, the Terminal's body is 460x240. A desktop too short or narrow for Projects to fit under the Readme's large type gets the
-  compact one; there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text stays clear
-  (Projects gets shorter first, to 160px), and the Terminal sits behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't
-  take the focus (so a tablet's keyboard doesn't come up); opened again, it does. A desktop that remounts keeps its windows.
+  Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for Projects to fit 160px under
+  the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at the top margin (768x520);
+  there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text stays clear (Projects gets
+  shorter first, and narrower so at least 88px of the Terminal shows at its left), and the Terminal sits behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt
+  doesn't take the focus (so a tablet's keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is
+  460x240. A desktop that remounts keeps its windows.
 - The studio Readme leads the composition: its name at 64px (double-struck), the rest of the file at 32px on 40px lines, in a
   10px by 20px margin, each sentence on its own line as the file writes them (`app/core/studio.ts`) where the window has the width, wrapped
   at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which places the
   composition by them). Opened from its icon it takes the large type.
-- The Control Panel window's body is 520×172: four rows on a two-column grid (a 100px label in the dim ink, then the controls), 39px
+- The Control Panel window's body is 560×196: four rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
   apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern) and Sound (one checkbox, `On`). Phosphor,
   Effects and Sound are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
   own. On the desktop a box is a 14px square in a 2px frame of ink, filled inside when checked; a radio is a pixel circle (a 2px ring of
   ink, a 6px dot), whose focus ring goes around its label, the circle being clipped. The phone's sheet keeps its own look.
-- Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 36px title bar, then the body in a 2px line of ink of its own;
+- Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 42px title bar, then the body in a 2px line of ink of its own;
   a hard 6px shadow of ink down and right. Every window's size is its body's plus the frame (`framed`, `CHROME` in `geometry.ts`), the
-  mockups' bodies grown for the 24px type, and no larger than the desktop less 8px all round when it opens. The title is centred in a
-  box of its own. The window in front shows six stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
+  mockups' bodies grown for the 28px type, and no larger than the desktop less 8px all round when it opens. The title is centred in a
+  box of its own. The window in front shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
   paper in them; a window behind has a plain bar, its title unboxed. Three boxes on the right: collapse to the title bar, zoom, close,
-  26px squares in a 2px frame with their glyphs at 2×, 4px apart, so their centres are 30px apart and each is a 24px target (WCAG's
+  30px squares in a 2px frame with their glyphs at 2×, 4px apart, so their centres are 34px apart and each is a 24px target (WCAG's
   minimum target size, Lighthouse's `target-size`); pressed, inverse video. Focused by the keyboard, the bar draws its ring around the
   title, on a 3px halo of paper. A grip, a
   16px box with two diagonal lines, in the body's bottom-right corner resizes; the buttons at a window's foot keep clear of it. The
@@ -140,13 +144,13 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - A window is a non-modal dialog (`role="dialog"`, `aria-modal="false"`). Focus goes into it when it opens, unless its app has
     already put it inside, and back to what had it before when it closes. Esc is the app's to handle.
 - Folder windows have an info line (item count, view, over a 2px rule) and show their items by icon (48px), in the order the data lists
-  them, in columns of 104px at least that share out the window's width, or by name, a list sorted by name with its kind (View menu). A selected
+  them, in columns of 120px at least that share out the window's width, or by name, a list sorted by name with its kind (View menu). A selected
   item turns to inverse video whole, its icon with it. Both scroll bars are always there, as the mockup draws them, the grip where they
   meet (see Readme for the bar). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
-- Buttons are square: a 2px frame of ink on the paper, 32px tall; pressed, inverse video; dim ink when disabled. The default button has a
+- Buttons are square: a 2px frame of ink on the paper, 36px tall; pressed, inverse video; dim ink when disabled. The default button has a
   second 2px frame, 2px off its edge; focused, it turns dashed, as every focus ring is.
 - Dialogs have a double frame (2px of ink, 3px of paper, 2px of ink), the windows' hard shadow and no title bar.
-  - An alert (Base UI's AlertDialog) is modal, at least 420×180: the icon beside the message, centred in the space above the
+  - An alert (Base UI's AlertDialog) is modal, at least 480×200: the icon beside the message, centred in the space above the
     buttons, the first line naming it, further lines in the dim ink, buttons at the bottom right.
     Focus is on the default button; Enter presses it. A click outside doesn't close it. It sits in the same place as a dialog window.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
@@ -384,16 +388,16 @@ only: it has no address and no phone version, where the home page has one card t
 a chunk of the desktop's loaded when the window first opens; the module it runs, `gero.wasm`, loads on the first Run (`app/lab/`).
 
 - The icon is a flask (the 16×16 grid the mockup draws), in the icon column under Terminal, and `Lab` in Jelly HD is an
-  Application. One window, its body 696×528, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
+  Application. One window, its body 780×600, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
   a 2px frame of ink.
 - The info line holds the file the editor shows (`fizzbuzz.gr`, or `-` until the programs have come) on the left and
   `gero 0.5.5` on the right. Under it, in the body's 10px padding and 8px gaps: a row, the editor, `Output` with the run's state, and the
-  output pane, 148px tall.
-- The row: the picker (a button with the program's file, or its name when it is several files (`banks`), and a pixel arrow, 180px wide at least), then Reset and Run, the default
+  output pane, 168px tall.
+- The row: the picker (a button with the program's file, or its name when it is several files (`banks`), and a pixel arrow, 200px wide at least), then Reset and Run, the default
   button. The picker opens a menu drawn as the menu bar's drops: Gero's seven programs, a dashed separator, the five in assembly,
   the open one marked with the 6px square; ↑ ↓ Enter Esc. Picking one shows its text and clears the last run. The Terminal's `gero run <program>` does the same and then runs it, with the program's edit if there is one; the window opens on that program instead of `fizzbuzz`, and a run still going is ended first. Run becomes Stop while the
   program runs, and keeps the focus; Reset puts the program's own text back and clears the output and the state.
-- The editor is a `textarea`, the window's 24px VT323, no wrapping, with the 1-bit scroll bars both ways (the Readme's, and a
+- The editor is a `textarea`, the window's 28px VT323, no wrapping, with the 1-bit scroll bars both ways (the Readme's, and a
   box where they meet), labelled `Program`. Spelling, correction and capitals are off. Tab leaves it, so the keyboard can always get out;
   Ctrl+Enter (⌘+Enter) runs from it; Enter on the window itself runs, since the window has the focus when it opens (opened by `gero run`, the focus is on Stop while it runs). An edit lasts while
   the window is open, for each program, whatever page the desktop moves to; nothing is stored.
@@ -457,9 +461,9 @@ rest is below.
 
 **Desktop.** A `Contact` icon (a 1-bit envelope, `mail`) under Lab in the icon column and in Jelly HD, and the address
 `/contact`, which opens the window over Projects as a project's address opens its Info window; closing the window the address
-names goes back to `/`, a window opened from its icon leaves the address as it is. The window's body is 504x404, its 10px padding
-around: `To` and `max@jellycat.fr` (text, not a field), Name, Email and Message on a grid of an 84px label in the dim ink and the control
-(30px fields, paper in a 2px frame of ink, Message 120px, 8px apart, a field's message in the control's column; a refused field's second
+names goes back to `/`, a window opened from its icon leaves the address as it is. The window's body is 540x440, its 10px padding
+around: `To` and `max@jellycat.fr` (text, not a field), Name, Email and Message on a grid of a 96px label in the dim ink and the control
+(34px fields, paper in a 2px frame of ink, Message 128px, 8px apart, a field's message in the control's column; a refused field's second
 frame is 1px of paper then 1px of ink inside its own), the notice in a box at most 96px tall that scrolls
 with the 1-bit scroll bar (a tab stop, so a keyboard can scroll it), and Send, the default button, at the bottom right with the state
 at its left. When the messages or a wrapped state outgrow the window the notice gives way (24px at least), then the form scrolls.

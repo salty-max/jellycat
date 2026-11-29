@@ -76,8 +76,9 @@ textarea.ct-input {
   color: var(--phosphor-dim);
 }
 
-/* ---- The desktop's window: the mockup's .kvf (an 84px label column), the notice in a box of 96px at most, Send last; on the window's paper (docs/design.md Desktop): the fields paper in a 2px frame of ink, the dim tone the paper's
-   (`--ink-dim`), the 1-bit scroll bars the apps' (app/os/desktop/apps/apps.css). ---- */
+/* ---- The desktop's window: the mockup's .kvf (its label column 96px here, for the desktop's 28px type, where the mockup has 64px), the
+   notice in a box of 96px at most, Send last; on the window's paper (docs/design.md Desktop): the fields paper in a 2px frame of ink, the
+   dim tone the paper's (`--ink-dim`), the 1-bit scroll bars the apps' (app/os/desktop/apps/apps.css). ---- */
 .ct[data-look="desktop"] {
   flex: 1;
   min-height: 0;
@@ -93,7 +94,7 @@ textarea.ct-input {
 }
 .ct[data-look="desktop"] .ct-fields {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
 }
@@ -105,7 +106,7 @@ textarea.ct-input {
   color: var(--ink-dim);
 }
 .ct[data-look="desktop"] .ct-input {
-  height: 30px;
+  height: 34px;
   padding: 0 6px;
   border: 2px solid var(--ink);
   background: var(--paper);
@@ -120,7 +121,7 @@ textarea.ct-input {
     inset 0 0 0 2px var(--ink);
 }
 .ct[data-look="desktop"] textarea.ct-input {
-  height: 120px;
+  height: 128px;
   padding: 1px 6px;
 }
 .ct[data-look="desktop"] label[data-field="message"] {
@@ -157,10 +158,10 @@ textarea.ct-input {
 }
 .ct[data-look="desktop"] .ct-send {
   flex: none;
-  min-width: 88px;
-  height: 32px;
+  min-width: 100px;
+  height: 36px;
   padding: 0 14px;
-  line-height: 28px;
+  line-height: 32px;
   white-space: nowrap;
   border: 2px solid var(--ink);
   background: var(--paper);

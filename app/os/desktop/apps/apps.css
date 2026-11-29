@@ -135,11 +135,11 @@
 }
 
 /* A folder by icon: the items in rows, the icon over its name; selected, the whole item turns to inverse video, its icon with it. */
-/* Columns of 104px at least, which share out a wider window's room, so a folder's items keep their columns from row to row. The icons
+/* Columns of 120px at least, which share out a wider window's room, so a folder's items keep their columns from row to row. The icons
    are at 3x here (48px), as large as the mockup's folders. */
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px 20px;
   justify-items: center;
   align-content: start;
@@ -150,13 +150,13 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 104px;
+  width: 120px;
   padding: 6px 2px 4px;
   outline: none;
 }
 .app-item > span {
   padding: 0 4px;
-  line-height: 24px;
+  line-height: 30px;
   text-align: center;
 }
 .app-item[data-selected="true"],
@@ -206,11 +206,11 @@
   all: unset;
   box-sizing: border-box;
   display: inline-block;
-  min-width: 88px;
-  height: 32px;
+  min-width: 100px;
+  height: 36px;
   padding: 0 14px;
   text-align: center;
-  line-height: 28px;
+  line-height: 32px;
   white-space: nowrap;
   cursor: default;
   border: 2px solid var(--ink);
@@ -325,7 +325,7 @@
    filled inside when checked; a radio a pixel circle, its ring two steps thick, its dot a 6px pixel circle. */
 .app-cp {
   display: grid;
-  grid-template-columns: 100px 1fr;
+  grid-template-columns: 112px 1fr;
   gap: 12px 10px;
 }
 .app-cp .ctl-label {

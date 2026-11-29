@@ -34,13 +34,13 @@
   padding-bottom: 0;
 }
 
-/* The title bar, 36px: the title centred in a box of its own, the boxes on the right. In front, six ink stripes run across it (2px of
-   ink every 5px) and the title and the boxes stand on paper in them; behind, the bar is plain paper, which is how the window in front
+/* The title bar, 42px: the title centred in a box of its own, the boxes on the right. In front, seven ink stripes run across it (2px
+   of ink every 5px) and the title and the boxes stand on paper in them; behind, the bar is plain paper, which is how the window in front
    shows. */
 .window-bar {
   flex: none;
   box-sizing: border-box;
-  height: 36px;
+  height: 42px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -48,7 +48,7 @@
   user-select: none;
 }
 .window[data-active] .window-bar {
-  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px) 0 5px / 100% 27px no-repeat;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px) 0 5px / 100% 32px no-repeat;
 }
 /* Focused (Tab, for the arrows), the bar draws its ring around the title, on a 3px halo of paper, so the stripes and the frame's lines
    don't hide its dashes. */
@@ -65,9 +65,9 @@
   grid-column: 2;
   min-width: 0;
   box-sizing: border-box;
-  height: 30px;
+  height: 34px;
   padding: 0 12px;
-  line-height: 26px;
+  line-height: 30px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,7 +78,7 @@
   border-color: var(--ink);
 }
 
-/* The boxes stand 4px apart in a paper gap at the bar's right: 26px squares, their glyphs at 2x, so their centres are 30px apart and
+/* The boxes stand 4px apart in a paper gap at the bar's right: 30px squares, their glyphs at 2x, so their centres are 34px apart and
    each is a 24px target at least (WCAG's target size). */
 .window-boxes {
   grid-column: 3;
@@ -101,8 +101,8 @@
   text-shadow: inherit;
 }
 .window-boxes button {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,9 +171,9 @@
 .alert {
   grid-row: 2;
   box-sizing: border-box;
-  width: 420px;
+  width: 480px;
   max-width: 100%;
-  min-height: 180px;
+  min-height: 200px;
   display: flex;
   flex-direction: column;
   padding: 14px;
@@ -213,10 +213,10 @@
   padding-top: 10px;
 }
 .alert-button {
-  min-width: 88px;
-  height: 32px;
+  min-width: 100px;
+  height: 36px;
   padding: 0 14px;
-  line-height: 28px;
+  line-height: 32px;
   white-space: nowrap;
 }
 .alert-button:active {

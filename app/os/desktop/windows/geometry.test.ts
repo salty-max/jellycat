@@ -47,10 +47,10 @@ describe("opening", () => {
     rect.x >= 8 && rect.y >= 8 && rect.x + rect.w <= room.w - ICON_COLUMN && rect.y + rect.h <= room.h - 8;
   // A 1280x800 screen, a 1600x1000 one, a 1024x768 one and the smallest the desktop takes (768x520), less the menu bar.
   const desks = [
-    { w: 1280, h: 758 },
-    { w: 1600, h: 958 },
-    { w: 1024, h: 726 },
-    { w: 768, h: 478 },
+    { w: 1280, h: 754 },
+    { w: 1600, h: 954 },
+    { w: 1024, h: 722 },
+    { w: 768, h: 474 },
   ];
 
   it.each(desks)("keeps every window on the desktop, clear of the icon column, at least the minimum size (%o)", (room) => {
@@ -68,6 +68,8 @@ describe("opening", () => {
     expect(projects.y).toBeLessThan(readme.y + readme.h);
     expect(projects.x).toBeGreaterThan(readme.x);
     expect(projects.x + projects.w).toBeGreaterThan(readme.x + readme.w);
+    // The Terminal shows at least 88px at the left of Projects.
+    expect(projects.x - terminal.x).toBeGreaterThanOrEqual(88);
     expect(terminal.x).toBeLessThanOrEqual(readme.x);
     expect(terminal.y).toBeGreaterThan(readme.y + studioTextEnd(readme.type, readme.w - CHROME.w));
   });
@@ -88,7 +90,7 @@ describe("opening", () => {
   it("grows Projects and the Terminal on a larger desktop, a third at most", () => {
     const { projects } = opening(desks[1]);
     expect(projects.w).toBeGreaterThan(OPENING.projects.w);
-    const huge = opening({ w: 3840, h: 2118 });
+    const huge = opening({ w: 3840, h: 2114 });
     expect(huge.projects.w).toBe(Math.round(OPENING.projects.w * (4 / 3)));
   });
 });

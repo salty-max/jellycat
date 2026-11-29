@@ -5,12 +5,12 @@
    the tube's black it keeps the glow it inherits from Crt's `crt-glow`; paper has none (the menu bar here, the windows, menus and alerts
    set `text-shadow: none` in their own CSS). */
 
-/* The menu bar: paper across the top, 40px over a 2px rule of ink; the clock on the right. */
+/* The menu bar: paper across the top, 44px over a 2px rule of ink; the clock on the right. */
 .desk-bar {
   text-shadow: none;
   flex: none;
   box-sizing: content-box;
-  height: 40px;
+  height: 44px;
   display: flex;
   align-items: stretch;
   padding: 0 8px;
@@ -44,13 +44,19 @@
 /* A short desktop (520px, the smallest) brings the icons closer, so Trash still stands clear at the foot. */
 @media (max-height: 700px) {
   .desk-icons {
-    top: 6px;
-    bottom: 4px;
+    top: 4px;
+    bottom: 2px;
     gap: 2px;
+  }
+  .desk-icon {
+    gap: 2px;
+  }
+  .desk-icon > span {
+    line-height: 28px;
   }
 }
 .desk-icon {
-  width: 96px;
+  width: 104px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -62,7 +68,7 @@
 }
 .desk-icon > span {
   padding: 0 4px;
-  line-height: 24px;
+  line-height: 30px;
   text-align: center;
   background: var(--phosphor-bg);
 }

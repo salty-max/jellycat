@@ -27,7 +27,7 @@ export type DesktopProps = {
 };
 
 /**
- * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (24px). A
+ * The desktop: the menu bar over the dithered surface, its windows over the icons, in the desktop's type (28px). A
  * chunk of its own, which the layout loads on wide screens only. It starts with the approved mockup's composition (the Readme, the
  * Terminal, Projects in front: `openDesktop`), and a page's address adds the window that page opens (`/projects/<slug>`, that
  * project's Info window); back and forward bring it to the front and, once the address leaves it, close it if it is an Info window.
@@ -88,7 +88,7 @@ export function Desktop({ registry, route, onOpenPage, onClosePage, onRestart, o
 
   return (
     <DesktopContext.Provider value={actions}>
-      <div ref={setRoot} className="desk relative flex size-full cursor-default flex-col text-[24px] leading-[1.125] select-none">
+      <div ref={setRoot} className="desk relative flex size-full cursor-default flex-col text-[28px] leading-[32px] select-none">
         <MenuBar>
           <SystemMenus container={root} dialogContainer={deskBox} onRestart={onRestart} onShutDown={onShutDown} />
         </MenuBar>

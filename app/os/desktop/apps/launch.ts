@@ -15,25 +15,25 @@ export const ids = {
 
 const open = (options: Parameters<ReturnType<typeof useWindows.getState>["open"]>[0]) => useWindows.getState().open(options);
 
-// Each window's size is its body's, the frame added (`framed`): the mockups' bodies, grown for the desktop's 24px type.
+// Each window's size is its body's, the frame added (`framed`): the mockups' bodies, grown for the desktop's 28px type.
 export const openFolder = (id: FolderId) =>
-  open({ id: ids.folder(id), app: "folder", title: FOLDER_TITLES[id], size: framed(504, 278), props: { folder: id } });
+  open({ id: ids.folder(id), app: "folder", title: FOLDER_TITLES[id], size: framed(580, 320), props: { folder: id } });
 
 /** The Info window. Its height is the content's: the app sets it once drawn. */
 export function openInfo(slug: string) {
   const project = projectBySlug(slug);
-  if (project) open({ id: ids.info(slug), app: "info", title: `${project.name} Info`, size: framed(504, 300), props: { slug } });
+  if (project) open({ id: ids.info(slug), app: "info", title: `${project.name} Info`, size: framed(580, 300), props: { slug } });
 }
 
 export function openProjectReadme(slug: string) {
   const project = projectBySlug(slug);
-  if (project) open({ id: ids.readme(slug), app: "project-readme", title: `${project.name} Readme`, size: framed(600, 470), props: { slug } });
+  if (project) open({ id: ids.readme(slug), app: "project-readme", title: `${project.name} Readme`, size: framed(700, 520), props: { slug } });
 }
 
 /** A project's screenshot viewer window. */
 export function openViewer(slug: string) {
   const project = projectBySlug(slug);
-  if (project) open({ id: ids.viewer(slug), app: "viewer", title: `${project.name} Screenshots`, size: framed(560, 440), props: { slug } });
+  if (project) open({ id: ids.viewer(slug), app: "viewer", title: `${project.name} Screenshots`, size: framed(600, 460), props: { slug } });
 }
 
 /** The studio's Readme, in its large type, as wide as its longest line when the desktop has the room left of the icon column. */
@@ -41,7 +41,7 @@ export function openStudioReadme() {
   const body = studioBody("large", Math.max(0, useWindows.getState().desk.w - ICON_COLUMN - 2 * 8 - CHROME.w));
   open({ app: "readme", title: "Readme", size: framed(body.w, body.h) });
 }
-export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(520, 172) });
+export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(560, 196) });
 export const openTerminal = () => open({ app: "terminal", title: "Terminal", size: framed(460, 240) });
 /**
  * Opens or raises the Lab. With a program (`gero run`), the window picks it, and runs it when `run` says so, however open it is.
@@ -50,11 +50,11 @@ export const openTerminal = () => open({ app: "terminal", title: "Terminal", siz
 export function openLab(request?: { program: string; run: boolean }) {
   if (request) useLabRequests.getState().ask(request);
   else if (!Object.values(useWindows.getState().windows).some((window) => window.app === "lab")) useLabRequests.getState().ask(null);
-  return open({ app: "lab", title: "Lab", size: framed(696, 528) });
+  return open({ app: "lab", title: "Lab", size: framed(780, 600) });
 }
 
 /** The Contact window: the form. `/contact` opens it too (page-windows.ts). */
-export const openContact = () => open({ id: ids.contact, app: "contact", title: "Contact", size: framed(504, 404) });
+export const openContact = () => open({ id: ids.contact, app: "contact", title: "Contact", size: framed(540, 440) });
 
 /**
  * The windows the desktop starts with (geometry.ts `opening`): the studio's Readme, the Terminal, then Projects in front, in one change

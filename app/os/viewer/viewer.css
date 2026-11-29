@@ -42,7 +42,7 @@
 .vw-cap {
   flex: 1;
   min-width: 0;
-  height: 2.2em;
+  height: 2lh;
   overflow: hidden;
   margin: 0;
 }
@@ -52,7 +52,7 @@
 }
 .vw-btn {
   min-width: 0;
-  width: 40px;
+  width: 44px;
   padding: 0;
   display: flex;
   align-items: center;
