@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { plainText, studioReadme } from "../../../core/studio";
+import { LOCALES } from "../../../i18n/locale";
 import {
   cascade,
   centered,
   CHROME,
   clampPosition,
+  leadRows,
   clampSize,
   ICON_COLUMN,
   MIN_SIZE,
@@ -13,6 +16,7 @@ import {
   STUDIO_MIN_CHARS,
   STUDIO_TYPE,
   studioBody,
+  studioFits,
   studioTextEnd,
   TERMINAL_IN_VIEW,
   TITLE_BAR,
@@ -143,11 +147,37 @@ describe("a title bar", () => {
   });
 });
 
+/** A language's lead as the composition places it: its lines, its name left out. */
+const lead = (locale: (typeof LOCALES)[number]) => plainText(studioReadme(locale)).split("\n").slice(1);
+
 describe("the studio Readme's text", () => {
-  it("keeps the window at least 54 characters of its type wide, though its lead's lines are shorter", () => {
-    expect(studioBody("large", 2000).w).toBe(Math.ceil(STUDIO_MIN_CHARS * STUDIO_TYPE.large.char) + 60 + 2);
-    expect(studioBody("compact", 2000).w).toBe(Math.ceil(STUDIO_MIN_CHARS * STUDIO_TYPE.compact.char) + 60 + 2);
+  it("keeps the window at least 54 characters of its type wide, and as wide as the longest line of either language's lead", () => {
+    const longest = Math.max(STUDIO_MIN_CHARS, ...LOCALES.flatMap((locale) => lead(locale).map((line) => line.length)));
+    expect(longest).toBe(55);
+    expect(studioBody("large", 2000).w).toBe(Math.ceil(longest * STUDIO_TYPE.large.char) + 60 + 2);
+    expect(studioBody("compact", 2000).w).toBe(Math.ceil(longest * STUDIO_TYPE.compact.char) + 60 + 2);
     expect(studioBody("large", 500).w).toBe(500);
+  });
+
+  it("holds the lead of either language: at every desktop size, Projects starts 12px under the line where each one's lead ends", () => {
+    for (let w = 768; w <= 1920; w += 8) {
+      for (let h = 474; h <= 1400; h += 20) {
+        const { readme, projects } = opening({ w, h });
+        const type = STUDIO_TYPE[readme.type];
+        const fits = studioFits(readme.type, readme.w - CHROME.w);
+        for (const locale of LOCALES) {
+          const end = readme.y + 2 + TITLE_BAR + 2 + 20 + type.name + leadRows(lead(locale), fits) * type.line;
+          expect(projects.y, `${locale} at ${w}x${h}`).toBeGreaterThanOrEqual(end + 12);
+        }
+      }
+    }
+  });
+
+  it("takes the rows of the lead that takes the most: French's, where its longest line wraps and the English's doesn't", () => {
+    const narrow = Math.ceil(50 * STUDIO_TYPE.large.char) + 60;
+    expect(leadRows(lead("en"), studioFits("large", narrow))).toBe(5);
+    expect(leadRows(lead("fr"), studioFits("large", narrow))).toBe(6);
+    expect(studioTextEnd("large", narrow) - studioTextEnd("large", 2000)).toBe(STUDIO_TYPE.large.line);
   });
 
   it("wraps its lines at the spaces when the window is narrower than they are", () => {

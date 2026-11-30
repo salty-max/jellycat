@@ -37,15 +37,14 @@ export const README: TextFile = [
 ];
 
 /**
- * The lead in French, line for line the English's. The composition is placed by the English lines (geometry.ts `studioBody`), so no
- * French line wraps where the English doesn't: each fits the Readme's text at its narrowest in the large type, 43 characters on a
- * desktop 768px wide.
+ * The lead in French, line for line the English's. The composition holds the lead of either language (geometry.ts `studioBody`): the
+ * Readme as wide as the longest line of either, and as tall as the one that takes the most lines.
  */
 const README_FR: TextFile = [
   [STUDIO_NAME],
   [],
   ["Je suis Max."],
-  ["Je conçois et code des apps web et mobiles"],
+  ["Je conçois et développe des applications web et mobiles"],
   ["en TypeScript, React et React Native."],
   ["Contact\u00a0: ", email],
 ];

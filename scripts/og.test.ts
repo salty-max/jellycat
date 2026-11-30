@@ -4,7 +4,7 @@ import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import { CONTACT_PAGE, HOME_PAGE, PAGES, type Page } from "../app/core/pages";
+import { CONTACT_PAGE, HOME_PAGE, PAGES, pageByPath, type Page } from "../app/core/pages";
 import { FOLDERS, PROJECTS } from "../app/core/projects";
 import { PREVIEW_IMAGE } from "../app/core/site";
 import { ADVANCE, cardFor, columns, drawImage, fitSize, wrap } from "./og";
@@ -102,6 +102,17 @@ describe("cardFor", () => {
     expect(card.tabs?.map((tab) => tab.count)).toEqual(FOLDERS.map((folder) => PROJECTS.filter((project) => project.folder === folder).length));
     expect(card.address).toBe("jellycat.fr");
     expect(card.kind).toBeUndefined();
+  });
+
+  test("the home page in each language: what it makes in two whole lines of the card's 56 columns, nothing cut", () => {
+    const french = cardFor(pageByPath("/", "fr")!);
+    expect(french.description).toBe("Je conçois et développe des applications web et mobiles en TypeScript, React et React Native.");
+    expect(french.tabs?.map((tab) => tab.name)).toEqual(["Web", "Addons", "Moteurs", "Outils"]);
+    for (const card of [cardFor(HOME_PAGE), french]) {
+      const lines = wrap(card.description, columns(48, 1088), 2);
+      expect(lines.join(" ")).toBe(card.description);
+      expect(lines.at(-1)).not.toMatch(/\.\.\.$/);
+    }
   });
 
   test("a project: its name and kind from the data, its address", () => {

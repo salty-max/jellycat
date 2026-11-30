@@ -1,7 +1,8 @@
 // The window manager's arithmetic, from the desktop mockup (mockups/phosphor-desktop.html): where a new window goes, how far a
 // window may be dragged, how small it may get, and what zoom fills; and the opening composition, from the approved old-school mockup.
 // All in the desktop's own pixels.
-import { plainText, README } from "../../../core/studio";
+import { plainText, studioReadme } from "../../../core/studio";
+import { LOCALES } from "../../../i18n/locale";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Size = { w: number; h: number };
@@ -76,20 +77,22 @@ export const STUDIO_TYPE = {
 export type StudioType = keyof typeof STUDIO_TYPE;
 
 // The Readme's text inside its window: 20px down and 30px in from its body on each side, the scroll bar's 16px taken from the right
-// margin (apps.css `.app-studio`). Its lead's lines are what the composition places; the rest scrolls under them.
+// margin (apps.css `.app-studio`). Its lead's lines are what the composition places; the rest scrolls under them. The composition is
+// placed once and keeps its places when the language changes, so it holds the lead of either language: each language's lines, its
+// name left out.
 const STUDIO_INSET = { w: 2 * 30, h: 2 * 20 };
-const STUDIO_LINES = plainText(README).split("\n").slice(1);
+const STUDIO_LEADS: readonly (readonly string[])[] = LOCALES.map((locale) => plainText(studioReadme(locale)).split("\n").slice(1));
 /**
- * The Readme's text at its narrowest, in characters of its lead's type: the width the opening composition was approved at, so a shorter
- * lead keeps its shape (at 1280x800 the Terminal keeps its full width left of Projects), and the rest reads in lines of 54 to 61
- * characters, as a project's Readme window's 58.
+ * The Readme's text at its narrowest, in characters of its lead's type: the width the opening composition was approved at (at 1280x800
+ * the Terminal keeps its full width left of Projects), so a lead whose lines are all shorter keeps that shape. Today the French lead's
+ * longest line, 55 characters, sets the width instead, and the rest reads in lines of 55 to 63 characters, about a project's Readme
+ * window's 58.
  */
 export const STUDIO_MIN_CHARS = 54;
 
-/** How many lines the Readme's text takes at a body width: each of its lines wrapped at the spaces, as the window wraps it. */
-function studioLines(type: StudioType, bodyWidth: number): number {
-  const fits = Math.max(1, Math.floor((bodyWidth - STUDIO_INSET.w) / STUDIO_TYPE[type].char));
-  return STUDIO_LINES.reduce((count, line) => {
+/** How many lines a lead takes in a text `fits` characters wide: each of its lines wrapped at the spaces, as the window wraps it. */
+export function leadRows(lines: readonly string[], fits: number): number {
+  return lines.reduce((count, line) => {
     let rows = 1;
     let used = 0;
     for (const word of line.split(" ")) {
@@ -103,12 +106,21 @@ function studioLines(type: StudioType, bodyWidth: number): number {
   }, 0);
 }
 
+/** How many characters of the lead's type a line of the Readme's text holds at a body width. */
+export const studioFits = (type: StudioType, bodyWidth: number) => Math.max(1, Math.floor((bodyWidth - STUDIO_INSET.w) / STUDIO_TYPE[type].char));
+
+/** How many lines the Readme's text takes at a body width: the lead of the language that takes the most there. */
+function studioLines(type: StudioType, bodyWidth: number): number {
+  const fits = studioFits(type, bodyWidth);
+  return Math.max(...STUDIO_LEADS.map((lines) => leadRows(lines, fits)));
+}
+
 /**
- * The Readme's body: as wide as its lead's longest line, and at least `STUDIO_MIN_CHARS` across, when there is room; as tall as its lead,
- * with a band of paper under it.
+ * The Readme's body: as wide as the longest line of either language's lead, and at least `STUDIO_MIN_CHARS` across, when there is room;
+ * as tall as the lead that takes the most lines, with a band of paper under it.
  */
 export function studioBody(type: StudioType, room: number): Size {
-  const longest = Math.max(STUDIO_MIN_CHARS, ...STUDIO_LINES.map((line) => line.length));
+  const longest = Math.max(STUDIO_MIN_CHARS, ...STUDIO_LEADS.flat().map((line) => line.length));
   const w = Math.min(Math.ceil(longest * STUDIO_TYPE[type].char) + STUDIO_INSET.w + 2, room);
   return { w, h: STUDIO_INSET.h + STUDIO_TYPE[type].name + studioLines(type, w) * STUDIO_TYPE[type].line + 32 };
 }

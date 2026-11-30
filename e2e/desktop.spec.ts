@@ -1,5 +1,7 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { desktopText } from "../app/os/desktop/text";
+import { shellUiText } from "../app/os/shell/text";
 
 // The desktop's apps (app/os/desktop/apps): the folders, a project's Info window and its README, the Control Panel and the Terminal,
 // and the address that follows them. The desktop is for computers: the phone project skips these.
@@ -215,23 +217,37 @@ test("a window at its minimum width keeps its title off its boxes, shortened wit
 });
 
 // The opening composition (docs/design.md Desktop): measured in the browser, so a change to the Readme's type or padding that the
-// geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here.
-for (const viewport of [
-  { width: 1280, height: 800 },
-  { width: 768, height: 520 },
-]) {
-  test(`opens the Readme, the Terminal and Projects in front, the Readme's text clear of Projects (${viewport.width}x${viewport.height})`, async ({ page }) => {
+// geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here. In each language: the composition holds the lead of
+// either, the French's long line on one line at 1280x800 and wrapped at 834x1112, as the model counts it.
+for (const [locale, viewport] of [
+  ["en", { width: 1280, height: 800 }],
+  ["en", { width: 768, height: 520 }],
+  ["en", { width: 834, height: 1112 }],
+  ["fr", { width: 1280, height: 800 }],
+  ["fr", { width: 768, height: 520 }],
+  ["fr", { width: 834, height: 1112 }],
+] as const) {
+  test(`opens the Readme, the Terminal and Projects in front, the Readme's text clear of Projects (${locale}, ${viewport.width}x${viewport.height})`, async ({ page, context }) => {
+    await context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
     await page.setViewportSize(viewport);
     await boot(page);
-    const projects = window(page, "Projects");
+    const d = desktopText[locale];
+    const projects = window(page, d.projects);
     await expect(projects.getByRole("option", { name: "Web" })).toBeFocused();
-    await expect(window(page, "Terminal").getByLabel("Terminal input")).not.toBeFocused();
+    await expect(window(page, d.terminal).getByLabel(shellUiText[locale].input)).not.toBeFocused();
     const top = (await projects.boundingBox())!.y;
-    const lines = window(page, "Readme").locator(".app-studio .app-txt > div");
+    const lines = window(page, d.readme).locator(".app-studio .app-txt > div");
     await expect(lines.last()).toContainText("max@jellycat.fr");
     for (const line of await lines.all()) expect((await line.boundingBox())!.y + (await line.boundingBox())!.height).toBeLessThanOrEqual(top);
+    // The French's long line: one row where the model has it whole, two where it wraps. The lead's lines, the name's left out (it is
+    // drawn larger); a row is the Contact line's, which never wraps.
+    const lead = window(page, d.readme).locator(".app-studio .app-txt:not(.app-studio-name) > div");
+    const heights = await Promise.all((await lead.all()).map(async (line) => (await line.boundingBox())!.height));
+    const row = heights.at(-1)!;
+    const wrapped = heights.filter((height) => height > row * 1.5).length;
+    expect(wrapped).toBe(locale === "fr" && viewport.width === 834 ? 1 : 0);
     const desk = (await page.locator(".window-layer").boundingBox())!;
-    for (const name of ["Readme", "Terminal", "Projects"]) {
+    for (const name of [d.readme, d.terminal, d.projects]) {
       const box = (await window(page, name).boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(desk.x);
       expect(box.y).toBeGreaterThanOrEqual(desk.y);

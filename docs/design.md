@@ -120,9 +120,10 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   little wider than the icon's 104px, within the column. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
-  right, 12px below the Readme's lead, with the focus on its first folder. The Readme is as wide as its lead's longest line, and at least
-  54 characters of its type (the width the composition was approved at, so a shorter lead keeps its shape), and as tall as its lead
-  with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
+  right, 12px below the Readme's lead (below the lead that takes the most lines, so 52px below the English one where the French's long
+  line wraps, on desktops 768 to 912px wide), with the focus on its first folder. The Readme is as wide as the longest line of either
+  language's lead (the French's 55 characters), and at least 54 characters of its type (the width the composition was approved at), and
+  as tall as the lead that takes the most lines with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
   five opening lines whole), the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the
   Terminal's windows, and the Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for
   Projects to fit 160px under the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at
@@ -136,9 +137,10 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 - The studio Readme leads the composition with its lead (`README` in `app/core/studio.ts`): its name at 64px (double-struck), the rest of
   the lead at 32px on 40px lines, 20px down and 30px in from the window's body, each line as the file writes it where the window has the
   width, wrapped at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which
-  places the composition by them). The composition is placed by the English lead, so the French one (`README_FR`) has its lines, each
-  no longer than the large type's text holds on a desktop 768px wide (43 characters): it wraps nowhere the English doesn't, and a
-  switch of language never puts Projects over its last line. The Readme's rest (`app/content/studio.md`, `studio.fr.md` in French) follows in the same window at 28px on 32px lines (24px in
+  places the composition by them). The composition is placed once and keeps its places when the language changes, so it holds the
+  lead of either language: the Readme as wide as the longest line of either (the French's 55 characters), and as tall as the lead that
+  takes the most lines at that width (the French's, where its long line wraps and the English's lines don't, as on a desktop 768px wide):
+  Projects never covers either lead's last line. The Readme's rest (`app/content/studio.md`, `studio.fr.md` in French) follows in the same window at 28px on 32px lines (24px in
   the compact type), drawn as a project's README is (see Readme), 52px under the lead: where the window's paper ends at its opening
   height, so the composition shows none of it at 1280x800 and its first lines where a larger desktop gives the Readme more paper. The
   window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
