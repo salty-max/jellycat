@@ -23,7 +23,7 @@ Relayed by the dispatcher, 30 Nov 2026, quoted where the user's words were given
 - **The mentions' address:** "/legal-notice (Recommended)". It is the page's one address, titled `Legal notice` in English and
   `Mentions légales` in French; `/mentions-legales` redirects to it.
 - **The rest:** "Yes, as recommended (Recommended)": the language detected on every page (no address carries it), the `jc-lang`
-  cookie (the mentions' storage line gains it; its words are in [5](#5-the-mentions-page), for the user's approval), our own
+  cookie (the mentions' storage line gains it; its words, approved, are in [5](#5-the-mentions-page)), our own
   typed dictionaries, the switch everywhere, the 404 in the visitor's language if the edge can serve it (else one file for both,
   [1d](#1d-the-head-the-sitemap-the-previews-the-404)), the shell's system names kept, and the `i18n` release branch, `main` moved once after the user has read all the French on the preview.
 
@@ -115,22 +115,18 @@ addresses, and there is one. The sitemap lists each address once.
 
 **What (A) costs besides:**
 
-- **Vercel must do it, and that is not verified.** Vercel's newer `rewrites` run after the file system, so a rewrite never fires at
-  an address where a file exists, which is every page here (as a summary of its rewrites page puts it, the file system takes
-  precedence over rewrites; not read verbatim). The project's `vercel.json` uses the older `routes`, whose rules before
-  `{ "handle": "filesystem" }` run before the file system, and whose rules take `has` and `missing` conditions on a cookie or a
-  header (`type: "cookie" | "header" | "host" | "query"`, the value a regex,
-  [Vercel's vercel.json reference](https://vercel.com/docs/project-configuration/vercel-json)). The part about `routes` taking
-  `has` comes from a summary of that page, not its verbatim text, and nothing says how a rewritten static file is cached. So a
-  spike settles it first ([S0](#8-waves)).
+- **Vercel's legacy `routes`, not its `rewrites`.** Vercel's newer `rewrites` run after the file system, so a rewrite never fires
+  at an address where a file exists, which is every page here (as a summary of its rewrites page puts it; not read verbatim).
+  The project's `vercel.json` uses the older `routes`, whose rules run before the file system and take `has` and `missing`
+  conditions: Vercel's published schema (`https://openapi.vercel.sh/vercel.json`, read 30 Nov 2026) gives a route `has` and
+  `missing` of type `header`, `cookie` or `query`, the value "a string (regex) or a condition operation object", and `handle` one
+  of `error`, `filesystem`, `hit`, `miss`, `resource`, `rewrite`. [S0](#s0-what-the-preview-showed) saw it work.
 - **The cache.** Vercel's CDN keys a cached response on "request method, URL, host, deployment URL, and scheme, plus `Accept`,
   `Accept-Encoding`, and headers named in `Vary`. Cookies sent with a request are excluded"
-  ([its guide to caching personalised pages](https://vercel.com/kb/guide/cdn-cache-personalized-pages)). If the rewrite is decided
-  before the cache is looked up, each language is a different file and nothing mixes; if not, one visitor could get the other's
-  language. The safe header is `Vary: Cookie, Accept-Language` on the pages and their `.data`, and since 30 Sep 2026 the CDN no
-  longer stores a response whose `Vary` names `Cookie` ([Vercel's changelog](https://vercel.com/changelog/vary-cookie-responses-no-longer-cached)):
-  the HTML is then fetched from the deployment's storage on each request (the scripts, styles, fonts and pictures under
-  `/assets/` keep their year-long cache). The spike reads `x-vercel-cache` to see which it is, and whether `Vary` can go.
+  ([its guide to caching personalised pages](https://vercel.com/kb/guide/cdn-cache-personalized-pages)), and since 30 Sep 2026 it
+  no longer stores a response whose `Vary` names `Cookie` ([its changelog](https://vercel.com/changelog/vary-cookie-responses-no-longer-cached)).
+  On the preview, a rewritten static file was cached by what it was rewritten to: three rounds alternating English and French on
+  one address were all `HIT`, each in the right language, with and without `Vary` (which didn't stop the cache either).
 - **A second prerender in `buildEnd`.** React Router prerenders a page by sending its server build two requests, the page's `.data`
   and then its HTML, with `X-React-Router-Prerender` headers and `IS_RR_BUILD_REQUEST=yes` (read in 8.5.1's
   `@react-router/dev/dist/vite.js` and `react-router`'s `server-runtime/server.js`). `buildEnd` sends the same two requests for
@@ -142,26 +138,50 @@ addresses, and there is one. The sitemap lists each address once.
 - **`serve.mjs` learns the rules**, so e2e and Lighthouse see French: the cookie and `Accept-Language` read from the request, the
   same order, the `_fr/` file served. One module holds the rules' patterns; a unit test checks `vercel.json` says the same.
 
-**Recommended: (A), the rewrite**, if the spike shows Vercel takes `has` in `routes` before the file system and caches each
-language apart (or serves the HTML uncached under `Vary`). It is the one way a French visitor never sees English, on the phone
-included and without script, and it is what the user asked for. If the spike fails, (B), with its blank phone page until
-hydration, is the fallback, and it changes waves 1 and 7's mechanics only: the dictionaries, the switch, the content and the
-waves stay.
+**Settled: (A), the rewrite** (S0, 30 Nov 2026). It is the one way a French visitor never sees English, on the phone included and
+without script, and it is what the user asked for.
+
+### S0: what the preview showed
+
+A throwaway branch, `spike/i18n-rewrite` (8ad77cf, deleted after), deployed once as a preview with the rules below and three
+stand-ins (`_fr/index.html`, `_fr/contact/index.html`, `_fr/404.html`: `contact` rather than the planned `legal-notice`, so both
+tested addresses had an English file to compare with), read with `curl` on 30 Nov 2026:
+
+- **The rewrite works before the file system**, on `/` and `/contact`: no cookie and no `Accept-Language`, English;
+  `fr-FR,fr;q=0.9,en;q=0.8` and a bare `fr`, French; `en-US,en;q=0.9,fr;q=0.8` and `fy-NL`, English; cookie `fr`, French, even with an
+  English header; cookie `en`, English, even with a French header. `Content-Language` came back `fr` alone on the French `/contact`
+  (the rewrite's header replaced the `en` an earlier rule set).
+- **The cache keeps the languages apart**: every alternating request was a `HIT` in the right language, with and without `Vary`.
+  `Vary: Cookie, Accept-Language` stays (it costs nothing here and keeps browsers' caches honest).
+- **The 404 in the visitor's language** works in the `error` phase: `/nope` and `/projects/no-such` gave the French stand-in with
+  the cookie or a French header, the English `404.html` without, and the English one with cookie `en` and a French header.
+  `/api/…` kept Vercel's own plain-text 404. (The probe after `{ "handle": "filesystem" }` gave the same answers, but the `error`
+  rule covers its addresses too, so it shows nothing of its own; the `error` phase is the one used.)
+- **`/mentions-legales`** answered 308 to `/legal-notice`; the security headers (`X-Frame-Options` and the rest) were on every
+  answer, the French 404 included.
+- **`/_fr/…` is refused**, with a `dest` to a missing file so the `error` phase answers, **but `/%5Ffr/index.html` got through**:
+  the rule matched the address as sent and the file system decoded it. The rule matches the encoded forms too
+  (`_`, `%5F`, `%5f`, and `f`, `r` encoded), and a test sends them. `//_fr/index.html` was redirected to `/_fr/index.html` and refused.
+- **A rewrite to a file that doesn't exist** (`/projects/hundo.data` with the cookie, before any French `.data` existed) served the
+  English file, a `HIT`, not a 404. The real build writes every `_fr/…/*.data`, so this can't happen there, and the client never
+  takes the locale from a `.data` (the root doesn't revalidate; the store keeps the locale after hydration). Wave 1's first preview
+  checks a French `.data` comes back French.
 
 ### 1b. The rules, in `vercel.json`'s `routes`
 
 Before the file system, in this order (patterns written once, in the module `serve.mjs` reads too):
 
-1. A request for `/_fr/…` itself gets a 404: the French files are reached through their English address only.
+1. A request for `/_fr/…` itself, in any of its encoded forms, gets a 404 (a `dest` to a missing file, so the `error` phase
+   answers): the French files are reached through their English address only.
 2. `/mentions-legales` gets a 308 to `/legal-notice`.
 3. Cookie `jc-lang=fr`: each page's address and its `.data` (`/`, `/_.data`, `/projects/<slug>`, `/projects/<slug>.data`,
    `/contact`, `/legal-notice` and theirs) is rewritten to the same path under `/_fr/`.
 4. No `jc-lang` cookie and `Accept-Language` starting with `fr`: the same rewrite.
-5. The pages and their `.data` carry `Vary: Cookie, Accept-Language` (or not, by the spike) and `Content-Language` (`en` or `fr`).
+5. The pages and their `.data` carry `Vary: Cookie, Accept-Language` and `Content-Language` (`en` or `fr`).
 
-After the file system, for an address with no file: the French 404 (`/_fr/404.html`, status 404) under the same two conditions,
-else the English `404.html` (rules after `{ "handle": "filesystem" }` run only when no file matched; S0 checks Vercel honours a
-`has` there).
+The `Accept-Language` condition is `^\s*fr(?:[-;,].*)?$`: Vercel may anchor a `has` value as `^…$`, so the pattern matches the
+whole header either way. In the `error` phase, after the existing `hit` rules: the French 404 (`/_fr/404.html`, status 404) under
+the same two conditions, every address but `/api/…`; otherwise Vercel serves `404.html` as now.
 
 ### 1c. Remembering the choice
 
@@ -183,11 +203,8 @@ The settings stay in localStorage as they are.
   the English. French runs longer, so more descriptions reach the third line's `...` and more titles shrink: wave 3 looks at
   every image.
 - **The 404**, in the visitor's language, by the same rules: the not-found route is prerendered in French too, moved to
-  `_fr/404.html` as the English one is to `404.html`, and served by the rule after the file system ([1b](#1b-the-rules-in-verceljsons-routes)).
-  If S0 shows Vercel won't take a condition there, the fallback is one `404.html` holding both screens, each in its `lang`, the
-  English shown and a head script (hashed by the CSP, as the settings' is) showing the French one instead under the same order
-  (the cookie, else `navigator.languages`); without script, both. Either way one language is on screen; S0 picks, it isn't the
-  user's choice.
+  `_fr/404.html` as the English one is to `404.html`, and served by the `error` phase's rule ([1b](#1b-the-rules-in-verceljsons-routes)),
+  which S0 saw work.
 
 ## 2. The library: our own typed dictionaries
 
@@ -280,7 +297,8 @@ already on main keeps working.
 > This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your
 > device.
 
-Proposed (for the user's approval; a no-break space before `:` and `;` in the French):
+Approved by the user, 30 Nov 2026 ("Approve as written (Recommended)"), shipping with wave 1 beside the cookie (a no-break space
+before `:` and `;` in the French):
 
 > Ce site garde dans votre navigateur les réglages que vous choisissez : phosphore, effets, motif du bureau et son. Ils ne
 > quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang ; votre navigateur
@@ -342,24 +360,24 @@ after the user's read. The live site never shows half a French site.
 | Wave | What | Files | Runs beside | Size |
 | --- | --- | --- | --- | --- |
 | **0** (the opener) | this plan on `i18n`, which the opener cuts from `main`; the draft pull request into `main` after that first push | `docs/i18n-plan.md` | | docs |
-| **S0** spike | the rules of [1b](#1b-the-rules-in-verceljsons-routes) in `vercel.json` and three static stand-ins (`public/_fr/index.html`, `public/_fr/legal-notice/index.html`, `public/_fr/404.html`), pushed to a throwaway branch for a preview deploy on the user's go, read with `curl` (each cookie, `Accept-Language`, a missing address, `x-vercel-cache` on repeated requests, `Vary` with and without), then the branch deleted; the findings into this file, and (A) or (B) settled | `vercel.json`, two stand-ins, this file | wave 0 | small, one push |
-| **1** infrastructure | `app/i18n/` (`localeFor`, the store, `useLocale`, `setLocale`, `useText`, `Text<T>`, `format.ts`, `common.ts` with its French); the root loader and `<html lang>`; `pageMeta`'s `og:locale`; the French prerender in `buildEnd` and the French preview images; the 404's two screens and script; `vercel.json`'s rules and `serve.mjs`'s copy, from one module; the switch in the menu bar, the Control Panel, the sheet, the phone's header and the shell; content shapes with an English fallback (`{ en, fr? }` in `projects.ts`, the README and studio loaders by locale, `legal.ts` by locale); `/legal-notice` and its redirect; the glossary; the tests' frame (unit, after-build, `stories:fr`, `i18n.spec.ts`, the French Lighthouse runs) | ~40 files, most of them small edits | nothing: it lays the ground | large |
+| **S0** spike, done | the rules in `vercel.json` and three stand-ins on a throwaway branch, one preview, `curl`, the branch deleted; (A) settled ([what it showed](#s0-what-the-preview-showed)) | | | done |
+| **1** infrastructure | `app/i18n/` (`localeFor`, the store, `useLocale`, `setLocale`, `useText`, `Text<T>`, `format.ts`, `common.ts` with its French); the root loader and `<html lang>`; `pageMeta`'s `og:locale`; the French prerender in `buildEnd` and the French preview images; the 404's two screens and script; `vercel.json`'s rules and `serve.mjs`'s copy, from one module; the switch in the menu bar, the Control Panel, the sheet, the phone's header and the shell; content shapes with an English fallback (`{ en, fr? }` in `projects.ts`, the README and studio loaders by locale, `legal.ts` by locale); `/legal-notice` and its redirect; the storage line as approved ([5](#5-the-mentions-page)); the glossary; the tests' frame (unit, after-build, `stories:fr`, `i18n.spec.ts`, the French Lighthouse runs) | ~40 files, most of them small edits | nothing: it lays the ground | large |
 | **2a** desktop | the desktop's words into `app/os/desktop/text.ts` and its French; window titles derived when drawn; the viewer, the Lab, the controls | `app/os/desktop/**` but `apps/terminal.tsx`, `app/os/viewer/**`, `app/os/lab/**`, `app/os/controls/**`, `app/lab/use-gero.ts`, `run.ts` | 2b, 2c, 3a, 3b, 4a, 4b | ~110 strings, ~25 files |
 | **2b** shell and boot | `help`, messages, welcome, login, pager, `browse`, `open`'s card, `date`; `~/mentions-legales.txt` renamed `~/legal-notice.txt`; the boot's facts and screen | `app/core/shell.ts`, `fs.ts`, `complete.ts`, `app/os/shell/**`, `app/os/boot/**`, `app/os/boot-screen.tsx`, `app/os/desktop/apps/terminal.tsx` | 2a, 2c, 3a, 3b, 4a, 4b | ~80 strings, ~15 files |
 | **2c** phone and contact | the phone's words, the contact form's | `app/os/phone/**`, `app/os/contact/**` | 2a, 2b, 3a, 3b, 4a, 4b | ~45 strings, ~15 files |
 | **3a** project data | the 19 descriptions, 11 alts, 7 kinds in French; the home's, contact's and mentions' meta; every preview image looked at | `app/core/projects.ts`, `app/core/pages.ts` | 2a–2c, 3b, 4a, 4b | ~45 fields, 2 files |
-| **3b** studio and mentions | the studio's Readme and `contact.txt` in French; the mentions as one notice per language; the storage line as the user approves it | `app/core/studio.ts`, `app/content/studio.fr.md`, `app/core/legal.ts`, `privacy.ts`, `app/os/legal/**` | 2a–2c, 3a, 4a, 4b | a page and the notices, ~8 files |
+| **3b** studio and mentions | the studio's Readme and `contact.txt` in French; the mentions as one notice per language | `app/core/studio.ts`, `app/content/studio.fr.md`, `app/core/legal.ts`, `privacy.ts`, `app/os/legal/**` | 2a–2c, 3a, 4a, 4b | a page and the notices, ~8 files |
 | **4a** READMEs: web, engines, tools | 8 READMEs in French | `app/content/readme/fr/`: hundo, farseer, lucarne, wow-locker, gero, addon-kit, wow-data, harness | everything after 1 | ~3,900 words |
 | **4b** READMEs: addons | 11 READMEs in French | `app/content/readme/fr/`: the 11 addons | everything after 1 | ~5,300 words |
 | **5** close | `fr?` becomes `fr`, so the compiler refuses a missing translation; all 19 READMEs required; the no-mixing e2e on every surface; the read page for the user; screenshots in both languages; Lighthouse on both presets and both languages; `docs/design.md` (a Languages section with the one-language rule, and Mentions légales, Shell, Phone, Desktop, Link previews, Words changed), `docs/plan.md` (the decision), the README; the whole branch's review; `main` fast-forwarded on the user's go | docs, a few type lines, one spec | | medium |
 
-Wave 1 waits for S0's verdict and for the dispatcher's word that the softened Readme is on `main`. After wave 1 the seven children
+Wave 1 builds on `i18n` once S0 is in (it is). After wave 1 the seven children
 of waves 2 to 4 touch no file together and can all run at once; each is a commit with its own push go to `i18n`. The French is
 prose, so every wave that writes it runs on Opus; wave 1 too, for the design it settles. Wave 4's two halves read the same
 glossary but write separate files, and each README's hash sits beside its own file, so the two halves never edit one file.
 
-## Still open
+## Settled since
 
-- **S0's go**: a push of a throwaway branch for one preview deploy, to see Vercel apply the rules (the rewrites and the French
-  404) before the rewrite-or-client pick is final. (A) is recommended; S0 can only take it back.
-- **The storage line's words** ([5](#5-the-mentions-page)), for the user's approval.
+- **S0** settled the rewrite, (A) ([what it showed](#s0-what-the-preview-showed)).
+- **The storage line** ([5](#5-the-mentions-page)): "Approve as written (Recommended)", the French and the English exactly as
+  proposed; it ships with wave 1.
