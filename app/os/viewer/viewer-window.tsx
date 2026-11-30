@@ -1,9 +1,11 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { projectBySlug } from "../../core/projects";
+import { useText } from "../../i18n/text";
 import { Glyph } from "../icons/icon";
 import { useWindows } from "../desktop/windows/store";
 import { Picture } from "./picture";
 import { usePictures } from "./use-pictures";
+import { viewerText } from "./text";
 import "./viewer.css";
 
 /**
@@ -12,6 +14,7 @@ import "./viewer.css";
  */
 export function ViewerWindow({ windowId, slug }: { windowId: string; slug: string }) {
   const { pictures, index, shot, hasPrevious, hasNext, go } = usePictures(slug);
+  const t = useText(viewerText);
   const root = useRef<HTMLDivElement>(null);
   // On mount, and on a second open of this window (the store counts it in `entered`): the keys are the root's, so it takes the focus.
   const entered = useWindows((state) => (state.entered?.id === windowId ? state.entered.n : 0));
@@ -37,7 +40,7 @@ export function ViewerWindow({ windowId, slug }: { windowId: string; slug: strin
   return (
     <div ref={root} className="app-pane vw" tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="app-info">
-        <span>{`${index + 1} of ${pictures.length}`}</span>
+        <span>{t.count(index + 1, pictures.length)}</span>
       </div>
       <figure className="vw-shot">
         <div className="vw-box">
@@ -48,10 +51,10 @@ export function ViewerWindow({ windowId, slug }: { windowId: string; slug: strin
             {shot.alt}
           </figcaption>
           <span className="vw-nav">
-            <button type="button" className="app-button vw-btn" aria-label="Previous picture" disabled={!hasPrevious} onClick={() => go(-1)}>
+            <button type="button" className="app-button vw-btn" aria-label={t.previous} disabled={!hasPrevious} onClick={() => go(-1)}>
               <Glyph name="prev" />
             </button>
-            <button type="button" className="app-button vw-btn" aria-label="Next picture" disabled={!hasNext} onClick={() => go(1)}>
+            <button type="button" className="app-button vw-btn" aria-label={t.next} disabled={!hasNext} onClick={() => go(1)}>
               <Glyph name="next" />
             </button>
           </span>

@@ -1,4 +1,4 @@
-import { useLocaleChoice } from "../../../i18n/locale";
+import { LocaleContext, useLocaleChoice } from "../../../i18n/locale";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -53,19 +53,39 @@ describe("the menu bar", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
-  it("the cat menu holds Mentions légales under About, between it and Control Panel; it opens their window", async () => {
+  it("the cat menu holds the legal notice under About, between it and Control Panel; it opens its window", async () => {
     const user = userEvent.setup();
     render(<Bar />);
     await user.click(screen.getByRole("menuitem", { name: "Jelly-OS" }));
     await screen.findByRole("menuitem", { name: "About Jelly-OS" });
-    expect(screen.getAllByRole("menuitem").slice(7).map((each) => each.textContent)).toEqual(["About Jelly-OS", "Mentions légales", "Control Panel"]);
-    expect(item("Mentions légales")).toHaveAttribute("lang", "fr");
-    await user.click(item("Mentions légales"));
-    expect(useWindows.getState().windows.legal).toMatchObject({ app: "legal", title: "Mentions légales", titleLang: "fr" });
+    expect(screen.getAllByRole("menuitem").slice(7).map((each) => each.textContent)).toEqual(["About Jelly-OS", "Legal notice", "Control Panel"]);
+    expect(item("Legal notice")).not.toHaveAttribute("lang");
+    await user.click(item("Legal notice"));
+    expect(useWindows.getState().windows.legal).toMatchObject({ app: "legal" });
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    // The Window menu names it in French too.
+    // The Window menu names it as its window does.
     await user.click(screen.getByRole("menuitem", { name: "Window" }));
-    expect(await screen.findByRole("menuitemradio", { name: "Mentions légales" })).toHaveAttribute("lang", "fr");
+    expect(await screen.findByRole("menuitemradio", { name: "Legal notice" })).not.toHaveAttribute("lang");
+  });
+
+  it("speaks French on a French page: the menus, their items and the windows' names", async () => {
+    const user = userEvent.setup();
+    openFolder("projects");
+    openInfo("hundo");
+    render(
+      <LocaleContext value="fr">
+        <Bar />
+      </LocaleContext>,
+    );
+    const triggers = screen.getAllByRole("menuitem").map((each) => each.textContent || each.getAttribute("aria-label"));
+    expect(triggers).toEqual(["Jelly-OS", "Fichier", "Édition", "Affichage", "Spécial", "Fenêtre", "FR"]);
+    await user.click(item("Jelly-OS"));
+    await screen.findByRole("menuitem", { name: "À propos de Jelly-OS" });
+    expect(screen.getAllByRole("menuitem").slice(7).map((each) => each.textContent)).toEqual(["À propos de Jelly-OS", "Mentions légales", "Panneau de configuration"]);
+    await user.keyboard("{Escape}");
+    await user.click(item("Fenêtre"));
+    const names = (await screen.findAllByRole("menuitemradio")).map((each) => each.textContent);
+    expect(names).toEqual(["Projets", "Infos de Hundo"]);
   });
 
   it("About names the OS and the studio; OK closes it", async () => {

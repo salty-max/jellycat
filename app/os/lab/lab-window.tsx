@@ -42,7 +42,7 @@ export function LabWindow({ windowId, runner = sharedRunner }: { windowId: strin
   const run = () => {
     // The programs could not be fetched: the next try fetches them again.
     if (!program) {
-      if (gero.programsError) gero.reloadPrograms();
+      if (gero.programsFailed) gero.reloadPrograms();
       return;
     }
     start(program, text);
@@ -58,7 +58,7 @@ export function LabWindow({ windowId, runner = sharedRunner }: { windowId: strin
     if (!request) return;
     if (!programs) {
       // The programs could not be fetched: the ask fetches them again, once for each ask.
-      if (gero.programsError && reloaded.current !== request.n) {
+      if (gero.programsFailed && reloaded.current !== request.n) {
         reloaded.current = request.n;
         gero.reloadPrograms();
       }
@@ -74,7 +74,7 @@ export function LabWindow({ windowId, runner = sharedRunner }: { windowId: strin
     if (request.run) start(target, edits[target.name] ?? entryText(target));
     // `start`, `edits` and `gero` are read as they are when the request arrives; only a new request, the programs arriving or failing re-run this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [request, programs, gero.programsError]);
+  }, [request, programs, gero.programsFailed]);
 
   return (
     <LabView
@@ -89,7 +89,8 @@ export function LabWindow({ windowId, runner = sharedRunner }: { windowId: strin
         gero.reset();
       }}
       status={gero.status}
-      state={gero.state || (gero.programs ? "" : (gero.programsError ?? ""))}
+      state={gero.state}
+      programsFailed={gero.programsFailed}
       output={gero.output}
       onRun={run}
       onStop={gero.stop}

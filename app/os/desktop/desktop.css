@@ -85,6 +85,8 @@
   line-height: 30px;
   text-align: center;
   background: var(--phosphor-bg);
+  /* A label never wraps: a nine-letter one (Corbeille, Lisez-moi) is a little wider than the icon's 104px, within the column's 120px. */
+  white-space: nowrap;
 }
 .desk-icon[data-selected="true"] > span {
   background: var(--phosphor-fg);

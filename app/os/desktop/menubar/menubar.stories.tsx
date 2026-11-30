@@ -3,9 +3,11 @@ import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { useSettings } from "../../../core/settings";
 import { Crt } from "../../crt";
+import { storyLocale } from "../../story-locale";
 import { Desktop } from "../desktop";
 import { openControlPanel, openFolder } from "../apps/launch";
 import { useFolderViews } from "../apps/folder-view";
+import { desktopText } from "../text";
 import { useWindows } from "../windows/store";
 import { useSelection } from "./selection";
 
@@ -41,6 +43,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The desktop's words in the story's language. */
+const words = (globals: Record<string, unknown>) => desktopText[storyLocale(globals)];
+
 const bar = (canvasElement: HTMLElement, name: string) => within(canvasElement).getByRole("menuitem", { name });
 const openMenu = async (canvasElement: HTMLElement, name: string) => {
   await userEvent.click(bar(canvasElement, name));
@@ -49,11 +54,12 @@ const openMenu = async (canvasElement: HTMLElement, name: string) => {
 
 export const Closed: Story = {
   play: async ({ canvasElement, globals }) => {
+    const t = words(globals);
     await expect(
       within(canvasElement)
         .getAllByRole("menuitem")
         .map((each) => each.textContent || each.getAttribute("aria-label")),
-    ).toEqual(["Jelly-OS", "File", "Edit", "View", "Special", "Window", String(globals.locale ?? "en").toUpperCase()]);
+    ).toEqual(["Jelly-OS", t.file, t.edit, t.view, t.special, t.window, storyLocale(globals).toUpperCase()]);
   },
 };
 
@@ -65,45 +71,48 @@ export const LanguageMenu: Story = {
 };
 
 export const CatMenu: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "Jelly-OS") };
-export const File: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "File") };
-export const Edit: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "Edit") };
-export const View: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "View") };
-export const Special: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "Special") };
-export const WindowMenu: Story = { play: ({ canvasElement }) => openMenu(canvasElement, "Window") };
+export const File: Story = { play: ({ canvasElement, globals }) => openMenu(canvasElement, words(globals).file) };
+export const Edit: Story = { play: ({ canvasElement, globals }) => openMenu(canvasElement, words(globals).edit) };
+export const View: Story = { play: ({ canvasElement, globals }) => openMenu(canvasElement, words(globals).view) };
+export const Special: Story = { play: ({ canvasElement, globals }) => openMenu(canvasElement, words(globals).special) };
+export const WindowMenu: Story = { play: ({ canvasElement, globals }) => openMenu(canvasElement, words(globals).window) };
 
 /** Hover moves between menus while one is open. */
 export const HoverSwitches: Story = {
-  play: async ({ canvasElement }) => {
-    await openMenu(canvasElement, "File");
-    await userEvent.hover(bar(canvasElement, "Edit"));
-    await userEvent.hover(bar(canvasElement, "Special"));
-    await waitFor(() => expect(within(canvasElement).getByRole("menuitem", { name: "Restart" })).toBeVisible());
-    await expect(within(canvasElement).queryByRole("menuitem", { name: "Close Window" })).toBeNull();
+  play: async ({ canvasElement, globals }) => {
+    const t = words(globals);
+    await openMenu(canvasElement, t.file);
+    await userEvent.hover(bar(canvasElement, t.edit));
+    await userEvent.hover(bar(canvasElement, t.special));
+    await waitFor(() => expect(within(canvasElement).getByRole("menuitem", { name: t.restart })).toBeVisible());
+    await expect(within(canvasElement).queryByRole("menuitem", { name: t.closeWindow })).toBeNull();
   },
 };
 
 export const KeyboardAndEscape: Story = {
-  play: async ({ canvasElement }) => {
-    bar(canvasElement, "File").focus();
+  play: async ({ canvasElement, globals }) => {
+    const t = words(globals);
+    bar(canvasElement, t.file).focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowDown}");
-    await expect(await within(canvasElement).findByRole("menuitemradio", { name: "Green phosphor" })).toBeVisible();
+    await expect(await within(canvasElement).findByRole("menuitemradio", { name: t.greenPhosphor })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(canvasElement).queryByRole("menu")).toBeNull());
   },
 };
 
 export const About: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     await openMenu(canvasElement, "Jelly-OS");
-    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: "About Jelly-OS" }));
+    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: words(globals).about("Jelly-OS") }));
     await expect(await within(canvasElement).findByRole("alertdialog", { name: "Jelly-OS 1.0" })).toBeVisible();
   },
 };
 
 export const ShutDown: Story = {
-  play: async ({ canvasElement }) => {
-    await openMenu(canvasElement, "Special");
-    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: "Shut Down..." }));
-    await expect(await within(canvasElement).findByRole("alertdialog", { name: "Shut down Jelly-OS?" })).toBeVisible();
+  play: async ({ canvasElement, globals }) => {
+    const t = words(globals);
+    await openMenu(canvasElement, t.special);
+    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: t.shutDown }));
+    await expect(await within(canvasElement).findByRole("alertdialog", { name: t.shutDownQuestion("Jelly-OS") })).toBeVisible();
   },
 };

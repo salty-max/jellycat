@@ -3,6 +3,9 @@ import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { DEFAULT_SETTINGS, useSettings } from "../../core/settings";
 import { Crt } from "../crt";
+import { storyLocale } from "../story-locale";
+import { desktopText } from "../desktop/text";
+import { viewerText } from "./text";
 import { Desktop } from "../desktop/desktop";
 import { openViewer } from "../desktop/apps/launch";
 import { useWindows } from "../desktop/windows/store";
@@ -37,20 +40,24 @@ type Story = StoryObj<typeof meta>;
 
 /** The window on the desktop: the count in its info line, the caption and the buttons under the picture; previous is dim. */
 export const Window: Story = {
-  play: async ({ canvasElement }) => {
-    const viewer = await within(canvasElement).findByRole("dialog", { name: "Hundo Screenshots" });
-    await expect(within(viewer).getByText("1 of 3")).toBeInTheDocument();
-    await expect(within(viewer).getByRole("button", { name: "Previous picture" })).toBeDisabled();
+  play: async ({ canvasElement, globals }) => {
+    const locale = storyLocale(globals);
+    const t = viewerText[locale];
+    const viewer = await within(canvasElement).findByRole("dialog", { name: desktopText[locale].screenshotsTitle("Hundo") });
+    await expect(within(viewer).getByText(t.count(1, 3))).toBeInTheDocument();
+    await expect(within(viewer).getByRole("button", { name: t.previous })).toBeDisabled();
   },
 };
 
 /** A phone-sized picture in the same box, which keeps its size. */
 export const WindowPhonePicture: Story = {
-  play: async ({ canvasElement }) => {
-    const viewer = await within(canvasElement).findByRole("dialog", { name: "Hundo Screenshots" });
-    await userEvent.click(within(viewer).getByRole("button", { name: "Next picture" }));
-    await userEvent.click(within(viewer).getByRole("button", { name: "Next picture" }));
-    await expect(within(viewer).getByText("3 of 3")).toBeInTheDocument();
-    await expect(within(viewer).getByRole("button", { name: "Next picture" })).toBeDisabled();
+  play: async ({ canvasElement, globals }) => {
+    const locale = storyLocale(globals);
+    const t = viewerText[locale];
+    const viewer = await within(canvasElement).findByRole("dialog", { name: desktopText[locale].screenshotsTitle("Hundo") });
+    await userEvent.click(within(viewer).getByRole("button", { name: t.next }));
+    await userEvent.click(within(viewer).getByRole("button", { name: t.next }));
+    await expect(within(viewer).getByText(t.count(3, 3))).toBeInTheDocument();
+    await expect(within(viewer).getByRole("button", { name: t.next })).toBeDisabled();
   },
 };

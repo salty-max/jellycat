@@ -122,7 +122,7 @@ test.describe("the desktop", () => {
     const lab = page.getByRole("dialog", { name: "Lab" });
     await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);
     await lab.getByRole("button", { name: "Run" }).press("Enter");
-    await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+    await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
     // The window's bar and boxes, the picker, Reset, Run, the editor and the output; then Jelly HD, Projects and the icons.
     await expectEveryStopShown(page, 20);
   });

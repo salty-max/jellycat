@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
-import { projectBySlug } from "../../../core/projects";
+import { projectBySlug, projectIn } from "../../../core/projects";
+import { commonText } from "../../../i18n/common";
+import { useLocale } from "../../../i18n/locale";
 import { LargeIcon } from "../../icons/icon";
+import { desktopText } from "../text";
 import { CHROME } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { openProjectReadme, openViewer } from "./launch";
@@ -22,12 +25,20 @@ const MARGIN = 8;
 
 /**
  * A project's Info window: its icon, name and kind; Stack, Link, Source and Screenshots; the description; and Open Readme, the
- * default button, which Enter presses too. The window is as tall as this is, so the app sets it once drawn.
+ * default button, which Enter presses too. The window is as tall as this is, so the app sets it once drawn, and again in another
+ * language.
  */
 export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string }) {
-  const project = projectBySlug(slug);
+  const locale = useLocale();
+  const found = projectBySlug(slug);
+  // The kind and the description in the page's language; the name, the stack and the addresses are names.
+  const project = found && projectIn(found, locale);
+  const t = desktopText[locale];
+  const common = commonText[locale];
   const root = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
 
+  // The window is as tall as the sheet: set when it opens, and again when the language changes its words.
   useLayoutEffect(() => {
     const element = root.current;
     const { windows, desk, resizeTo, moveTo } = useWindows.getState();
@@ -36,9 +47,12 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
     const height = element.offsetHeight + FRAME;
     resizeTo(windowId, win.w, height);
     if (win.y + height > desk.h - MARGIN) moveTo(windowId, win.x, Math.max(0, desk.h - height - MARGIN));
-    // Focus on the sheet itself, so Enter reaches it without a button taking it (the window's own focus would sit outside).
+    // On open only, the focus goes on the sheet itself, so Enter reaches it without a button taking it (the window's own focus would
+    // sit outside).
+    if (focused.current) return;
+    focused.current = true;
     element.focus({ preventScroll: true });
-  }, [windowId]);
+  }, [windowId, locale]);
 
   if (!project) return null;
   const pictures = project.screenshots.length;
@@ -60,19 +74,19 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
       </div>
       <div className="app-rule" />
       <div className="app-kv">
-        <span className="app-dim">Stack</span>
+        <span className="app-dim">{common.stack}</span>
         <span>{project.stack}</span>
-        <span className="app-dim">Link</span>
+        <span className="app-dim">{common.link}</span>
         <span>{address(project.link)}</span>
-        <span className="app-dim">Source</span>
+        <span className="app-dim">{common.source}</span>
         <span>{address(project.source)}</span>
         {pictures > 0 && (
           <>
-            <span className="app-dim app-center">Screenshots</span>
+            <span className="app-dim app-center">{common.screenshots}</span>
             <span className="app-pics">
-              {`${pictures} picture${pictures === 1 ? "" : "s"}`}
+              {common.pictures(pictures)}
               <button type="button" className="app-button" onClick={() => openViewer(slug)}>
-                View
+                {t.viewPictures}
               </button>
             </span>
           </>
@@ -82,7 +96,7 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
       <p>{project.description}</p>
       <div className="app-actions">
         <button type="button" className="app-button" data-default="" onClick={() => openProjectReadme(slug)}>
-          Open Readme
+          {t.openReadme}
         </button>
       </div>
     </div>

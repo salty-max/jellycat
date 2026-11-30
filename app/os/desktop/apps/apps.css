@@ -183,11 +183,12 @@
   color: var(--paper);
 }
 
-/* A folder by name: Name and Kind over a rule, then a row each. */
+/* A folder by name: Name and Kind over a rule, then a row each. The Kind column is as wide as the folder's longest kind, 11 characters
+   at least (`--kind`, set by the window: the French kinds run longer). */
 .app-head,
 .app-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 11ch;
+  grid-template-columns: minmax(0, 1fr) var(--kind, 11ch);
   padding: 0 6px;
 }
 .app-head {
@@ -278,7 +279,8 @@
 }
 .app-kv {
   display: grid;
-  grid-template-columns: 11ch minmax(0, 1fr);
+  /* The labels' column: 11 characters, or the longest label where a language's runs longer (Technologies). */
+  grid-template-columns: minmax(11ch, max-content) minmax(0, 1fr);
   gap: 4px 10px;
   align-items: start;
 }
@@ -347,6 +349,11 @@
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 12px 10px;
+}
+/* Each row on one line while the panel measures how wide it would be (control-panel.tsx), for a moment before the frame is painted. */
+.app-cp[data-measuring] .ctl-opts {
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .app-cp .ctl-label {
   color: var(--ink-dim);

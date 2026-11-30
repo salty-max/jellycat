@@ -106,7 +106,7 @@ test("gero in the Terminal opens the Lab, and gero run runs a program there", as
   await expect(terminal.getByText("opened Lab")).toBeVisible();
   const lab = window(page, "Lab");
   await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- gcd\.gr/);
-  await expect(lab.getByRole("status")).toHaveText(/^halted, \d+ steps$/);
+  await expect(lab.getByRole("status")).toHaveText(/^halted, [\d,]+ steps$/);
 });
 
 test("browse in the Terminal shows its two panes in the window, and q comes back to the prompt", async ({ page }) => {

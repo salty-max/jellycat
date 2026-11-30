@@ -6,7 +6,9 @@ import { beforeAll, describe, expect, test } from "vitest";
 import expected from "./expected.json";
 import { GERO_ASSETS, GERO_VERSION } from "./gero";
 import { GeroModule, ModuleLoadError } from "./module";
-import { CUT_NOTICE, describeOutcome, formatDiagnostics, OUTPUT_CAP, Output, Runner, STEP_CAP, type Program, type RunOutcome } from "./run";
+import { describeOutcome } from "../os/lab/describe";
+import { labText } from "../os/lab/text";
+import { formatDiagnostics, OUTPUT_CAP, Output, Runner, STEP_CAP, type Printed, type Program, type RunOutcome } from "./run";
 
 const CACHE = join(import.meta.dirname, "..", "..", ".cache", "gero");
 let wasm: Uint8Array<ArrayBuffer>;
@@ -21,6 +23,8 @@ beforeAll(async () => {
 const load = () => GeroModule.instantiate(wasm);
 const asm = (name: string, text: string): Program => ({ name, lang: "gas", entry: `${name}.gas`, files: [{ name: `${name}.gas`, text }] });
 const ending = (runner: Runner, program: Program) => runner.run(program);
+const NOTHING: Printed = { text: "", cut: false };
+const { en, fr } = labText;
 
 describe("the module", () => {
   test("reports the version the pin names", async () => {
@@ -51,17 +55,19 @@ describe("the programs", () => {
   test("every one builds and halts with the output gero's CI holds it to", async () => {
     const runner = new Runner(load);
     for (const program of programs) {
-      let shown = "";
-      const outcome = await runner.run(program, (text) => (shown = text));
+      let shown = NOTHING;
+      const outcome = await runner.run(program, (printed) => (shown = printed));
       expect(outcome.kind, program.name).toBe("halted");
-      expect(shown, program.name).toBe(expected[program.name as keyof typeof expected]);
+      expect(shown.cut, program.name).toBe(false);
+      expect(shown.text, program.name).toBe(expected[program.name as keyof typeof expected]);
     }
   });
 
   test("fizzbuzz halts in 1076 steps", async () => {
     const outcome = await ending(new Runner(load), programs.find((p) => p.name === "fizzbuzz")!);
     expect(outcome).toEqual({ kind: "halted", steps: 1076 });
-    expect(describeOutcome(outcome)).toBe("halted, 1076 steps");
+    expect(describeOutcome(outcome, en)).toBe("halted, 1,076 steps");
+    expect(describeOutcome(outcome, fr)).toBe("terminé, 1\u00a0076 pas");
   });
 
   test("run again and again on one instance without the arena filling", async () => {
@@ -73,18 +79,19 @@ describe("the programs", () => {
 
 describe("a program that doesn't build", () => {
   test("says why as gero check does, and runs nothing", async () => {
-    let shown = "";
+    let shown = NOTHING;
     const broken: Program = { name: "broken", lang: "gr", entry: "broken.gr", files: [{ name: "broken.gr", text: "def main()\n  print 1 +\nend\n" }] };
-    const outcome = await new Runner(load).run(broken, (text) => (shown = text));
+    const outcome = await new Runner(load).run(broken, (printed) => (shown = printed));
     expect(outcome.kind).toBe("build-failed");
-    expect(shown).toMatch(/^error: expected expression \[E_SYNTAX_MISSING_TOKEN\]\n {2}--> broken\.gr:2:12\n\nerror: /);
-    expect(describeOutcome(outcome)).toBe("build failed");
+    expect(shown.text).toMatch(/^error: expected expression \[E_SYNTAX_MISSING_TOKEN\]\n {2}--> broken\.gr:2:12\n\nerror: /);
+    expect(describeOutcome(outcome, en)).toBe("build failed");
+    expect(describeOutcome(outcome, fr)).toBe("échec de la compilation");
   });
 
   test("in assembly too", async () => {
-    let shown = "";
-    await new Runner(load).run(asm("bad", "mov r1, wat\n"), (text) => (shown = text));
-    expect(shown).toBe("error: undefined symbol [E004]\n  --> bad.gas:1:9");
+    let shown = NOTHING;
+    await new Runner(load).run(asm("bad", "mov r1, wat\n"), (printed) => (shown = printed));
+    expect(shown.text).toBe("error: undefined symbol [E004]\n  --> bad.gas:1:9");
   });
 
   test("the next run is unaffected", async () => {
@@ -114,17 +121,19 @@ const FLOODER: Program = { name: "flooder", lang: "gr", entry: "flooder.gr", fil
 
 describe("a run that doesn't end", () => {
   test("says it cut when the module dropped output the host never saw, even under 64 KB", async () => {
-    let shown = "";
-    const outcome = await new Runner(load, { sliceSteps: 10_000, stepCap: 10_000, yielder: async () => {} }).run(FLOODER, (text) => (shown = text));
+    let shown = NOTHING;
+    const outcome = await new Runner(load, { sliceSteps: 10_000, stepCap: 10_000, yielder: async () => {} }).run(FLOODER, (printed) => (shown = printed));
     expect(outcome.kind).toBe("stopped");
-    expect(shown.startsWith(`${CUT_NOTICE}\nyyyy`)).toBe(true);
-    expect(shown.length).toBeLessThan(OUTPUT_CAP);
+    expect(shown.cut).toBe(true);
+    expect(shown.text.startsWith("yyyy")).toBe(true);
+    expect(shown.text.length).toBeLessThan(OUTPUT_CAP);
   });
 
   test("stops by itself at 10,000,000 steps", async () => {
     const outcome = await new Runner(load, { yielder: async () => {} }).run(SPIN);
     expect(outcome).toEqual({ kind: "stopped", steps: STEP_CAP });
-    expect(describeOutcome(outcome)).toBe("stopped after 10000000 steps");
+    expect(describeOutcome(outcome, en)).toBe("stopped after 10,000,000 steps");
+    expect(describeOutcome(outcome, fr)).toBe("interrompu après 10\u00a0000\u00a0000 pas");
   });
 
   test("stops between two slices when Stop is pressed, and the next run starts clean", async () => {
@@ -148,11 +157,11 @@ describe("a run that doesn't end", () => {
   });
 
   test("keeps the last 64 KB of what it printed and says it cut", async () => {
-    let shown = "";
-    const outcome = await new Runner(load, { stepCap: 300_000, yielder: async () => {} }).run(PRINTER, (text) => (shown = text));
+    let shown = NOTHING;
+    const outcome = await new Runner(load, { stepCap: 300_000, yielder: async () => {} }).run(PRINTER, (printed) => (shown = printed));
     expect(outcome.kind).toBe("stopped");
-    expect(shown.startsWith(`${CUT_NOTICE}\nx`)).toBe(true);
-    expect(shown.length).toBe(CUT_NOTICE.length + 1 + OUTPUT_CAP);
+    expect(shown.cut).toBe(true);
+    expect(shown.text).toBe("x".repeat(OUTPUT_CAP));
   });
 
   test("refuses a second run while one is in progress", async () => {
@@ -165,27 +174,27 @@ describe("a run that doesn't end", () => {
 });
 
 describe("Output", () => {
-  test("keeps everything under the cap, with no notice", () => {
+  test("keeps everything under the cap, not cut", () => {
     const output = new Output();
     output.append("a".repeat(OUTPUT_CAP));
-    expect(output.text).toBe("a".repeat(OUTPUT_CAP));
+    expect(output.printed).toEqual({ text: "a".repeat(OUTPUT_CAP), cut: false });
   });
 
-  test("keeps the end past it, and the notice goes first", () => {
+  test("keeps the end past it, and says it cut", () => {
     const output = new Output();
     output.append(`${"a".repeat(OUTPUT_CAP)}bc`);
-    expect(output.text).toBe(`${CUT_NOTICE}\n${"a".repeat(OUTPUT_CAP - 2)}bc`);
+    expect(output.printed).toEqual({ text: `${"a".repeat(OUTPUT_CAP - 2)}bc`, cut: true });
   });
 
   test("never begins on half a surrogate pair", () => {
     const output = new Output();
     output.append(`😀${"a".repeat(OUTPUT_CAP - 1)}`);
-    expect(output.text).toBe(`${CUT_NOTICE}\n${"a".repeat(OUTPUT_CAP - 1)}`);
+    expect(output.printed).toEqual({ text: "a".repeat(OUTPUT_CAP - 1), cut: true });
   });
 });
 
 describe("a trap", () => {
-  test("is printed, ends the run, and the next run starts a fresh instance", async () => {
+  test("is the outcome, with the browser's message; it ends the run, and the next run starts a fresh instance", async () => {
     let loads = 0;
     const runner = new Runner(async () => {
       loads++;
@@ -197,11 +206,12 @@ describe("a trap", () => {
       }
       return module;
     });
-    let shown = "";
-    const outcome = await runner.run(programs[0]!, (text) => (shown = text));
-    expect(outcome).toEqual({ kind: "trapped", message: "memory access out of bounds" });
-    expect(shown).toBe("gero.wasm stopped: memory access out of bounds");
-    expect(describeOutcome(outcome)).toBe("gero.wasm stopped");
+    let shown: Printed | null = null;
+    const outcome = await runner.run(programs[0]!, (printed) => (shown = printed));
+    expect(outcome).toEqual({ kind: "trapped", fault: { kind: "trap", message: "memory access out of bounds" } });
+    expect(shown).toEqual(NOTHING);
+    expect(describeOutcome(outcome, en)).toBe("gero.wasm stopped");
+    expect(describeOutcome(outcome, fr)).toBe("gero.wasm s'est arrêté");
     expect(runner.isLoaded).toBe(false);
 
     expect((await runner.run(programs[0]!)).kind).toBe("halted");

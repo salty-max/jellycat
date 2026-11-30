@@ -49,7 +49,7 @@ test("the desktop with the Lab's window open, and its picker", async ({ page, is
   const lab = page.getByRole("dialog", { name: "Lab" });
   await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);
   await lab.getByRole("button", { name: "Run" }).click();
-  await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+  await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
   await expectNoViolations(page);
   await lab.getByRole("button", { name: "fizzbuzz.gr" }).click();
   await expect(page.getByRole("menuitemradio")).toHaveCount(12);

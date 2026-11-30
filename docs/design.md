@@ -98,12 +98,13 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 
 ## Desktop
 
-- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, Mentions légales, Control Panel), File, Edit, View, Special,
+- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, the legal notice, Control Panel), File, Edit, View, Special,
   Window, and on the right the language menu and the clock (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). The
   language menu's title is the page's language as a code, `EN` or `FR` (named `Language: EN`, `Langue : FR`), and its drop is the two
   languages as radio items, each named in its own words with its `lang`: `English`, `Français` (see Languages). An item that can't act
   now is shown in the dim ink, not hidden.
-  - The cat menu: About (a dialog naming the OS, its version and the studio), Mentions légales (their window, see Mentions légales)
+  - The cat menu: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`, `Mentions légales`:
+    its window, see Mentions légales)
     and Control Panel. File: Open and Get Info (the selected
     icon; Get Info for a project only) and Close Window (the front window). Edit is all dim. View: by Icon and by Name, the front folder
     window's view checked, dim when no folder is in front. Special: the three phosphors, CRT effects (scanlines and glow on, or every effect off), Dither
@@ -115,7 +116,8 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     screen, and a click restarts.
 - The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 104px
   wide, 14px apart (24px from 900px tall, as the mockup spaces them; 2px, on 28px label lines, under 700px tall, so Trash still fits);
-  Trash at the bottom. A label sits on a patch of the tube's black and never wraps. Windows keep clear of the column's 120px.
+  Trash at the bottom. A label sits on a patch of the tube's black and never wraps: a nine-letter one (`Corbeille`, `Lisez-moi`) is a
+  little wider than the icon's 104px, within the column. Windows keep clear of the column's 120px.
 - The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
   studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
   right, 12px below the Readme's lead, with the focus on its first folder. The Readme is as wide as its lead's longest line, and at least
@@ -140,14 +142,19 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
   leaves the focus to Projects; opened from its icon (in the large type) or by `less ~/README` in the Terminal it takes it. Esc closes
   it.
-- The Control Panel window's body is 560×240: five rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
+- The Control Panel window's body is 560×240, wider where a language's words need it: the window grows as wide as its longest row
+  (about 640 for the French Effects row) within the room beside the icon column, and taller where a row must wrap there, so the
+  Language row stays in view; it measures when it opens, when the language changes and when it unfolds, and never shrinks what the
+  visitor made larger. Five rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
   apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern), Sound (one checkbox, `On`) and Language
   (radios, `English` and `Français`, each in its own `lang`). Phosphor, Effects, Sound and Language are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
   own. On the desktop a box is a 14px square in a 2px frame of ink, filled inside when checked; a radio is a pixel circle (a 2px ring of
   ink, a 6px dot), whose focus ring goes around its label, the circle being clipped. The phone's sheet keeps its own look.
 - Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 42px title bar, then the body in a 2px line of ink of its own;
   a hard 6px shadow of ink down and right. Every window's size is its body's plus the frame (`framed`, `CHROME` in `geometry.ts`), the
-  mockups' bodies grown for the 28px type, and no larger than the desktop less 8px all round when it opens. The title is centred in a
+  mockups' bodies grown for the 28px type, and no larger than the desktop less 8px all round when it opens. A window's title is
+  worked out from what it holds each time it is drawn (`app/os/desktop/apps/titles.ts`: `Hundo Info`, `Infos de Hundo`, `Captures
+  d'écran de Hundo`), so an open window takes the other language the moment the switch is used. The title is centred in a
   box of its own; in a window too narrow to centre it beside the boxes it moves left of centre, and only when even that leaves it too
   little room does it end in `…`. It never goes under the boxes. The window in front shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
   paper in them; a window behind has a plain bar, its title unboxed. Three boxes on the right: collapse to the title bar, zoom, close,
@@ -165,7 +172,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     already put it inside, and back to what had it before when it closes. Esc is the app's to handle.
 - Folder windows have an info line (item count, view, over a 2px rule) and show their items by icon (96px, 72px under 730px tall), in
   the order the data lists them, in columns of 120px at least that share out the window's width, or by name, a list sorted by name with
-  its kind (View menu), each row's icon the small one at 32px. A selected
+  its kind (View menu), each row's icon the small one at 32px, the Kind column as wide as the folder's longest kind and 11 characters
+  at least (`Outil de développement` is 22). An item's name wraps at its spaces; a word longer than the item (`Lorekeeper's`,
+  `configuration`) runs a little past it. A selected
   item turns to inverse video whole, its icon with it. Both scroll bars are always there, as the mockup draws them, the grip where they
   meet (see Readme for the bar). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
 - Buttons are square: a 2px frame of ink on the paper, 36px tall; pressed, inverse video; dim ink when disabled. The default button has a
@@ -337,7 +346,7 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 - The picture is shown whole, scaled to fit, in its own colours, with the CRT layer on top; on the desktop it sits on the tube's black in
   a 2px frame of ink, in the paper window. Desktop-sized and phone-sized pictures
   share one window, which keeps its size from one picture to the next. The picture box is fixed, so the buttons stay put.
-- The count (`2 of 3`) is in the window's info line. The caption is the picture's alt text, kept to two lines.
+- The count (`2 of 3`, `2 sur 3`) is in the window's info line. The caption is the picture's alt text, kept to two lines.
 - Previous and next are buttons with pixel arrows; ← and → work too. At the first or last picture the control is dim. Esc closes
   the window.
 - In the desktop's Terminal, `view <project>` opens the viewer's window and prints `opened <Name> Screenshots`.
@@ -361,7 +370,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   Phosphor, Effects and Sound settings the desktop's Control Panel has, in rows 44px tall with 16px boxes. The viewer and the sheet
   click as they open and as they go (see Sound).
 - The Info window and the `open` card list Stack, Link, Source and Screenshots, and the card a README row after them. An unknown
-  Link or Source is `-`; a project with no pictures has no Screenshots row.
+  Link or Source is `-`; a project with no pictures has no Screenshots row. In the Info window the labels' column is 11 characters, or
+  the longest label's where a language's runs longer (`Technologies`), and the window is as tall as its sheet, in either language.
 
 ## Readme
 
@@ -424,7 +434,7 @@ only: it has no address and no phone version, where the home page has one card t
 a chunk of the desktop's loaded when the window first opens; the module it runs, `gero.wasm`, loads on the first Run (`app/lab/`).
 
 - The icon is a flask (the 16×16 grid the mockup draws, and its large one), in the icon column under Terminal, and `Lab` in Jelly HD
-  is an Application. One window, its body 780×600, titled `Lab`; opening it again brings it to the front. Its editor and output are paper in
+  is an Application. One window, its body 780×600, titled `Lab` (`Labo`); opening it again brings it to the front. Its editor and output are paper in
   a 2px frame of ink.
 - The info line holds the file the editor shows (`fizzbuzz.gr`, or `-` until the programs have come) on the left and
   `gero 0.5.5` on the right. Under it, in the body's 10px padding and 8px gaps: a row, the editor, `Output` with the run's state, and the
@@ -439,11 +449,16 @@ a chunk of the desktop's loaded when the window first opens; the module it runs,
   the window is open, for each program, whatever page the desktop moves to; nothing is stored.
 - The output pane is a `log` that keeps its end in view, its text bottom-aligned while it fits, with the same scroll bars once it
   doesn't. It is not announced as it fills (`aria-live="off"`). The state at the right of `Output` is a polite `status` that is read
-  once the run has ended (`halted, 1076 steps`, `stopped after 10000000 steps`, `faulted at $0123`, `build failed`, `gero.wasm stopped`,
-  `could not load gero.wasm`, `could not load the programs`); while it loads or runs it is drawn only.
+  once the run has ended (`halted, 1,076 steps`, `stopped after 10,000,000 steps`, `faulted at $0123`, `build failed`, `gero.wasm stopped`,
+  `could not load gero.wasm`, `could not load the programs`); while it loads or runs it is drawn only. Its counts are grouped as the
+  page's language groups them (`terminé, 1 076 pas` in French, with a no-break space).
 - A build that fails prints its diagnostics in the pane as `gero check` words them: `error: <message> [<code>]`, then
-  `  --> <file>:<line>:<column>`. A fetch that failed is tried again by the next Run. The window's own code, if its download fails, leaves one line in it,
-  `could not load the Lab`, and the next window to open tries again.
+  `  --> <file>:<line>:<column>`. What a program prints and the diagnostics are gero's words, in English on both pages, marked
+  `lang="en"`; the Lab's own lines around them are the page's: `output cut to the last 64 KB` on a first line when the start was cut,
+  `gero.wasm stopped: <why>` on a last one when it trapped (a trap's message is the browser's, in English, marked `lang="en"` too).
+  The run's state and these lines are kept as data and worded when drawn, so they follow the switch. A fetch that failed is tried
+  again by the next Run. The window's own code, if its download fails, leaves one line in it, `could not load the Lab`, and the next
+  window to open tries again.
 - Differences from the mockup, which is a static frame: the editor opens at its first line, where the mockup shows it scrolled; the
   output pane scrolls, where the mockup clips its overflow; before the programs arrive the picker and the info line say `-` and the
   editor is empty and read-only.
@@ -527,15 +542,16 @@ are `app/core/legal.ts`'s, from one set of facts:
   as Vercel publishes none.
 - The personal data: the privacy notice from `app/core/privacy.ts` (the English approved, its French translated from the same
   constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone.
-- French first, the English after it, each in its own `lang` (until wave 3b of [i18n-plan.md](i18n-plan.md) gives each language its notice alone); the page's name, `Mentions légales`, carries
-  `lang="fr"` wherever it shows (the menu item, Jelly HD's item, the window's title, the footer's link, the `h1`). Drawn as a README is (see Readme): each notice's
+- French first, the English after it, each in its own `lang` (until wave 3b of [i18n-plan.md](i18n-plan.md) gives each language its notice alone); the page's name is the page's language's on the
+  desktop (the menu item, Jelly HD's item, the window's title: `Legal notice`, `Mentions légales`, no `lang` of its own), and
+  `Mentions légales` with `lang="fr"` in the footer's link and the `h1` (until waves 2c and 3b). Drawn as a README is (see Readme): each notice's
   title an `h2` with its `#`, its headings `h3` with their `##`, the marks dim; a heading's lines follow it one under the other, with
   no blank line between them; the English a blank line under the French. The e-mail is a mailto link.
 - An address or a phone is on this page alone: the page's description names what it holds ("l'éditeur, l'hébergeur et les données
   personnelles") and none of it, so neither the meta nor the preview image carries them, and nothing every address loads imports the
   notices (the page's name is `pages.ts`'s): the phone fetches them with the page, the desktop with its window and its shell.
-- Desktop: the cat menu's `Mentions légales`, under About, and the item of that name in Jelly HD (the doc icon, `Text`, after Readme)
-  open the window `Mentions légales`, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
+- Desktop: the cat menu's `Legal notice` (`Mentions légales` on a French page), under About, and the item of that name in Jelly HD
+  (the doc icon, `Text`, after Readme) open the window of that name, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
   the text takes the focus and Esc closes it. The address `/legal-notice` opens it over Projects, as `/contact` opens Contact;
   closing the window the address names goes back to `/`, one opened from the menu or Jelly HD leaves the address as it is.
 - Shell: `~/legal-notice.txt`, the notices written as a README (`#` titles, `##` headings, a blank line before each); `cat`

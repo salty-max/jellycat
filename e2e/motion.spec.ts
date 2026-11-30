@@ -98,7 +98,7 @@ for (const reduced of [true, false]) {
       // Run does nothing until the programs have come: wait for the editor to hold fizzbuzz, as lab.spec does.
       await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);
       await lab.getByRole("button", { name: "Run" }).press("Enter");
-      await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+      await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
       await hd.getByRole("option", { name: "Contact" }).press("Enter");
       await expect(page.getByRole("dialog", { name: "Contact" }).getByLabel("Name")).toBeFocused();
       await hd.getByRole("option", { name: "Control Panel" }).press("Enter");

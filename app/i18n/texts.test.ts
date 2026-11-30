@@ -19,7 +19,7 @@ const dictionaries = Object.entries(MODULES).flatMap(([file, exports]) =>
 const say = (message: Message): string => (typeof message === "string" ? message : (message as (...args: unknown[]) => string)(2, "x", "y"));
 
 // Words French says as English does: listed, so a line pasted in English and left there fails.
-const SAME = new Set(["Source", "Contact", "Terminal", "Web", "Addons"]);
+const SAME = new Set(["Source", "Contact", "Terminal", "Web", "Addons", "OK", "Application"]);
 
 // What VT323 draws (its latin file's character map, read 30 Nov 2026): printable ASCII, Latin-1, Œ œ, quotes, dashes, the ellipsis
 // and €. It has no U+202F, the narrow no-break space.

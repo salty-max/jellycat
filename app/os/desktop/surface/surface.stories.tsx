@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { Crt } from "../../crt";
+import { storyLocale } from "../../story-locale";
+import { desktopText } from "../text";
 import { MenuBar } from "./menu-bar";
 import { DesktopSurface } from "./surface";
 
@@ -33,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Selected: Story = {
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("option", { name: "Projects" }));
+  play: async ({ canvasElement, globals }) => {
+    await userEvent.click(within(canvasElement).getByRole("option", { name: desktopText[storyLocale(globals)].projects }));
   },
 };

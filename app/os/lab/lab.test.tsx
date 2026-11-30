@@ -9,6 +9,7 @@ import { Runner, type Program } from "../../lab/run";
 import { createSamplesLoader } from "../../lab/samples";
 import { LabWindow } from "./lab-window";
 import { useLabRequests } from "./request";
+import { labText } from "./text";
 
 // The programs' fetch is once a page load, through the samples module's shared loader: each test swaps in a loader of its own.
 let loader: () => Promise<Program[]>;
@@ -57,7 +58,7 @@ describe("the Lab's window", () => {
     const { user } = open();
     await loaded();
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
     const log = screen.getByRole("log", { name: "Output" });
     expect(log.textContent).toMatch(/^1\n2\nFizz\n/);
     expect(log.textContent).toMatch(/FizzBuzz\n$/);
@@ -78,7 +79,7 @@ describe("the Lab's window", () => {
     await loaded();
     await user.click(editor());
     await user.keyboard("{Control>}{Enter}{/Control}");
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
 
     // Tab is left to the browser: the editor doesn't take it.
     expect(fireEvent.keyDown(editor(), { key: "Tab" })).toBe(true);
@@ -90,7 +91,7 @@ describe("the Lab's window", () => {
     const root = document.querySelector<HTMLElement>(".app-lab")!;
     root.focus();
     fireEvent.keyDown(root, { key: "Enter" });
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
   });
 
   test("Stop ends a program that doesn't end, and takes the focus while it runs", async () => {
@@ -104,9 +105,9 @@ describe("the Lab's window", () => {
     const stop = await screen.findByRole("button", { name: "Stop" });
     expect(stop).toHaveFocus();
     await user.click(stop);
-    await waitFor(() => expect(state()).toMatch(/^stopped after \d+ steps$/));
+    await waitFor(() => expect(state()).toMatch(/^stopped after [\d,]+ steps$/));
     // Stop ended it, not the cap.
-    expect(Number(/\d+/.exec(state() ?? "")?.[0])).toBeLessThan(10_000_000);
+    expect(Number(/[\d,]+/.exec(state() ?? "")?.[0].replaceAll(",", ""))).toBeLessThan(10_000_000);
     expect(screen.getByRole("button", { name: "Run" })).toBeInTheDocument();
   });
 
@@ -138,7 +139,7 @@ describe("the Lab's window", () => {
     const { user } = open();
     await loaded();
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
     await user.click(screen.getByRole("button", { name: "fizzbuzz.gr" }));
     await user.click(await screen.findByRole("menuitemradio", { name: "gcd.gr" }));
     await waitFor(() => expect(editor().value).toMatch(/^-- gcd\.gr/));
@@ -159,7 +160,7 @@ describe("the Lab's window", () => {
     await waitFor(() => expect(editor().value).toBe("def main()\nend\n"));
 
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(state()).toMatch(/^halted, \d+ steps?$/));
+    await waitFor(() => expect(state()).toMatch(/^halted, [\d,]+ steps?$/));
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(editor().value).toBe(original);
     expect(state()).toBe("");
@@ -193,7 +194,7 @@ describe("gero run, asked of the window", () => {
   test("a window opening on a request picks that program and runs it once the programs are here", async () => {
     ask("gcd", true);
     open();
-    await waitFor(() => expect(state()).toMatch(/^halted, \d+ steps$/));
+    await waitFor(() => expect(state()).toMatch(/^halted, [\d,]+ steps$/));
     expect(editor().value).toMatch(/^-- gcd\.gr/);
     expect(useLabRequests.getState().request).toBeNull();
   });
@@ -202,7 +203,7 @@ describe("gero run, asked of the window", () => {
     const { user } = open();
     await loaded();
     await user.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
     ask("gcd", false);
     await waitFor(() => expect(editor().value).toMatch(/^-- gcd\.gr/));
     expect(state()).toBe("");
@@ -228,7 +229,7 @@ describe("gero run, asked of the window", () => {
     ask("fizzbuzz", true);
     await waitFor(() => expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument());
     ask("fizzbuzz", true);
-    await waitFor(() => expect(state()).toBe("halted, 1076 steps"));
+    await waitFor(() => expect(state()).toBe("halted, 1,076 steps"));
     expect(screen.getByRole("button", { name: "Run" })).toBeInTheDocument();
   });
 
@@ -236,7 +237,7 @@ describe("gero run, asked of the window", () => {
     open(["fail", "ok"]);
     await screen.findByText("could not load the programs");
     ask("gcd", true);
-    await waitFor(() => expect(state()).toMatch(/^halted, \d+ steps$/));
+    await waitFor(() => expect(state()).toMatch(/^halted, [\d,]+ steps$/));
     expect(editor().value).toMatch(/^-- gcd\.gr/);
   });
 
@@ -270,10 +271,10 @@ describe("gero run, asked of the window", () => {
 
 describe("the Lab's chunk", () => {
   test("a window whose code could not be loaded says so, and the next one loads it", async () => {
-    const { COULD_NOT_LOAD_LAB, LabApp } = await import("./lab-app");
+    const { LabApp } = await import("./lab-app");
     const failing = () => Promise.reject(new Error("Failed to fetch dynamically imported module"));
     const first = render(<LabApp windowId="lab" load={failing} />);
-    expect(await screen.findByText(COULD_NOT_LOAD_LAB)).toBeInTheDocument();
+    expect(await screen.findByText(labText.en.noLab)).toBeInTheDocument();
     first.unmount();
 
     const working = () => Promise.resolve(() => <p>the window</p>);

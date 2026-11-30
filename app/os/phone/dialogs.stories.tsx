@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { DEFAULT_SETTINGS, useSettings } from "../../core/settings";
+import { controlsText } from "../controls/text";
+import { desktopText } from "../desktop/text";
+import { storyLocale } from "../story-locale";
 import { ControlPanelSheet } from "./control-panel-sheet";
 import { PhoneViewer } from "./viewer-dialog";
 
@@ -89,28 +92,30 @@ export const ViewerCancel: Story = {
 /** The Control Panel's sheet: a window docked at the bottom over the dithered page, the checked phosphor focused. */
 export const Sheet: Story = {
   args: { dialog: (close) => <ControlPanelSheet onClose={close} /> },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
+    // The settings' words are the controls' (app/os/controls/text.ts), in the story's language.
+    const c = controlsText[storyLocale(globals)];
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));
     const sheet = await canvas.findByRole("dialog", { name: "Control Panel" });
     expect(sheet.matches(":modal")).toBe(true);
-    await waitFor(() => expect(within(sheet).getByRole("radio", { name: "Green" })).toHaveFocus());
+    await waitFor(() => expect(within(sheet).getByRole("radio", { name: c.green })).toHaveFocus());
     // The group's tab stop, so the first arrow moves: the focus came once the group knew its radios.
-    await expect(within(sheet).getByRole("radio", { name: "Green" })).toHaveAttribute("tabindex", "0");
+    await expect(within(sheet).getByRole("radio", { name: c.green })).toHaveAttribute("tabindex", "0");
     await userEvent.keyboard("{ArrowRight}");
-    await expect(within(sheet).getByRole("radio", { name: "Amber" })).toBeChecked();
+    await expect(within(sheet).getByRole("radio", { name: c.amber })).toBeChecked();
     await userEvent.keyboard("{ArrowLeft}");
-    await expect(within(sheet).getByRole("radio", { name: "Green" })).toBeChecked();
-    await userEvent.click(within(sheet).getByRole("radio", { name: "Amber" }));
-    await expect(within(sheet).getByRole("radio", { name: "Amber" })).toBeChecked();
-    await userEvent.click(within(sheet).getByRole("checkbox", { name: "Flicker" }));
-    await expect(within(sheet).getByRole("checkbox", { name: "Flicker" })).toBeChecked();
-    await expect(within(sheet).queryByText("Dither pattern")).not.toBeInTheDocument();
+    await expect(within(sheet).getByRole("radio", { name: c.green })).toBeChecked();
+    await userEvent.click(within(sheet).getByRole("radio", { name: c.amber }));
+    await expect(within(sheet).getByRole("radio", { name: c.amber })).toBeChecked();
+    await userEvent.click(within(sheet).getByRole("checkbox", { name: c.flicker }));
+    await expect(within(sheet).getByRole("checkbox", { name: c.flicker })).toBeChecked();
+    await expect(within(sheet).queryByText(desktopText[storyLocale(globals)].ditherPattern)).not.toBeInTheDocument();
     // The Sound row under Effects, off (switching it on makes an audio context: the unit and e2e tests cover that).
-    await expect(within(within(sheet).getByRole("group", { name: "Sound" })).getByRole("checkbox", { name: "On" })).not.toBeChecked();
+    await expect(within(within(sheet).getByRole("group", { name: c.sound })).getByRole("checkbox", { name: c.on })).not.toBeChecked();
     // Put the store back: Storybook's UI doesn't reset it between stories.
-    await userEvent.click(within(sheet).getByRole("radio", { name: "Green" }));
-    await userEvent.click(within(sheet).getByRole("checkbox", { name: "Flicker" }));
+    await userEvent.click(within(sheet).getByRole("radio", { name: c.green }));
+    await userEvent.click(within(sheet).getByRole("checkbox", { name: c.flicker }));
   },
 };
 

@@ -3,29 +3,42 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GERO_VERSION, GERO_WASM_URL } from "./gero";
 import { GeroModule, ModuleLoadError } from "./module";
-import { describeOutcome, Runner, type Program } from "./run";
+import { Runner, type Printed, type Program, type RunOutcome } from "./run";
 import { loadSamples } from "./samples";
 
 /** The page's one runner: it loads the module on the first Run (`loading gero.wasm`) and keeps it. */
 export const sharedRunner = new Runner(() => GeroModule.load(GERO_WASM_URL));
 
-export const COULD_NOT_LOAD_MODULE = "could not load gero.wasm";
-export const COULD_NOT_LOAD_PROGRAMS = "could not load the programs";
+/**
+ * The state line, as data, which the window words in the page's language (app/os/lab/text.ts): nothing before a run, then the module
+ * loading, the program running, how the run ended, or why it could not start.
+ */
+export type LabState =
+  | { kind: "none" }
+  | { kind: "loading" }
+  | { kind: "running" }
+  | { kind: "ended"; outcome: RunOutcome }
+  | { kind: "no-module" }
+  /** A run that could not start for a reason of the host's own, its message as it was thrown. */
+  | { kind: "error"; message: string };
+
+const NONE: LabState = { kind: "none" };
+const NOTHING_PRINTED: Printed = { text: "", cut: false };
 
 export interface Gero {
   /** The pinned gero version. */
   version: string;
-  /** Every program, `null` until they are fetched (or when they could not be: see `programsError`). */
+  /** Every program, `null` until they are fetched (or when they could not be: see `programsFailed`). */
   programs: readonly Program[] | null;
-  programsError: string | null;
+  programsFailed: boolean;
   /** Fetches the programs again after a failure. */
   reloadPrograms(): void;
   /** `loading` while the module is fetched (the first Run), `running` while the program runs. */
   status: "idle" | "loading" | "running";
-  /** The state line: empty before a run, then `loading gero.wasm`, `running`, how the run ended, or why it could not start. */
-  state: string;
+  /** The state line. */
+  state: LabState;
   /** What the pane shows. */
-  output: string;
+  output: Printed;
   run(program: Program): void;
   /** Ends a run after its current slice. */
   stop(): void;
@@ -35,10 +48,10 @@ export interface Gero {
 
 export function useGero(runner: Runner = sharedRunner): Gero {
   const [programs, setPrograms] = useState<readonly Program[] | null>(null);
-  const [programsError, setProgramsError] = useState<string | null>(null);
+  const [programsFailed, setProgramsFailed] = useState(false);
   const [status, setStatus] = useState<Gero["status"]>("idle");
-  const [state, setState] = useState("");
-  const [output, setOutput] = useState("");
+  const [state, setState] = useState<LabState>(NONE);
+  const [output, setOutput] = useState<Printed>(NOTHING_PRINTED);
   // A run outlives a render, and the window may close before it ends: nothing is set once the window is gone, or once Reset ended
   // the run that was asking.
   const mounted = useRef(true);
@@ -53,13 +66,13 @@ export function useGero(runner: Runner = sharedRunner): Gero {
         if (mounted.current) setPrograms(loaded);
       },
       () => {
-        if (mounted.current) setProgramsError(COULD_NOT_LOAD_PROGRAMS);
+        if (mounted.current) setProgramsFailed(true);
       },
     );
   }, []);
 
   const reloadPrograms = useCallback(() => {
-    setProgramsError(null);
+    setProgramsFailed(false);
     fetchPrograms();
   }, [fetchPrograms]);
 
@@ -85,15 +98,17 @@ export function useGero(runner: Runner = sharedRunner): Gero {
       const live = () => mounted.current && current.current === id;
       const start = () => {
         started.current = id;
-        setOutput("");
+        setOutput(NOTHING_PRINTED);
         setStatus(runner.isLoaded ? "running" : "loading");
-        setState(runner.isLoaded ? "running" : "loading gero.wasm");
+        setState({ kind: runner.isLoaded ? "running" : "loading" });
         runner
-          .run(program, (text) => {
+          .run(program, (printed) => {
             if (live()) {
-              setOutput(text);
+              // Each slice hands a new object: the same text and state keep the old ones, so a slice that printed nothing redraws
+              // nothing (and the pane, scrolled up by the reader, stays where it is).
+              setOutput((shown) => (shown.text === printed.text && shown.cut === printed.cut ? shown : printed));
               setStatus("running");
-              setState("running");
+              setState((now) => (now.kind === "running" ? now : { kind: "running" }));
             }
           })
           .then(
@@ -101,13 +116,13 @@ export function useGero(runner: Runner = sharedRunner): Gero {
               if (started.current === id) started.current = 0;
               if (!live()) return;
               setStatus("idle");
-              setState(describeOutcome(outcome));
+              setState({ kind: "ended", outcome });
             },
             (error: unknown) => {
               if (started.current === id) started.current = 0;
               if (!live()) return;
               setStatus("idle");
-              setState(error instanceof ModuleLoadError ? COULD_NOT_LOAD_MODULE : error instanceof Error ? error.message : String(error));
+              setState(error instanceof ModuleLoadError ? { kind: "no-module" } : { kind: "error", message: error instanceof Error ? error.message : String(error) });
             },
           );
       };
@@ -129,9 +144,9 @@ export function useGero(runner: Runner = sharedRunner): Gero {
     runner.stop();
     current.current++;
     setStatus("idle");
-    setState("");
-    setOutput("");
+    setState(NONE);
+    setOutput(NOTHING_PRINTED);
   }, [runner]);
 
-  return { version: GERO_VERSION, programs, programsError, reloadPrograms, status, state, output, run, stop, reset };
+  return { version: GERO_VERSION, programs, programsFailed, reloadPrograms, status, state, output, run, stop, reset };
 }

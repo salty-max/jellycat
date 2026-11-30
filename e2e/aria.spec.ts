@@ -368,7 +368,7 @@ test.describe("the desktop", () => {
     const lab = page.getByRole("dialog", { name: "Lab" });
     await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);
     await lab.getByRole("button", { name: "Run" }).click();
-    await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+    await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
     // The program's text is gero's: the editor is named, not read.
     await expect(lab).toMatchAriaSnapshot(`
       - dialog "Lab":
@@ -382,7 +382,7 @@ test.describe("the desktop", () => {
         - button "Run"
         - textbox "Program"
         - text: Output
-        - status: halted, 1076 steps
+        - status: halted, 1,076 steps
         - log "Output": /Fizz/
     `);
   });

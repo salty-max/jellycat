@@ -1,7 +1,11 @@
 import { expect, userEvent, within } from "storybook/test";
 import { useState } from "react";
 
+import { OS_NAME } from "../../../core/site";
+import { useText } from "../../../i18n/text";
 import { Crt } from "../../crt";
+import { storyLocale } from "../../story-locale";
+import { desktopText } from "../text";
 import { AlertDialog } from "./alert-dialog";
 import { useWindows } from "./store";
 import { WindowLayer } from "./window-layer";
@@ -13,14 +17,16 @@ const Text = ({ text }: AppProps & { text: string }) => <p>{text}</p>;
 const registry = { text: Text };
 
 // Opens windows the way the desktop will, at the mockup's frame (652×456 under the 24px menu bar).
-function Desk({ windows }: { windows: { title: string; id: string; w: number; h: number; text: string }[] }) {
+// Each window is titled with one of the desktop's names, in the story's language.
+function Desk({ windows }: { windows: { name: "projects" | "readme"; id: string; w: number; h: number; text: string }[] }) {
+  const t = useText(desktopText);
   // Once, before the first paint, so the windows are there when the play function runs.
   useState(() => {
     // Storybook's UI doesn't reset the store between stories as Vitest does.
     useWindows.setState(useWindows.getInitialState(), true);
     const { setDesk, open } = useWindows.getState();
     setDesk({ w: 652, h: 456 });
-    for (const { id, title, w, h, text } of windows) open({ id, app: "text", title, size: { w, h }, props: { text } });
+    for (const { id, name, w, h, text } of windows) open({ id, app: "text", title: t[name], size: { w, h }, props: { text } });
   });
   return (
     <div className="relative overflow-hidden dither" style={{ width: 652, height: 456 }}>
@@ -44,8 +50,8 @@ const meta = {
   ],
   args: {
     windows: [
-      { id: "back", title: "Projects", w: 380, h: 232, text: "Behind." },
-      { id: "front", title: "Readme", w: 340, h: 210, text: "In front: its title bar is inverse." },
+      { id: "back", name: "projects", w: 380, h: 232, text: "Behind." },
+      { id: "front", name: "readme", w: 340, h: 210, text: "In front: its title bar is inverse." },
     ],
   },
 } satisfies Meta<typeof Desk>;
@@ -56,24 +62,24 @@ type Story = StoryObj<typeof meta>;
 export const Stacked: Story = {};
 
 export const Collapsed: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByRole("button", { name: "Collapse" })[1]!);
+    await userEvent.click(canvas.getAllByRole("button", { name: desktopText[storyLocale(globals)].collapse })[1]!);
     await expect(useWindows.getState().windows.front?.collapsed).toBe(true);
   },
 };
 
 export const Zoomed: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByRole("button", { name: "Zoom" })[1]!);
+    await userEvent.click(canvas.getAllByRole("button", { name: desktopText[storyLocale(globals)].zoom })[1]!);
     await expect(useWindows.getState().windows.front).toMatchObject({ x: 8, y: 8 });
   },
 };
 
 export const MovedByKeyboard: Story = {
-  play: async ({ canvasElement }) => {
-    const front = within(canvasElement).getByRole("dialog", { name: "Readme" });
+  play: async ({ canvasElement, globals }) => {
+    const front = within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].readme });
     within(front).getByRole("group").focus();
     await userEvent.keyboard("{ArrowRight}{ArrowDown}{Shift>}{ArrowRight}{/Shift}");
     await expect(useWindows.getState().windows.front).toMatchObject({ x: 50, y: 42, w: 348 });
@@ -81,6 +87,7 @@ export const MovedByKeyboard: Story = {
 };
 
 function AlertDemo({ container }: { container: boolean }) {
+  const t = useText(desktopText);
   const [desk, setDesk] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(true);
   return (
@@ -88,8 +95,8 @@ function AlertDemo({ container }: { container: boolean }) {
       <AlertDialog
         open={open}
         onOpenChange={setOpen}
-        title="Shut down Jelly-OS?"
-        actions={[{ label: "Cancel" }, { label: "Shut Down", default: true }]}
+        title={t.shutDownQuestion(OS_NAME)}
+        actions={[{ label: t.cancel }, { label: t.shutDownButton, default: true }]}
         container={container ? desk : undefined}
       />
     </div>
@@ -98,7 +105,7 @@ function AlertDemo({ container }: { container: boolean }) {
 
 export const Alert: StoryObj = {
   render: () => <AlertDemo container />,
-  play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement.ownerDocument.body).findByRole("alertdialog", { name: "Shut down Jelly-OS?" })).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("alertdialog", { name: desktopText[storyLocale(globals)].shutDownQuestion(OS_NAME) })).toBeInTheDocument();
   },
 };

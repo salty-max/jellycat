@@ -10,15 +10,10 @@ import { commonText } from "../../../i18n/common";
 import { useLocale } from "../../../i18n/locale";
 import { useText } from "../../../i18n/text";
 import { playCue } from "../../sound/sound";
+import { desktopText } from "../text";
 import { useMenus, type Entry, type Host } from "./use-menus";
 
-const MENU_LABELS = [
-  ["file", "File"],
-  ["edit", "Edit"],
-  ["view", "View"],
-  ["special", "Special"],
-  ["window", "Window"],
-] as const;
+const MENU_IDS = ["file", "edit", "view", "special", "window"] as const;
 
 function Items({ entries }: { entries: readonly Entry[] }) {
   return entries.map((entry, index) => {
@@ -27,7 +22,7 @@ function Items({ entries }: { entries: readonly Entry[] }) {
         return <Menu.Separator key={index} className="menubar-separator" />;
       case "item":
         return (
-          <Menu.Item key={index} className="menubar-item" disabled={entry.disabled} onClick={entry.onSelect} lang={entry.lang}>
+          <Menu.Item key={index} className="menubar-item" disabled={entry.disabled} onClick={entry.onSelect}>
             {entry.label}
           </Menu.Item>
         );
@@ -110,6 +105,7 @@ export type SystemMenusProps = {
 export function SystemMenus({ container, dialogContainer, onRestart, onShutDown }: SystemMenusProps) {
   const code = useLocale().toUpperCase();
   const t = useText(commonText);
+  const words = useText(desktopText);
   const [dialog, setDialog] = useState<"about" | "shutdown" | null>(null);
   // A dialog opens once the menu that picked it has closed: closing hands the focus back to the menu's trigger, and doing that after the
   // dialog took it would leave Enter with nothing to press.
@@ -138,8 +134,8 @@ export function SystemMenus({ container, dialogContainer, onRestart, onShutDown 
           onClosed={flush}
           trigger={(open) => <Icon name="cat" inverted={!open} className="menubar-cat" />}
         />
-        {MENU_LABELS.map(([id, label]) => (
-          <MenuView key={id} id={id} label={label} host={host} container={container} onClosed={flush} />
+        {MENU_IDS.map((id) => (
+          <MenuView key={id} id={id} label={words[id]} host={host} container={container} onClosed={flush} />
         ))}
         <MenuView id="language" label={t.languageMenu(code)} host={host} container={container} onClosed={flush} trigger={() => code} end />
       </Menubar>

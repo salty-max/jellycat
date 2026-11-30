@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from "react";
-import { README, type Span, type TextFile } from "../../../core/studio";
-import { STUDIO_REST } from "../../../core/studio-readme";
+import { Component, Suspense, use, useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { loadReadme } from "../../../core/readme";
+import { studioReadme, type Span, type TextFile } from "../../../core/studio";
+import { studioRest } from "../../../core/studio-readme";
+import { useLocale } from "../../../i18n/locale";
+import { useText } from "../../../i18n/text";
 import { ReadmeBlocks } from "../../readme/readme-blocks";
-import { ShellContext } from "../../shell/context";
-import { Readme } from "../../shell/output";
 import "../../shell/shell.css";
+import { desktopText } from "../text";
 import type { StudioType } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
@@ -56,7 +58,8 @@ export function StudioReadme({ windowId, type = "large", focusOnOpen = false }: 
     if (focusOnOpen) doc.current?.focus({ preventScroll: true });
   }, [focusOnOpen]);
   useFocusWhenEntered(windowId, doc);
-  const [name, ...lead] = README;
+  const locale = useLocale();
+  const [name, ...lead] = studioReadme(locale);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") useWindows.getState().close(windowId);
   };
@@ -66,11 +69,32 @@ export function StudioReadme({ windowId, type = "large", focusOnOpen = false }: 
         <TextView file={[name]} className="app-studio-name" />
         <TextView file={lead} />
         <div className="app-studio-rest">
-          <ReadmeBlocks blocks={STUDIO_REST} onOpenProject={openProject} linkClassName="sh-lk" />
+          <ReadmeBlocks blocks={studioRest(locale)} onOpenProject={openProject} linkClassName="sh-lk" />
         </div>
       </div>
     </div>
   );
+}
+
+// A link's press keeps the focus on the text, so the keys stay the window's.
+const keepFocus = (event: MouseEvent) => event.preventDefault();
+
+/** The README in the page's language (its English where its French isn't written), which suspends until its chunk arrives. */
+function ReadmeLoaded({ slug, onOpenProject }: { slug: string; onOpenProject: (slug: string) => void }) {
+  const loading = loadReadme(slug, useLocale());
+  const blocks = loading ? use(loading) : undefined;
+  return blocks ? <ReadmeBlocks blocks={blocks} onOpenProject={onOpenProject} linkClassName="sh-lk" onLinkMouseDown={keepFocus} /> : <div>-</div>;
+}
+
+/** Says so in the window when the README's chunk could not be fetched. */
+class Failed extends Component<{ children: ReactNode; message: string }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? <div>{this.props.message}</div> : this.props.children;
+  }
 }
 
 /**
@@ -80,29 +104,21 @@ export function StudioReadme({ windowId, type = "large", focusOnOpen = false }: 
  */
 export function ProjectReadme({ windowId, slug }: { windowId: string; slug: string }) {
   const { openProject } = useDesktop();
+  const t = useText(desktopText);
   const doc = useRef<HTMLDivElement>(null);
   useEffect(() => doc.current?.focus({ preventScroll: true }), []);
   useFocusWhenEntered(windowId, doc);
-  // The README's links run the shell's `open <slug>`: here that opens the project.
-  const context = useMemo(
-    () => ({
-      run: (line: string) => {
-        const match = /^open (\S+)$/.exec(line);
-        if (match) openProject(match[1]);
-      },
-      settled: () => {},
-    }),
-    [openProject],
-  );
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") useWindows.getState().close(windowId);
   };
   return (
     <div className="app-pane">
       <div ref={doc} className="app-doc" tabIndex={0} onKeyDown={onKeyDown}>
-        <ShellContext.Provider value={context}>
-          <Readme slug={slug} />
-        </ShellContext.Provider>
+        <Failed message={t.readmeFailed}>
+          <Suspense fallback={null}>
+            <ReadmeLoaded slug={slug} onOpenProject={openProject} />
+          </Suspense>
+        </Failed>
       </div>
     </div>
   );

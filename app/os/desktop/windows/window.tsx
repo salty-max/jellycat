@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
+import { useText } from "../../../i18n/text";
 import { Glyph } from "../../icons/icon";
+import { useWindowTitle } from "../apps/titles";
+import { desktopText } from "../text";
 import { COLLAPSED_HEIGHT, KEY_STEP } from "./geometry";
 import { useWindows, type WindowState } from "./store";
 import "./windows.css";
@@ -24,6 +27,9 @@ const ARROWS: Record<string, [number, number]> = {
 /** A window: a paper frame with a title bar (the title, then the collapse, zoom and close boxes) and a grip. Its place and size are the store's. */
 export function Window({ window: win, active, layer, children }: WindowProps) {
   const { id } = win;
+  const t = useText(desktopText);
+  // Derived when drawn, so the title follows the page's language (apps/titles.ts).
+  const title = useWindowTitle(win);
   const titleId = useId();
   const frame = useRef<HTMLDivElement>(null);
   const { focus, close, toggleCollapse, toggleZoom, moveTo, moveBy, resizeTo, resizeBy } = useWindows.getState();
@@ -113,18 +119,18 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
       onPointerDownCapture={() => focus(id)}
       onFocusCapture={() => focus(id)}
     >
-      <div className="window-bar" role="group" tabIndex={0} aria-label={`${win.title}: arrows move, Shift and arrows resize`} onPointerDown={dragTitle} onKeyDown={keyTitle}>
-        <span id={titleId} className="window-title" lang={win.titleLang}>
-          {win.title}
+      <div className="window-bar" role="group" tabIndex={0} aria-label={t.titleBar(title)} onPointerDown={dragTitle} onKeyDown={keyTitle}>
+        <span id={titleId} className="window-title">
+          {title}
         </span>
         <span className="window-boxes">
-          <button type="button" aria-label="Collapse" aria-pressed={win.collapsed} onClick={() => toggleCollapse(id)}>
+          <button type="button" aria-label={t.collapse} aria-pressed={win.collapsed} onClick={() => toggleCollapse(id)}>
             <Glyph name="min" scale={2} />
           </button>
-          <button type="button" aria-label="Zoom" aria-pressed={win.restore !== null} onClick={() => toggleZoom(id)}>
+          <button type="button" aria-label={t.zoom} aria-pressed={win.restore !== null} onClick={() => toggleZoom(id)}>
             <Glyph name="max" scale={2} />
           </button>
-          <button type="button" aria-label="Close" onClick={() => close(id)}>
+          <button type="button" aria-label={t.close} onClick={() => close(id)}>
             <Glyph name="x" scale={2} />
           </button>
         </span>

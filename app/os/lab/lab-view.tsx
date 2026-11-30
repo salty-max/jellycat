@@ -1,10 +1,14 @@
 import { Menu } from "@base-ui/react/menu";
 import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import type { Program } from "../../lab/run";
+import { useText } from "../../i18n/text";
+import type { Printed, Program } from "../../lab/run";
+import type { LabState } from "../../lab/use-gero";
 import { Glyph } from "../icons/icon";
 import "../desktop/apps/apps.css";
 import "../desktop/menubar/menubar.css";
+import { cutNotice, describeState, faultWords } from "./describe";
 import { programFile } from "./programs";
+import { labText, type LabWords } from "./text";
 import "./lab.css";
 
 export type LabStatus = "idle" | "loading" | "running";
@@ -21,8 +25,10 @@ export type LabViewProps = {
   onPick: (name: string) => void;
   status: LabStatus;
   /** The line at the right of `Output`: how the run is going or ended, or why it could not start. */
-  state: string;
-  output: string;
+  state: LabState;
+  /** The programs could not be fetched: the state line says so until a run's state replaces it. */
+  programsFailed?: boolean;
+  output: Printed;
   onRun: () => void;
   onStop: () => void;
   onReset: () => void;
@@ -31,6 +37,39 @@ export type LabViewProps = {
   /** The Run/Stop button, so the window can give it the focus when a run starts. */
   actionRef?: Ref<HTMLButtonElement>;
 };
+
+/**
+ * The pane's text: the cut notice on a first line of its own, what the program printed or the build's diagnostics (gero's words, in
+ * English), then, when gero.wasm stopped or a build failed with no diagnostics, a last line saying so.
+ */
+function OutputText({ output, state, t }: { output: Printed; state: LabState; t: LabWords }) {
+  const outcome = state.kind === "ended" ? state.outcome : null;
+  const fault = outcome?.kind === "trapped" ? outcome.fault : null;
+  const words = fault && faultWords(fault, t);
+  const after =
+    fault && fault.kind === "trap" ? (
+      <>
+        {`${t.trapLead} `}
+        <span lang="en">{fault.message}</span>
+      </>
+    ) : fault ? (
+      `${t.trapLead} ${words}`
+    ) : outcome?.kind === "build-failed" && outcome.diagnostics.length === 0 ? (
+      t.buildStatus(outcome.status)
+    ) : null;
+  return (
+    <div className="app-lab-out-text">
+      {output.cut ? `${cutNotice(t)}\n` : null}
+      {output.text ? <span lang="en">{output.text}</span> : null}
+      {after ? (
+        <>
+          {output.text ? "\n" : null}
+          {after}
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 /** Gero's programs first, a separator, then the assembly ones, each in the order the manifest lists them. */
 function menuGroups(programs: readonly Program[]) {
@@ -41,11 +80,13 @@ function menuGroups(programs: readonly Program[]) {
  * The Lab's window, drawn from its props: the info line (the file the editor holds, the gero version), the picker, Reset and Run (Stop
  * while it runs), the editor, and the output with the run's state. `LabWindow` holds the state; stories draw the states from props.
  */
-export function LabView({ version, programs, program, text, onText, onPick, status, state, output, onRun, onStop, onReset, onRoot, actionRef }: LabViewProps) {
+export function LabView({ version, programs, program, text, onText, onPick, status, state, programsFailed = false, output, onRun, onStop, onReset, onRoot, actionRef }: LabViewProps) {
+  const t = useText(labText);
   const outputId = useId();
   const log = useRef<HTMLDivElement>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const busy = status !== "idle";
+  const line = state.kind === "none" && programs === null && programsFailed ? t.noPrograms : describeState(state, t);
 
   // The pane keeps its end in view, as the program prints.
   useLayoutEffect(() => {
@@ -110,15 +151,15 @@ export function LabView({ version, programs, program, text, onText, onPick, stat
           </Menu.Root>
           <span className="app-lab-gap" />
           <button type="button" className="app-button" onClick={onReset} disabled={!program}>
-            Reset
+            {t.reset}
           </button>
           <button ref={actionRef} type="button" className="app-button" data-default="" onClick={busy ? onStop : onRun}>
-            {busy ? "Stop" : "Run"}
+            {busy ? t.stop : t.run}
           </button>
         </div>
         <textarea
           className="app-lab-editor app-lab-scroll"
-          aria-label="Program"
+          aria-label={t.program}
           value={text}
           readOnly={!program}
           spellCheck={false}
@@ -130,16 +171,16 @@ export function LabView({ version, programs, program, text, onText, onPick, stat
         />
         <div className="app-lab-ohead">
           <span id={outputId} className="app-dim">
-            Output
+            {t.output}
           </span>
           <span className="app-lab-state app-dim">
             {/* The state is announced once it has settled; while it changes (loading, running) it is only drawn. */}
-            <span role="status">{busy ? "" : state}</span>
-            {busy ? <span aria-hidden="true">{state}</span> : null}
+            <span role="status">{busy ? "" : line}</span>
+            {busy ? <span aria-hidden="true">{line}</span> : null}
           </span>
         </div>
         <div ref={log} role="log" aria-labelledby={outputId} aria-live="off" tabIndex={0} className="app-lab-out app-lab-scroll">
-          <div className="app-lab-out-text">{output}</div>
+          <OutputText output={output} state={state} t={t} />
         </div>
       </div>
     </div>

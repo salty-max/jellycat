@@ -1,8 +1,10 @@
 import { AlertDialog as Base } from "@base-ui/react/alert-dialog";
 import { useRef, type ReactNode } from "react";
 
+import { useText } from "../../../i18n/text";
 import { Icon } from "../../icons/icon";
 import type { IconName } from "../../icons/names";
+import { desktopText } from "../text";
 import "./windows.css";
 
 export type AlertAction = {
@@ -20,19 +22,19 @@ type AlertDialogProps = {
   /** Further lines, dim. */
   children?: ReactNode;
   icon?: IconName;
-  /** Left to right. Every action closes the dialog after its `onSelect`. */
+  /** Left to right, OK alone by default. Every action closes the dialog after its `onSelect`. */
   actions?: AlertAction[];
   /** The desktop's box (a positioned element, held in state so it is set before the dialog opens), so the dialog sits over the desktop. Without it the dialog fills the page. */
   container?: HTMLElement | null;
 };
 
-const OK: AlertAction[] = [{ label: "OK", default: true }];
-
 /**
  * A modal alert on Base UI's AlertDialog: a 3px double border, no title bar, the icon beside the message, and the default button with
  * a second outline. Focus is trapped inside, goes to the default button, and returns to what opened it.
  */
-export function AlertDialog({ open, onOpenChange, title, children, icon = "cat", actions = OK, container }: AlertDialogProps) {
+export function AlertDialog({ open, onOpenChange, title, children, icon = "cat", actions: given, container }: AlertDialogProps) {
+  const t = useText(desktopText);
+  const actions = given ?? [{ label: t.ok, default: true }];
   const defaultButton = useRef<HTMLButtonElement>(null);
   return (
     <Base.Root open={open} onOpenChange={onOpenChange}>

@@ -1,5 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { useText } from "../../i18n/text";
 import "../desktop/apps/apps.css";
+import { labText } from "./text";
 
 type LabComponent = ComponentType<{ windowId: string }>;
 type Loader = () => Promise<LabComponent>;
@@ -13,10 +15,9 @@ const loadChunk: Loader = () => (chunk ??= import("./lab-window").then((module) 
   throw error;
 });
 
-export const COULD_NOT_LOAD_LAB = "could not load the Lab";
-
 /** The registry's entry for the Lab: the window's content, loaded when the window opens. `load` is for tests. */
 export function LabApp({ windowId, load = loadChunk }: { windowId: string; load?: Loader }) {
+  const t = useText(labText);
   const [view, setView] = useState<{ Component: LabComponent } | "failed" | null>(null);
   useEffect(() => {
     let live = true;
@@ -28,6 +29,6 @@ export function LabApp({ windowId, load = loadChunk }: { windowId: string; load?
       live = false;
     };
   }, [load]);
-  if (view === "failed") return <p className="app-lab-failed">{COULD_NOT_LOAD_LAB}</p>;
+  if (view === "failed") return <p className="app-lab-failed">{t.noLab}</p>;
   return view ? <view.Component windowId={windowId} /> : null;
 }

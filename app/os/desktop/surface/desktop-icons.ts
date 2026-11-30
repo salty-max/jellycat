@@ -1,14 +1,19 @@
+import type { Locale } from "../../../i18n/locale";
 import type { PixelIconName } from "../../icons/names";
+import { desktopText } from "../text";
 
 export type DesktopIcon = { id: string; label: string; icon: PixelIconName };
 
-/** The icons on the desktop, top to bottom, as the mockup lists them. Trash stands apart at the bottom of the column. */
-export const DESKTOP_ICONS: readonly DesktopIcon[] = [
-  { id: "hd", label: "Jelly HD", icon: "disk" },
-  { id: "projects", label: "Projects", icon: "folder" },
-  { id: "readme", label: "Readme", icon: "doc" },
-  { id: "terminal", label: "Terminal", icon: "term" },
-  { id: "lab", label: "Lab", icon: "lab" },
-  { id: "contact", label: "Contact", icon: "mail" },
-  { id: "trash", label: "Trash", icon: "trash" },
-];
+/** The icons on the desktop, top to bottom, as the mockup lists them, named in a language. Trash stands apart at the bottom of the column. */
+export function desktopIcons(locale: Locale): readonly DesktopIcon[] {
+  const t = desktopText[locale];
+  return [
+    { id: "hd", label: "Jelly HD", icon: "disk" },
+    { id: "projects", label: t.projects, icon: "folder" },
+    { id: "readme", label: t.readme, icon: "doc" },
+    { id: "terminal", label: t.terminal, icon: "term" },
+    { id: "lab", label: t.lab, icon: "lab" },
+    { id: "contact", label: t.contact, icon: "mail" },
+    { id: "trash", label: t.trash, icon: "trash" },
+  ];
+}

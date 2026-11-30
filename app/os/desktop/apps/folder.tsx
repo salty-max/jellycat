@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useLocale } from "../../../i18n/locale";
 import { LARGE_ICON_GRIDS } from "../../icons/grids";
 import { Icon, LargeIcon } from "../../icons/icon";
 import { useReportSelection } from "../menubar/selection";
 import { useDesktop } from "./context";
-import { byName, FOLDER_TITLES, folderItems, type FolderId, type FolderItem } from "./folder-model";
+import { desktopText } from "../text";
+import { byName, folderItems, folderTitle, type FolderId, type FolderItem } from "./folder-model";
 import { useFolderViews } from "./folder-view";
 import { openTarget } from "./launch";
 import "./apps.css";
@@ -16,8 +18,12 @@ import "./apps.css";
 export function FolderWindow({ windowId, folder }: { windowId: string; folder: FolderId }) {
   const { openProject } = useDesktop();
   const view = useFolderViews((state) => state.views[windowId] ?? "icon");
-  const items = useMemo(() => folderItems(folder), [folder]);
-  const shown = useMemo(() => (view === "name" ? byName(items) : items), [items, view]);
+  const locale = useLocale();
+  const t = desktopText[locale];
+  const items = useMemo(() => folderItems(folder, locale), [folder, locale]);
+  const shown = useMemo(() => (view === "name" ? byName(items, locale) : items), [items, view, locale]);
+  // The list's Kind column, in characters (VT323 is monospaced): the longest kind here or the column's name, 11 at least.
+  const kindWidth = Math.max(11, t.kind.length, ...items.map((item) => item.kind.length));
   // Every icon in the icon view stands in a box as tall as the folder's tallest, on its foot, so the labels line up across a row.
   const rows = useMemo(() => Math.max(0, ...items.map((item) => LARGE_ICON_GRIDS[item.icon].length)), [items]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -83,22 +89,22 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
   };
 
   return (
-    <div className="app-pane">
+    <div className="app-pane" style={{ "--kind": `${kindWidth}ch` } as CSSProperties}>
       <div className="app-info">
-        <span>{`${items.length} item${items.length === 1 ? "" : "s"}`}</span>
-        <span>{view === "icon" ? "by icon" : "by name"}</span>
+        <span>{t.items(items.length)}</span>
+        <span>{view === "icon" ? t.iconView : t.nameView}</span>
       </div>
       <div className="app-scroll" onClick={(event) => event.target === event.currentTarget && setSelected(null)}>
         {items.length === 0 ? (
-          <p className="app-dim m-0">No items</p>
+          <p className="app-dim m-0">{t.noItems}</p>
         ) : view === "icon" ? (
-          <div role="listbox" aria-label={FOLDER_TITLES[folder]} className="app-grid">
+          <div role="listbox" aria-label={folderTitle(folder, locale)} className="app-grid">
             {shown.map((item, index) => {
               const { key, ...rest } = props(item, index);
               return (
                 <div key={key} {...rest} className="app-item">
                   <LargeIcon name={item.icon} scale={4} rows={rows} inverted={selected !== item.key} className="app-icon" />
-                  <span lang={item.lang}>{item.name}</span>
+                  <span>{item.name}</span>
                 </div>
               );
             })}
@@ -106,15 +112,15 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
         ) : (
           <>
             <div className="app-head" aria-hidden="true">
-              <span>Name</span>
-              <span>Kind</span>
+              <span>{t.name}</span>
+              <span>{t.kind}</span>
             </div>
-            <div role="listbox" aria-label={FOLDER_TITLES[folder]}>
+            <div role="listbox" aria-label={folderTitle(folder, locale)}>
               {shown.map((item, index) => {
                 const { key, ...rest } = props(item, index);
                 return (
                   <div key={key} {...rest} className="app-row">
-                    <span lang={item.lang}>
+                    <span>
                       <Icon name={item.icon} inverted={selected !== item.key} className="app-icon" />
                       {item.name}
                     </span>

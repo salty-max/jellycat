@@ -5,7 +5,9 @@ import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { GERO_ASSETS, GERO_VERSION } from "./gero";
 import { GeroModule, ModuleLoadError } from "./module";
 import { Runner, type Program } from "./run";
-import { COULD_NOT_LOAD_MODULE, COULD_NOT_LOAD_PROGRAMS, useGero } from "./use-gero";
+import { describeState } from "../os/lab/describe";
+import { labText } from "../os/lab/text";
+import { useGero, type Gero } from "./use-gero";
 
 const CACHE = join(import.meta.dirname, "..", "..", ".cache", "gero");
 let wasm: Uint8Array<ArrayBuffer>;
@@ -24,6 +26,8 @@ const serveManifest = (...answers: ("fail" | "ok")[]) => {
 };
 const runnerOf = (load = () => GeroModule.instantiate(wasm), options = {}) => new Runner(load, { yielder: async () => {}, ...options });
 const SPIN: Program = { name: "spin", lang: "gas", entry: "spin.gas", files: [{ name: "spin.gas", text: "main:\n.again:\n  jmp .again\n" }] };
+// The state line as the window words it, in English.
+const line = (gero: Gero) => describeState(gero.state, labText.en);
 
 // The programs' fetch is once a page load, so the failing and the succeeding case share one: the first mount fails, the reload works.
 describe("useGero", () => {
@@ -32,12 +36,12 @@ describe("useGero", () => {
     const runner = runnerOf();
     const { result } = renderHook(() => useGero(runner));
     expect(result.current.programs).toBeNull();
-    await waitFor(() => expect(result.current.programsError).toBe(COULD_NOT_LOAD_PROGRAMS));
+    await waitFor(() => expect(result.current.programsFailed).toBe(true));
     expect(result.current.programs).toBeNull();
 
     act(() => result.current.reloadPrograms());
     await waitFor(() => expect(result.current.programs).toHaveLength(12));
-    expect(result.current.programsError).toBeNull();
+    expect(result.current.programsFailed).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(result.current.version).toBe(GERO_VERSION);
   });
@@ -51,11 +55,12 @@ describe("useGero", () => {
 
     act(() => result.current.run(fizzbuzz));
     expect(result.current.status).toBe("loading");
-    expect(result.current.state).toBe("loading gero.wasm");
+    expect(result.current.state).toEqual({ kind: "loading" });
     await waitFor(() => expect(result.current.status).toBe("idle"));
-    expect(result.current.state).toBe("halted, 1076 steps");
-    expect(result.current.output).toMatch(/^1\n2\nFizz\n/);
-    expect(result.current.output).toMatch(/FizzBuzz\n$/);
+    expect(result.current.state).toEqual({ kind: "ended", outcome: { kind: "halted", steps: 1076 } });
+    expect(line(result.current)).toBe("halted, 1,076 steps");
+    expect(result.current.output.text).toMatch(/^1\n2\nFizz\n/);
+    expect(result.current.output.text).toMatch(/FizzBuzz\n$/);
   });
 
   test("says so when the module could not be loaded, and the next run tries again", async () => {
@@ -70,11 +75,11 @@ describe("useGero", () => {
     const [first] = result.current.programs!;
 
     act(() => result.current.run(first!));
-    await waitFor(() => expect(result.current.state).toBe(COULD_NOT_LOAD_MODULE));
+    await waitFor(() => expect(result.current.state).toEqual({ kind: "no-module" }));
     expect(result.current.status).toBe("idle");
 
     act(() => result.current.run(first!));
-    await waitFor(() => expect(result.current.state).toMatch(/^halted, \d+ steps$/));
+    await waitFor(() => expect(line(result.current)).toMatch(/^halted, [\d,]+ steps$/));
   });
 
   test("a build error is printed in the output, with its state", async () => {
@@ -84,8 +89,8 @@ describe("useGero", () => {
     await waitFor(() => expect(result.current.programs).not.toBeNull());
     act(() => result.current.run({ name: "bad", lang: "gas", entry: "bad.gas", files: [{ name: "bad.gas", text: "mov r1, wat\n" }] }));
     await waitFor(() => expect(result.current.status).toBe("idle"));
-    expect(result.current.output).toBe("error: undefined symbol [E004]\n  --> bad.gas:1:9");
-    expect(result.current.state).toBe("build failed");
+    expect(result.current.output.text).toBe("error: undefined symbol [E004]\n  --> bad.gas:1:9");
+    expect(line(result.current)).toBe("build failed");
   });
 
   test("Stop ends a run that doesn't end, after its current slice", async () => {
@@ -97,7 +102,22 @@ describe("useGero", () => {
     await waitFor(() => expect(result.current.status).toBe("running"));
     act(() => result.current.stop());
     await waitFor(() => expect(result.current.status).toBe("idle"));
-    expect(result.current.state).toMatch(/^stopped after \d+ steps$/);
+    expect(line(result.current)).toMatch(/^stopped after [\d,]+ steps$/);
+  });
+
+  test("a slice that printed nothing keeps the output and the state as they were, so nothing redraws", async () => {
+    serveManifest("ok");
+    const runner = runnerOf(undefined, { sliceMs: 0, yielder: () => new Promise((done) => setTimeout(done, 0)) });
+    const { result } = renderHook(() => useGero(runner));
+    await waitFor(() => expect(result.current.programs).not.toBeNull());
+    act(() => result.current.run(SPIN));
+    await waitFor(() => expect(result.current.status).toBe("running"));
+    const { output, state } = result.current;
+    await act(() => new Promise((done) => setTimeout(done, 30)));
+    expect(result.current.output).toBe(output);
+    expect(result.current.state).toBe(state);
+    act(() => result.current.stop());
+    await waitFor(() => expect(result.current.status).toBe("idle"));
   });
 
   test("Reset ends a run and clears the output and the state", async () => {
@@ -107,9 +127,9 @@ describe("useGero", () => {
     await waitFor(() => expect(result.current.programs).not.toBeNull());
     act(() => result.current.run(result.current.programs![0]!));
     await waitFor(() => expect(result.current.status).toBe("idle"));
-    expect(result.current.output).not.toBe("");
+    expect(result.current.output.text).not.toBe("");
     act(() => result.current.reset());
-    expect(result.current).toMatchObject({ status: "idle", state: "", output: "" });
+    expect(result.current).toMatchObject({ status: "idle", state: { kind: "none" }, output: { text: "", cut: false } });
   });
 
   test("a Run pressed after Reset, while the run it ended is still ending, is not lost", async () => {
@@ -122,7 +142,7 @@ describe("useGero", () => {
     await waitFor(() => expect(result.current.status).toBe("running"));
     act(() => result.current.reset());
     act(() => result.current.run(first!));
-    await waitFor(() => expect(result.current.state).toMatch(/^halted, \d+ steps$/));
+    await waitFor(() => expect(line(result.current)).toMatch(/^halted, [\d,]+ steps$/));
   });
 
   test("closing the window stops the run that followed a Reset, not only the first", async () => {

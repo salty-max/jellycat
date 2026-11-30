@@ -12,8 +12,8 @@ test("the desktop: the cat menu opens the window, French then English, and Esc c
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
   await page.getByRole("menubar").getByRole("menuitem", { name: "Jelly-OS", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Mentions légales", exact: true }).click();
-  const legal = page.getByRole("dialog", { name: "Mentions légales" });
+  await page.getByRole("menuitem", { name: "Legal notice", exact: true }).click();
+  const legal = page.getByRole("dialog", { name: "Legal notice" });
   await expect(legal).toBeVisible();
   await expect(legal.getByRole("heading", { level: 2 })).toHaveText(["Mentions légales", "Legal notice"]);
   await expect(legal.locator("[lang=fr] h3").first()).toHaveText("Éditeur");
@@ -29,7 +29,7 @@ test("the desktop: /legal-notice opens the window over Projects, and closing it 
   await page.goto("/legal-notice");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
   await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
-  const legal = page.getByRole("dialog", { name: "Mentions légales" });
+  const legal = page.getByRole("dialog", { name: "Legal notice" });
   await expect(legal).toBeVisible();
   await legal.getByRole("button", { name: "Close" }).click();
   await expect(legal).toHaveCount(0);

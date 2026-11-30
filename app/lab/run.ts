@@ -3,14 +3,15 @@
 // There is no worker (docs/phase-2.md): every sample builds and runs in milliseconds, so the run stays on the main thread. It
 // steps 10,000 instructions at a time until about 8 ms have gone, then yields to the browser, so a click on Stop is heard between
 // two slices, and a run is capped at 10,000,000 instructions so a loop typed in the editor can't freeze the page. The output
-// keeps its last 64 KB, so a program printing in a loop can't fill it either.
+// keeps its last 64 KB, so a program printing in a loop can't fill it either. What a run says is data (an outcome, a fault, whether
+// the output was cut), which the window words in the page's language (app/os/lab/text.ts); what the program printed and the build's
+// diagnostics are gero's own words.
 import { GeroModule, Status, StepReason, type Lang, type SourceFile } from "./module";
 
 export const SLICE_STEPS = 10_000;
 export const SLICE_MS = 8;
 export const STEP_CAP = 10_000_000;
 export const OUTPUT_CAP = 64 * 1024;
-export const CUT_NOTICE = "output cut to the last 64 KB";
 
 /** A program as `samples.json` holds it: its files, the one a build starts from, and its language. */
 export interface Program {
@@ -31,33 +32,32 @@ export interface Diagnostic {
   help?: string;
 }
 
+/**
+ * Why gero.wasm stopped a run: the engine trapped (its message is the browser's, in English), the module would not load the built
+ * image, or it ended a slice for a reason the host doesn't know. Each comes with its status or reason, as the module gave it.
+ */
+export type Fault = { kind: "trap"; message: string } | { kind: "image"; status: number } | { kind: "reason"; reason: number };
+
+/** A fault, thrown inside a run and caught as its outcome. */
+class FaultError extends Error {
+  constructor(readonly fault: Fault) {
+    super(fault.kind);
+  }
+}
+
 /** How a run ended. */
 export type RunOutcome =
   | { kind: "halted"; steps: number }
   /** Stop was pressed, or the run reached the cap. */
   | { kind: "stopped"; steps: number }
   | { kind: "faulted"; ip: number; steps: number }
-  | { kind: "build-failed"; diagnostics: Diagnostic[] }
+  /** The build's diagnostics are in the output; `status` is the module's, which the window gives for a build that failed with none. */
+  | { kind: "build-failed"; diagnostics: Diagnostic[]; status: number }
   /** The module trapped or refused a call; its instance is dropped and the next run starts a fresh one. */
-  | { kind: "trapped"; message: string };
+  | { kind: "trapped"; fault: Fault };
 
-const steps = (count: number): string => `${count} ${count === 1 ? "step" : "steps"}`;
-
-/** The state line's words for an outcome: `halted, 1076 steps`, `stopped after 10000000 steps`, `faulted at $0123`. */
-export function describeOutcome(outcome: RunOutcome): string {
-  switch (outcome.kind) {
-    case "halted":
-      return `halted, ${steps(outcome.steps)}`;
-    case "stopped":
-      return `stopped after ${steps(outcome.steps)}`;
-    case "faulted":
-      return `faulted at $${outcome.ip.toString(16).toUpperCase().padStart(4, "0")}`;
-    case "build-failed":
-      return "build failed";
-    case "trapped":
-      return "gero.wasm stopped";
-  }
-}
+/** An address as the state line gives it: `$0123`. */
+export const address = (ip: number) => `$${ip.toString(16).toUpperCase().padStart(4, "0")}`;
 
 /** The module's diagnostics as `gero check` words them: `error: <message> [<code>]`, then `  --> <file>:<line>:<column>`. */
 export function formatDiagnostics(diagnostics: readonly Diagnostic[]): string {
@@ -75,6 +75,12 @@ function parseDiagnostics(json: string | null): Diagnostic[] {
     // A diagnostics array that isn't JSON is the module's bug, and the status still says the build failed.
     return [];
   }
+}
+
+/** What the pane shows: what the program printed (its last `OUTPUT_CAP` characters), and whether anything before them was dropped. */
+export interface Printed {
+  text: string;
+  cut: boolean;
 }
 
 /** The last `OUTPUT_CAP` characters of what a program printed, and whether anything before them was dropped. */
@@ -95,9 +101,9 @@ export class Output {
     this.cut = true;
   }
 
-  /** What the pane shows: the notice on its own line first when the start was cut. */
-  get text(): string {
-    return this.cut ? `${CUT_NOTICE}\n${this.kept}` : this.kept;
+  /** What the pane shows; the window says on a first line of its own that the start was cut. */
+  get printed(): Printed {
+    return { text: this.kept, cut: this.cut };
   }
 }
 
@@ -165,10 +171,10 @@ export class Runner {
   }
 
   /**
-   * Builds and runs a program. `onOutput` is given everything the pane should show (the notice for a cut included) each time a
-   * slice has printed, and once more at the end. Rejects when the module can't be loaded; every other failure is an outcome.
+   * Builds and runs a program. `onOutput` is given what the pane should show each time a slice has printed, and once more at the
+   * end. Rejects when the module can't be loaded; every other failure is an outcome.
    */
-  async run(program: Program, onOutput: (text: string) => void = () => {}): Promise<RunOutcome> {
+  async run(program: Program, onOutput: (printed: Printed) => void = () => {}): Promise<RunOutcome> {
     if (this.running) throw new Error("a run is already in progress");
     this.running = true;
     this.stopRequested = false;
@@ -186,22 +192,21 @@ export class Runner {
         const built = module.build(program.entry, program.lang);
         if (built.status !== Status.ok || !built.payload) {
           const diagnostics = parseDiagnostics(built.diagnosticsJson);
-          output.append(diagnostics.length > 0 ? formatDiagnostics(diagnostics) : `the build failed: module status ${built.status}`);
-          onOutput(output.text);
-          return { kind: "build-failed", diagnostics };
+          if (diagnostics.length > 0) output.append(formatDiagnostics(diagnostics));
+          onOutput(output.printed);
+          return { kind: "build-failed", diagnostics, status: built.status };
         }
         handle = module.vmCreate();
         const loaded = module.vmLoad(handle, built.payload);
-        if (loaded.status !== Status.ok) throw new Error(`the image would not load: module status ${loaded.status}`);
+        if (loaded.status !== Status.ok) throw new FaultError({ kind: "image", status: loaded.status });
         return await this.step(module, handle, output, onOutput);
       } catch (error) {
         // A trap (say a stack overflow) leaves the instance in an unknown state: drop it, and the next run starts a fresh one.
         this.module = null;
         handle = 0;
-        const message = error instanceof Error ? error.message : String(error);
-        output.append(`${output.text === "" ? "" : "\n"}gero.wasm stopped: ${message}`);
-        onOutput(output.text);
-        return { kind: "trapped", message };
+        const fault: Fault = error instanceof FaultError ? error.fault : { kind: "trap", message: error instanceof Error ? error.message : String(error) };
+        onOutput(output.printed);
+        return { kind: "trapped", fault };
       }
     } finally {
       if (handle !== 0) this.module?.vmDestroy(handle);
@@ -210,12 +215,12 @@ export class Runner {
     }
   }
 
-  private async step(module: GeroModule, handle: number, output: Output, onOutput: (text: string) => void): Promise<RunOutcome> {
+  private async step(module: GeroModule, handle: number, output: Output, onOutput: (printed: Printed) => void): Promise<RunOutcome> {
     let total = 0;
     let sliceStart = this.now();
     for (;;) {
       if (this.stopRequested || total >= this.stepCap) {
-        onOutput(output.text);
+        onOutput(output.printed);
         return { kind: "stopped", steps: total };
       }
       const outcome = module.vmStep(handle, Math.min(this.sliceSteps, this.stepCap - total));
@@ -224,17 +229,17 @@ export class Runner {
       if (printed.text !== "" || printed.dropped > 0) output.append(printed.text, printed.dropped);
 
       if (outcome.reason === StepReason.halted) {
-        onOutput(output.text);
+        onOutput(output.printed);
         return { kind: "halted", steps: total };
       }
       if (outcome.reason === StepReason.faulted) {
-        onOutput(output.text);
+        onOutput(output.printed);
         return { kind: "faulted", ip: outcome.ip, steps: total };
       }
-      if (outcome.reason !== StepReason.budget) throw new Error(`the module stopped the run for reason ${outcome.reason}`);
+      if (outcome.reason !== StepReason.budget) throw new FaultError({ kind: "reason", reason: outcome.reason });
 
       if (this.now() - sliceStart >= this.sliceMs) {
-        onOutput(output.text);
+        onOutput(output.printed);
         await this.yielder();
         sliceStart = this.now();
       }

@@ -91,7 +91,8 @@ test.describe("the desktop's switch", () => {
     await page.getByRole("menuitemradio", { name: "Français" }).click();
     await expect(html(page)).toHaveAttribute("lang", "fr");
     await expect(page.getByRole("menuitem", { name: /^Langue\s*: FR$/ })).toBeVisible();
-    await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+    // Projects is still open, its title in French now.
+    await expect(page.getByRole("dialog", { name: "Projets" })).toBeVisible();
     await expect(page).toHaveTitle("Jellycat Studio");
     expect(await languageCookie(context)).toBe("fr");
     await page.reload();
@@ -106,8 +107,9 @@ test.describe("the desktop's switch", () => {
     const panel = page.getByRole("dialog", { name: "Control Panel" });
     await panel.getByRole("radio", { name: "Français" }).click();
     await expect(html(page)).toHaveAttribute("lang", "fr");
-    await expect(page.getByRole("dialog", { name: "Control Panel" }).getByRole("radio", { name: "Français" })).toBeChecked();
-    await page.getByRole("dialog", { name: "Control Panel" }).getByRole("radio", { name: "English" }).click();
+    // The panel is still open, its title in French now.
+    await expect(page.getByRole("dialog", { name: "Panneau de configuration" }).getByRole("radio", { name: "Français" })).toBeChecked();
+    await page.getByRole("dialog", { name: "Panneau de configuration" }).getByRole("radio", { name: "English" }).click();
     await expect(html(page)).toHaveAttribute("lang", "en");
     expect(await languageCookie(context)).toBe("en");
   });

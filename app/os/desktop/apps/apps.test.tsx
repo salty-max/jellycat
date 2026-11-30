@@ -2,12 +2,14 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, useSettings } from "../../../core/settings";
+import { LocaleContext, type Locale } from "../../../i18n/locale";
 import { settle } from "../../../test-act";
 import type { OsPage } from "../../os-route";
 import { Desktop } from "../desktop";
 import { useWindows } from "../windows/store";
 import { useFolderViews } from "./folder-view";
 import { ids, openFolder } from "./launch";
+import { windowTitle } from "./titles";
 
 // The Lab's window is a chunk loaded when it opens: its first import in a run transforms the module and what it pulls in, which on a
 // busy machine takes longer than a test's budget. A hook warms it (with the hook's own budget), so the test waits only for the render.
@@ -28,7 +30,8 @@ const win = (name: string) => screen.findByRole("dialog", { name });
 const projectPage = (slug: string): OsPage => ({ page: "project", params: { slug }, data: { blocks: null } });
 const contactPage: OsPage = { page: "contact", params: {}, data: undefined };
 const legalPage: OsPage = { page: "legal", params: {}, data: undefined };
-const titles = () => Object.values(useWindows.getState().windows).map((window) => window.title);
+// The open windows' titles, as the English page draws them (apps/titles.ts).
+const titles = () => Object.values(useWindows.getState().windows).map((window) => windowTitle(window, "en"));
 
 describe("the desktop's first windows", () => {
   it("opens the mockup's composition: the Readme, the Terminal, then Projects in front, which has the focus", async () => {
@@ -50,11 +53,11 @@ describe("the desktop's first windows", () => {
     for (const name of ["Web", "Addons", "Engines", "Tools"]) expect(within(projects).getByRole("option", { name })).toBeInTheDocument();
   });
 
-  it("opens Jelly HD from its icon, holding Projects, Readme, Mentions légales, Terminal, Lab, Contact and Control Panel", async () => {
+  it("opens Jelly HD from its icon, holding Projects, Readme, the legal notice, Terminal, Lab, Contact and Control Panel", async () => {
     render(<Desktop />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Mentions légales", "Terminal", "Lab", "Contact", "Control Panel"]);
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Legal notice", "Terminal", "Lab", "Contact", "Control Panel"]);
   });
 
   it("opens the Lab from its icon and from Jelly HD, one window for both", async () => {
@@ -412,16 +415,16 @@ describe("the Contact window", () => {
   });
 });
 
-describe("the Mentions légales window", () => {
-  it("opens from Jelly HD: the French notice, then the English, each in its own language, in the README's headings", async () => {
+describe("the legal notice's window", () => {
+  it("opens from Jelly HD, named in the page's language: the French notice, then the English, each in its own language, in the README's headings", async () => {
     const opened: string[] = [];
     render(<Desktop onOpenPage={(path) => opened.push(path)} />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
-    const item = within(await win("Jelly HD")).getByRole("option", { name: "Mentions légales" });
-    expect(within(item).getByText("Mentions légales")).toHaveAttribute("lang", "fr");
+    const item = within(await win("Jelly HD")).getByRole("option", { name: "Legal notice" });
+    expect(within(item).getByText("Legal notice")).not.toHaveAttribute("lang");
     await userEvent.dblClick(item);
-    const legal = await win("Mentions légales");
-    expect(within(legal).getByText("Mentions légales", { selector: ".window-title" })).toHaveAttribute("lang", "fr");
+    const legal = await win("Legal notice");
+    expect(within(legal).getByText("Legal notice", { selector: ".window-title" })).not.toHaveAttribute("lang");
     const notices = within(legal).getAllByRole("heading", { level: 2 });
     expect(notices.map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
       ["Mentions légales", "fr"],
@@ -440,7 +443,7 @@ describe("the Mentions légales window", () => {
     // The text takes the focus, so the keyboard scrolls it at once; Esc closes the window. The address stays where it was.
     await waitFor(() => expect(legal.querySelector(".app-doc")).toHaveFocus());
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Mentions légales" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Legal notice" })).toBeNull());
     expect(opened).toEqual([]);
   });
 
@@ -448,9 +451,58 @@ describe("the Mentions légales window", () => {
     const closed: string[] = [];
     render(<Desktop route={legalPage} onClosePage={(id) => closed.push(id)} />);
     expect(await win("Projects")).toBeInTheDocument();
-    const legal = await win("Mentions légales");
+    const legal = await win("Legal notice");
     expect(legal).toHaveAttribute("data-active");
     await userEvent.click(within(legal).getByRole("button", { name: "Close" }));
     expect(closed).toEqual([ids.legal]);
+  });
+});
+
+describe("the desktop in French", () => {
+  const InLanguage = ({ locale, route }: { locale: Locale; route?: OsPage }) => (
+    <LocaleContext value={locale}>
+      <Desktop route={route} />
+    </LocaleContext>
+  );
+
+  it("names its icons, its folders and their items in French", async () => {
+    render(<InLanguage locale="fr" />);
+    expect(screen.getByRole("listbox", { name: "Bureau" })).toBeInTheDocument();
+    expect(screen.getAllByRole("option", { name: /./ }).slice(0, 7).map((icon) => icon.textContent)).toEqual(["Jelly HD", "Projets", "Lisez-moi", "Terminal", "Labo", "Contact", "Corbeille"]);
+    const projects = await win("Projets");
+    expect(within(projects).getByText("4 éléments")).toBeInTheDocument();
+    expect(within(projects).getByText("par icône")).toBeInTheDocument();
+    expect(within(projects).getAllByRole("option").map((option) => option.textContent)).toEqual(["Web", "Addons", "Moteurs", "Outils"]);
+    await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
+    const hd = await win("Jelly HD");
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projets", "Lisez-moi", "Mentions légales", "Terminal", "Labo", "Contact", "Panneau de configuration"]);
+    expect(within(hd).getByText("7 éléments")).toBeInTheDocument();
+    await userEvent.dblClick(screen.getByRole("option", { name: "Corbeille" }));
+    expect(within(await win("Corbeille")).getByText("Aucun élément")).toBeInTheDocument();
+  });
+
+  it("lists a folder by name with its kinds in French, in French order", async () => {
+    render(<InLanguage locale="fr" />);
+    act(() => openFolder("tools"));
+    act(() => useFolderViews.getState().setView(ids.folder("tools"), "name"));
+    const tools = await win("Outils");
+    expect(within(tools).getByText("Nom")).toBeInTheDocument();
+    expect(within(tools).getByText("Type")).toBeInTheDocument();
+    expect(within(tools).getAllByText("Outil de développement").length).toBeGreaterThan(0);
+  });
+
+  it("retitles an open window, and redraws what it holds, the moment the language changes", async () => {
+    const { rerender } = render(<InLanguage locale="en" route={projectPage("hundo")} />);
+    const english = await win("Hundo Info");
+    expect(within(english).getByText("Stack")).toBeInTheDocument();
+    rerender(<InLanguage locale="fr" route={projectPage("hundo")} />);
+    const info = await win("Infos de Hundo");
+    expect(within(info).getByText("Technologies")).toBeInTheDocument();
+    expect(within(info).getByText("Application web")).toBeInTheDocument();
+    expect(within(info).getByRole("button", { name: "Ouvrir le Lisez-moi" })).toBeInTheDocument();
+    expect(within(info).getByRole("button", { name: "Fermer" })).toBeInTheDocument();
+    expect(await win("Projets")).toBeInTheDocument();
+    rerender(<InLanguage locale="en" route={projectPage("hundo")} />);
+    expect(await win("Hundo Info")).toBeInTheDocument();
   });
 });

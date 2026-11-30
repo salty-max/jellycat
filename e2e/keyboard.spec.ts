@@ -86,7 +86,7 @@ test.describe("the desktop", () => {
     await pick(page, "File", "Close Window");
     await expect(win(page, "Web")).toHaveCount(0);
 
-    // The desktop's icons: Jelly HD holds the studio's Readme, the Mentions légales, the Terminal and the Control Panel.
+    // The desktop's icons: Jelly HD holds the studio's Readme, the legal notice, the Terminal and the Control Panel.
     await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
     await page.keyboard.press("Enter");
     const hd = win(page, "Jelly HD");
@@ -100,15 +100,15 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(studio).toHaveCount(0);
 
-    // The Mentions légales, next: their text takes the focus, Esc closes the window and the focus comes back to the item.
+    // The legal notice, next: its text takes the focus, Esc closes the window and the focus comes back to the item.
     await tabTo(page, hd.getByRole("option", { name: "Readme" }));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
-    const legal = win(page, "Mentions légales");
+    const legal = win(page, "Legal notice");
     await expect(legal.locator(".app-doc")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(legal).toHaveCount(0);
-    await expect(hd.getByRole("option", { name: "Mentions légales" })).toBeFocused();
+    await expect(hd.getByRole("option", { name: "Legal notice" })).toBeFocused();
 
     // The Terminal takes the focus at its prompt; on an empty line Shift+Tab leaves it, for its Close box.
     await page.keyboard.press("ArrowRight");
@@ -123,7 +123,7 @@ test.describe("the desktop", () => {
     await page.keyboard.type("gero run fizzbuzz");
     await page.keyboard.press("Enter");
     const fromTerminal = win(page, "Lab");
-    await expect(fromTerminal.getByRole("status")).toHaveText("halted, 1076 steps");
+    await expect(fromTerminal.getByRole("status")).toHaveText("halted, 1,076 steps");
     await expect(fromTerminal.getByRole("log")).toContainText("FizzBuzz");
     await tabTo(page, fromTerminal.getByRole("button", { name: "Close" }), { back: true });
     await page.keyboard.press("Enter");
@@ -142,7 +142,7 @@ test.describe("the desktop", () => {
     // The window's own body has the focus, so Enter reaches it (as the Info window's does).
     await expect(lab.locator(".app-lab")).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+    await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
     await expect(lab.getByRole("button", { name: "Run" })).toBeFocused();
     await tabTo(page, lab.getByRole("button", { name: "fizzbuzz.gr" }), { back: true });
     await page.keyboard.press("Enter");
@@ -153,7 +153,7 @@ test.describe("the desktop", () => {
     await expect(lab.getByRole("button", { name: "gcd.gr" })).toBeVisible();
     await tabTo(page, lab.getByRole("textbox", { name: "Program" }));
     await page.keyboard.press("Control+Enter");
-    await expect(lab.getByRole("status")).toHaveText(/^halted, \d+ steps$/);
+    await expect(lab.getByRole("status")).toHaveText(/^halted, [\d,]+ steps$/);
     await tabTo(page, lab.getByRole("button", { name: "Close" }), { back: true });
     await page.keyboard.press("Enter");
     await expect(lab).toHaveCount(0);

@@ -7,14 +7,10 @@ import { commonText, LANGUAGE_NAMES } from "../../i18n/common";
 import { LOCALES, setLocale, useLocale, type Locale } from "../../i18n/locale";
 import { useText } from "../../i18n/text";
 import { setSound } from "../sound/sound";
+import { controlsText } from "./text";
 import "./controls.css";
 
-const PHOSPHOR_NAMES: Record<Phosphor, string> = { green: "Green", amber: "Amber", white: "White" };
-const EFFECTS: readonly { key: "scanlines" | "glow" | "flicker"; label: string }[] = [
-  { key: "scanlines", label: "Scanlines" },
-  { key: "glow", label: "Glow" },
-  { key: "flicker", label: "Flicker" },
-];
+const EFFECTS = ["scanlines", "glow", "flicker"] as const;
 
 /** One setting as a labelled checkbox, bound to the settings store. */
 export function SettingToggle({ setting, label }: { setting: keyof Omit<Settings, "phosphor" | "sound">; label: string }) {
@@ -35,13 +31,14 @@ export function SettingToggle({ setting, label }: { setting: keyof Omit<Settings
  * desktop's Control Panel and the phone's sheet lay their settings out in.
  */
 export function PhosphorSetting() {
+  const t = useText(controlsText);
   const phosphor = useSettings((state) => state.phosphor);
   const set = useSettings((state) => state.set);
   const id = useId();
   return (
     <>
       <span id={id} className="ctl-label">
-        Phosphor
+        {t.phosphor}
       </span>
       <RadioGroup value={phosphor} onValueChange={(value) => set("phosphor", value as Phosphor)} aria-labelledby={id} className="ctl-opts">
         {PHOSPHORS.map((name) => (
@@ -49,7 +46,7 @@ export function PhosphorSetting() {
             <Radio.Root value={name} className="ctl-box" data-radio="">
               <Radio.Indicator />
             </Radio.Root>
-            {PHOSPHOR_NAMES[name]}
+            {t[name]}
           </label>
         ))}
       </RadioGroup>
@@ -59,15 +56,16 @@ export function PhosphorSetting() {
 
 /** The Effects setting: its dim label and the checkboxes (Scanlines, Glow, Flicker). Two grid cells, as `PhosphorSetting`. */
 export function EffectsSetting() {
+  const t = useText(controlsText);
   const id = useId();
   return (
     <>
       <span id={id} className="ctl-label">
-        Effects
+        {t.effects}
       </span>
       <div role="group" aria-labelledby={id} className="ctl-opts">
         {EFFECTS.map((effect) => (
-          <SettingToggle key={effect.key} setting={effect.key} label={effect.label} />
+          <SettingToggle key={effect} setting={effect} label={t[effect]} />
         ))}
       </div>
     </>
@@ -79,19 +77,20 @@ export function EffectsSetting() {
  * sound, and what makes the audio context, in this very click); it is off until then, and saved with the other settings.
  */
 export function SoundSetting() {
+  const t = useText(controlsText);
   const id = useId();
   const sound = useSettings((state) => state.sound);
   return (
     <>
       <span id={id} className="ctl-label">
-        Sound
+        {t.sound}
       </span>
       <div role="group" aria-labelledby={id} className="ctl-opts">
         <label className="ctl-opt">
           <Checkbox.Root checked={sound} onCheckedChange={setSound} className="ctl-box">
             <Checkbox.Indicator />
           </Checkbox.Root>
-          On
+          {t.on}
         </label>
       </div>
     </>

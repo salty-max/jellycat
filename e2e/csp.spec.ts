@@ -102,7 +102,7 @@ test("the Lab runs a program under the policy", async ({ page, isMobile }) => {
   const lab = page.getByRole("dialog", { name: "Lab" });
   await expect(lab.getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);
   await lab.getByRole("button", { name: "Run" }).click();
-  await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+  await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
   await expect(lab.getByRole("log", { name: "Output" })).toContainText("FizzBuzz");
   expect(violations).toEqual([]);
   expect(errors).toEqual([]);

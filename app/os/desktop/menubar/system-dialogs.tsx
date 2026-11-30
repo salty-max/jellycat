@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { OS_NAME, OS_VERSION } from "../../../core/site";
 import { STUDIO_NAME } from "../../../core/studio";
+import { useText } from "../../../i18n/text";
 import { playCue } from "../../sound/sound";
+import { desktopText } from "../text";
 import { AlertDialog } from "../windows/alert-dialog";
 
 type DialogProps = {
@@ -30,11 +32,12 @@ export function AboutDialog(props: DialogProps) {
 /** Shut Down... asks first; Shut Down is the default button, Cancel closes. */
 export function ShutDownDialog({ onShutDown, ...props }: DialogProps & { onShutDown: () => void }) {
   useBeep(props.open);
+  const t = useText(desktopText);
   return (
     <AlertDialog
       {...props}
-      title={`Shut down ${OS_NAME}?`}
-      actions={[{ label: "Cancel" }, { label: "Shut Down", default: true, onSelect: onShutDown }]}
+      title={t.shutDownQuestion(OS_NAME)}
+      actions={[{ label: t.cancel }, { label: t.shutDownButton, default: true, onSelect: onShutDown }]}
     />
   );
 }

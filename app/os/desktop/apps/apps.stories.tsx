@@ -3,7 +3,11 @@ import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { loadReadme } from "../../../core/readme";
 import { DEFAULT_SETTINGS, useSettings } from "../../../core/settings";
+import { commonText } from "../../../i18n/common";
+import { controlsText } from "../../controls/text";
 import { Crt } from "../../crt";
+import { storyLocale } from "../../story-locale";
+import { desktopText } from "../text";
 import { Desktop } from "../desktop";
 import { useWindows } from "../windows/store";
 import { useFolderViews } from "./folder-view";
@@ -43,16 +47,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ProjectsFolder: Story = {
-  play: async ({ canvasElement }) => {
-    const projects = within(canvasElement).getByRole("dialog", { name: "Projects" });
-    await expect(within(projects).getByText("4 items")).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    const t = desktopText[storyLocale(globals)];
+    const projects = within(canvasElement).getByRole("dialog", { name: t.projects });
+    await expect(within(projects).getByText(t.items(4))).toBeInTheDocument();
   },
 };
 
 export const ProjectsByName: Story = {
   args: { byName: true },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("by name")).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(canvasElement).getByText(desktopText[storyLocale(globals)].nameView)).toBeInTheDocument();
   },
 };
 
@@ -65,45 +70,49 @@ export const WebFolder: Story = {
 
 export const EmptyTrash: Story = {
   args: { open: () => void openFolder("trash") },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("No items")).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(canvasElement).getByText(desktopText[storyLocale(globals)].noItems)).toBeInTheDocument();
   },
 };
 
 export const InfoWindow: Story = {
   args: { slug: "hundo" },
-  play: async ({ canvasElement }) => {
-    const info = within(canvasElement).getByRole("dialog", { name: "Hundo Info" });
-    await expect(within(info).getByRole("button", { name: "Open Readme" })).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    const t = desktopText[storyLocale(globals)];
+    const info = within(canvasElement).getByRole("dialog", { name: t.infoTitle("Hundo") });
+    await expect(within(info).getByRole("button", { name: t.openReadme })).toBeInTheDocument();
   },
 };
 
 export const ProjectReadme: Story = {
   // The README's chunk loads from the dev server, a wait that depends on the machine: the window waits on the same promise.
   args: { open: () => void openProjectReadme("hundo") },
-  play: async ({ canvasElement }) => {
-    await loadReadme("hundo");
-    const readme = within(canvasElement).getByRole("dialog", { name: "Hundo Readme" });
+  play: async ({ canvasElement, globals }) => {
+    const locale = storyLocale(globals);
+    await loadReadme("hundo", locale);
+    const readme = within(canvasElement).getByRole("dialog", { name: desktopText[locale].readmeTitle("Hundo") });
     await expect(await within(readme).findByRole("heading", { name: "Hundo" })).toBeInTheDocument();
   },
 };
 
 export const StudioReadme: Story = {
   args: { open: () => void openStudioReadme() },
-  play: async ({ canvasElement }) => {
-    await expect(within(within(canvasElement).getByRole("dialog", { name: "Readme" })).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].readme })).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
   },
 };
 
 export const ControlPanel: Story = {
   args: { open: () => void openControlPanel() },
-  play: async ({ canvasElement }) => {
-    const panel = within(canvasElement).getByRole("dialog", { name: "Control Panel" });
-    await userEvent.click(within(panel).getByRole("radio", { name: "Amber" }));
-    await expect(within(panel).getByRole("radio", { name: "Amber" })).toBeChecked();
-    await userEvent.click(within(panel).getByRole("radio", { name: "Green" }));
+  play: async ({ canvasElement, globals }) => {
+    const locale = storyLocale(globals);
+    const t = controlsText[locale];
+    const panel = within(canvasElement).getByRole("dialog", { name: commonText[locale].controlPanel });
+    await userEvent.click(within(panel).getByRole("radio", { name: t.amber }));
+    await expect(within(panel).getByRole("radio", { name: t.amber })).toBeChecked();
+    await userEvent.click(within(panel).getByRole("radio", { name: t.green }));
     // The Sound row, off: switching it on would make an audio context, which the unit and e2e tests cover.
-    await expect(within(within(panel).getByRole("group", { name: "Sound" })).getByRole("checkbox", { name: "On" })).not.toBeChecked();
+    await expect(within(within(panel).getByRole("group", { name: t.sound })).getByRole("checkbox", { name: t.on })).not.toBeChecked();
   },
 };
 

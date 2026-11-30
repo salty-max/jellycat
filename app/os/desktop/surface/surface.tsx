@@ -1,19 +1,24 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLocale } from "../../../i18n/locale";
 import { LargeIcon } from "../../icons/icon";
 import { useReportSelection } from "../menubar/selection";
-import { DESKTOP_ICONS, type DesktopIcon } from "./desktop-icons";
+import { desktopText } from "../text";
+import { desktopIcons, type DesktopIcon } from "./desktop-icons";
 import "../desktop.css";
 
 type SurfaceProps = {
   /** Called with the icon's id: on a second click, a double click or Enter. Opening is the parent's job. */
   onOpen: (id: string) => void;
+  /** The desktop's own icons (`desktop-icons.ts`) by default, named in the page's language. */
   icons?: readonly DesktopIcon[];
   /** The windows, drawn over the surface. */
   children?: ReactNode;
 };
 
 /** The desktop under the windows: the dither, and the icon column on the right with Trash at the bottom (desktop.css). */
-export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: SurfaceProps) {
+export function DesktopSurface({ onOpen, icons: given, children }: SurfaceProps) {
+  const locale = useLocale();
+  const icons = given ?? desktopIcons(locale);
   const [selected, setSelected] = useState<string | null>(null);
   useReportSelection("desktop", selected, () => setSelected(null));
   // Whether the click that began this click sequence is the one that selected the icon (so its second click opens).
@@ -46,7 +51,7 @@ export function DesktopSurface({ onOpen, icons = DESKTOP_ICONS, children }: Surf
     <div className="relative size-full overflow-hidden dither" onClick={(event) => event.target === event.currentTarget && setSelected(null)}>
       <div
         role="listbox"
-        aria-label="Desktop"
+        aria-label={desktopText[locale].desktop}
         aria-orientation="vertical"
         className="desk-icons"
       >

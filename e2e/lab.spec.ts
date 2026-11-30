@@ -30,7 +30,7 @@ test.describe("the desktop", () => {
     await expect(lab.getByText("fizzbuzz.gr", { exact: true }).first()).toBeVisible();
 
     await lab.getByRole("button", { name: "Run" }).click();
-    await expect(lab.getByRole("status")).toHaveText("halted, 1076 steps");
+    await expect(lab.getByRole("status")).toHaveText("halted, 1,076 steps");
     await expect(lab.getByRole("log", { name: "Output" })).toContainText("FizzBuzz");
     await expect(lab.getByRole("button", { name: "Run" })).toBeFocused();
   });
@@ -52,7 +52,7 @@ test.describe("the desktop", () => {
     await page.getByRole("menuitemradio", { name: "hello.gas" }).click();
     await expect(lab.getByRole("textbox", { name: "Program" })).not.toHaveValue(/fizzbuzz/);
     await lab.getByRole("textbox", { name: "Program" }).press("Control+Enter");
-    await expect(lab.getByRole("status")).toHaveText(/^halted, \d+ steps$/);
+    await expect(lab.getByRole("status")).toHaveText(/^halted, [\d,]+ steps$/);
     await expect(lab.getByRole("log", { name: "Output" })).not.toHaveText("");
   });
 
@@ -95,8 +95,8 @@ test.describe("the desktop", () => {
     await expect(lab.getByText("loading gero.wasm")).toBeVisible();
     await expect(lab.getByRole("button", { name: "Stop" })).toBeFocused();
     await lab.getByRole("button", { name: "Stop" }).click();
-    await expect(lab.getByRole("status")).toHaveText(/^stopped after \d+ steps$/);
-    expect(Number(/\d+/.exec((await lab.getByRole("status").textContent()) ?? "")?.[0])).toBeLessThan(1_000_000);
+    await expect(lab.getByRole("status")).toHaveText(/^stopped after [\d,]+ steps$/);
+    expect(Number(/[\d,]+/.exec((await lab.getByRole("status").textContent()) ?? "")?.[0].replaceAll(",", ""))).toBeLessThan(1_000_000);
     await expect(lab.getByRole("button", { name: "Run" })).toBeVisible();
   });
 
