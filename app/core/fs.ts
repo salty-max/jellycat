@@ -3,10 +3,10 @@
 // `open`). A path is a list of names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
 
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
-import { LEGAL_FILE } from "./legal";
+import { legalFile } from "./legal";
 import { FOLDERS, PROJECTS, type Project } from "./projects";
 import { readmeText, type Block } from "./readme";
-import { CONTACT, plainText, studioReadme, type TextFile } from "./studio";
+import { contactFile, plainText, studioReadme, type TextFile } from "./studio";
 import { studioRest } from "./studio-readme";
 
 export type FsDir = {
@@ -36,15 +36,12 @@ export function sortedChildren(parent: FsDir): FsNode[] {
   return [...parent.children].sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
 }
 
-/**
- * `~` in a language: the same names in each, `~/README` the studio's Readme in that language. `contact.txt` and `legal-notice.txt`
- * are the same in both for now: wave 3b gives them per language (docs/i18n-plan.md), here.
- */
+/** `~` in a language: the same names in each, the studio's files (`README`, `contact.txt`, `legal-notice.txt`) in that language. */
 const home = (locale: Locale): FsDir =>
   dir("~", [
     { kind: "file", name: "README", content: studioReadme(locale), rest: studioRest(locale) },
-    { kind: "file", name: "contact.txt", content: CONTACT },
-    { kind: "file", name: "legal-notice.txt", content: LEGAL_FILE },
+    { kind: "file", name: "contact.txt", content: contactFile(locale) },
+    { kind: "file", name: "legal-notice.txt", content: legalFile(locale) },
     dir(
       "projects",
       FOLDERS.map((folder) =>

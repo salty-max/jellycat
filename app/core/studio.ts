@@ -36,11 +36,22 @@ export const README: TextFile = [
   ["Contact: ", email],
 ];
 
-/** The lead in French, which wave 3b of docs/i18n-plan.md writes; until then the English stands in. */
-const README_FR: TextFile | undefined = undefined;
+/**
+ * The lead in French, line for line the English's. The composition is placed by the English lines (geometry.ts `studioBody`), so no
+ * French line wraps where the English doesn't: each fits the Readme's text at its narrowest in the large type, 43 characters on a
+ * desktop 768px wide.
+ */
+const README_FR: TextFile = [
+  [STUDIO_NAME],
+  [],
+  ["Je suis Max."],
+  ["Je conçois et code des apps web et mobiles"],
+  ["en TypeScript, React et React Native."],
+  ["Contact\u00a0: ", email],
+];
 
 /** The Readme's lead in a language. */
-export const studioReadme = (locale: Locale): TextFile => (locale === "fr" && README_FR) || README;
+export const studioReadme = (locale: Locale): TextFile => (locale === "fr" ? README_FR : README);
 
 /** What Max builds, the lead's second sentence in one line: the home page's link preview says it (scripts/og.ts). */
 export const studioMakes = (locale: Locale) => plainText(studioReadme(locale).slice(3, 5)).replaceAll("\n", " ");
@@ -50,11 +61,18 @@ export const STUDIO_MAKES = studioMakes("en");
 
 const address = (url: string): Span => ({ text: url.replace(/^https:\/\/(www\.)?/, ""), href: url });
 
+/** `~/contact.txt` in English: a label padded to one column, then the address. */
 export const CONTACT: TextFile = [
   ["Email    ", email],
   ["GitHub   ", address(GITHUB_URL)],
   ["LinkedIn ", address(LINKEDIN_URL)],
 ];
+
+/** `~/contact.txt` in French: the e-mail's label is the contact form's (`E-mail`); GitHub and LinkedIn are names. */
+const CONTACT_FR: TextFile = [["E-mail   ", email], CONTACT[1]!, CONTACT[2]!];
+
+/** `~/contact.txt` in a language. */
+export const contactFile = (locale: Locale): TextFile => (locale === "fr" ? CONTACT_FR : CONTACT);
 
 /** The file as plain text, each link as its text. */
 export function plainText(file: TextFile): string {

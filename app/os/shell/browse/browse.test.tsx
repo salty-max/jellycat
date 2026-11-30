@@ -46,7 +46,7 @@ test("j and k move and wrap, the arrows too, and the right pane follows", async 
   expect(right()).toHaveTextContent("Email");
   await user.keyboard("{ArrowDown}");
   expect(selected()).toHaveTextContent("legal-notice.txt");
-  expect(right()).toHaveTextContent("Mentions légales");
+  expect(right()).toHaveTextContent("Legal notice");
   await user.keyboard("j");
   expect(selected()).toHaveTextContent("README");
   await user.keyboard("j");

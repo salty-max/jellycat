@@ -416,7 +416,7 @@ describe("the Contact window", () => {
 });
 
 describe("the legal notice's window", () => {
-  it("opens from Jelly HD, named in the page's language: the French notice, then the English, each in its own language, in the README's headings", async () => {
+  it("opens from Jelly HD, named in the page's language, with the notice in that language alone, in the README's headings", async () => {
     const opened: string[] = [];
     render(<Desktop onOpenPage={(path) => opened.push(path)} />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
@@ -425,21 +425,11 @@ describe("the legal notice's window", () => {
     await userEvent.dblClick(item);
     const legal = await win("Legal notice");
     expect(within(legal).getByText("Legal notice", { selector: ".window-title" })).not.toHaveAttribute("lang");
-    const notices = within(legal).getAllByRole("heading", { level: 2 });
-    expect(notices.map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
-      ["Mentions légales", "fr"],
-      ["Legal notice", "en"],
-    ]);
-    expect(within(legal).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
-      "Éditeur",
-      "Hébergeur",
-      "Données personnelles",
-      "Publisher",
-      "Host",
-      "Personal data",
-    ]);
-    expect(within(legal).getAllByRole("link", { name: "max@jellycat.fr" })).toHaveLength(4);
-    expect(within(legal).getByText("Vercel Inc.", { selector: "[lang=fr] p" })).toBeInTheDocument();
+    expect(within(legal).getAllByRole("heading", { level: 2 }).map((title) => title.textContent)).toEqual(["Legal notice"]);
+    expect(within(legal).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Publisher", "Host", "Personal data"]);
+    expect(legal.querySelector(".window-body [lang]")).toBeNull();
+    expect(within(legal).getAllByRole("link", { name: "max@jellycat.fr" })).toHaveLength(2);
+    expect(within(legal).getByText("Vercel Inc.", { selector: "p" })).toBeInTheDocument();
     // The text takes the focus, so the keyboard scrolls it at once; Esc closes the window. The address stays where it was.
     await waitFor(() => expect(legal.querySelector(".app-doc")).toHaveFocus());
     await userEvent.keyboard("{Escape}");

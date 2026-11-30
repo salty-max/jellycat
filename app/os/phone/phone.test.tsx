@@ -258,15 +258,24 @@ describe("the page", () => {
     expect(french).not.toHaveAttribute("lang");
   });
 
-  it("draws the mentions légales: the name as the h1, then the French and English notices in the pane, its path hidden from readers", () => {
-    inRouter(<PhoneLegal />, "/legal-notice");
-    const h1 = screen.getByRole("heading", { level: 1, name: "Mentions légales" });
-    expect(h1).toHaveAttribute("lang", "fr");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
-      ["Mentions légales", "fr"],
-      ["Legal notice", "en"],
-    ]);
-    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
+  it("draws the legal notice: its name in the page's language as the h1, then that language's notice in the pane, its path hidden from readers", () => {
+    const { unmount } = inRouter(<PhoneLegal />, "/legal-notice");
+    expect(screen.getByRole("heading", { level: 1, name: "Legal notice" })).not.toHaveAttribute("lang");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent)).toEqual(["Legal notice"]);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Publisher", "Host", "Personal data"]);
+    expect(document.querySelector("main [lang], article [lang]")).toBeNull();
+    unmount();
+
+    inRouter(
+      <LocaleContext.Provider value="fr">
+        <PhoneLegal />
+      </LocaleContext.Provider>,
+      "/legal-notice",
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "Mentions légales" })).not.toHaveAttribute("lang");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent)).toEqual(["Mentions légales"]);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Éditeur", "Hébergeur", "Données personnelles"]);
+    expect(document.querySelector("article [lang]")).toBeNull();
     const path = screen.getByText("~/legal-notice.txt");
     expect(path).toHaveAttribute("aria-hidden", "true");
     expect(path.parentElement).toHaveClass("ph-pane");

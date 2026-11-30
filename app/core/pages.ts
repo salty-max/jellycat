@@ -34,12 +34,6 @@ const CONTACT_DESCRIPTION: Record<Locale, string> = {
   fr: `Un message depuis cette page part par e-mail à ${CONTACT_EMAIL}.`,
 };
 
-/**
- * The mentions légales' name in French, everywhere the French is named. Here and not in app/core/legal.ts, so the pages every address
- * loads don't bring the notices with them. The name in each language is app/i18n/common.ts's `legalTitle`.
- */
-export const LEGAL_TITLE = commonText.fr.legalTitle;
-
 /** The page's description names what the page holds and nothing of it: the address and the phone stay on the page. */
 const LEGAL_DESCRIPTION: Record<Locale, string> = {
   en: "Legal notice for jellycat.fr: the publisher, the host and personal data.",

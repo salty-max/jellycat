@@ -1,12 +1,12 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useWindows } from "../desktop/windows/store";
-import { LegalNotices } from "./legal-notices";
+import { LegalNoticeText } from "./legal-notice";
 import "../desktop/apps/apps.css";
 import "../shell/shell.css";
 
 /**
- * The Mentions légales window: the notices in a text window that scrolls, with the 1-bit scroll bar, as a project's Readme window
- * draws its README. It takes the focus, so the window's title bar shows it; Esc closes it.
+ * The legal notice's window: the notice in the page's language in a text window that scrolls, with the 1-bit scroll bar, as a project's
+ * Readme window draws its README. It takes the focus, so the window's title bar shows it; Esc closes it.
  */
 export function LegalWindow({ windowId }: { windowId: string }) {
   const doc = useRef<HTMLDivElement>(null);
@@ -17,7 +17,7 @@ export function LegalWindow({ windowId }: { windowId: string }) {
   return (
     <div className="app-pane">
       <div ref={doc} className="app-doc" tabIndex={0} onKeyDown={onKeyDown}>
-        <LegalNotices linkClassName="sh-lk" />
+        <LegalNoticeText linkClassName="sh-lk" />
       </div>
     </div>
   );

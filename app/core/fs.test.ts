@@ -1,4 +1,4 @@
-import { absolutePath, findProject, fileText, homePath, nodeAt, readmePath, resolve, sortedChildren, HOME } from "./fs";
+import { absolutePath, findProject, fileText, homePath, nodeAt, readmePath, resolve, sortedChildren, HOME, type FsDir } from "./fs";
 import { FOLDERS, PROJECTS } from "./projects";
 
 test("home holds README, contact.txt, legal-notice.txt and projects", () => {
@@ -57,6 +57,21 @@ test("fileText is the file as plain text, the studio Readme's rest after its lea
   expect(node?.kind === "file" && fileText(node)).toContain("max@jellycat.fr");
   const readme = nodeAt(["README"]);
   expect(readme?.kind === "file" && fileText(readme)).toMatch(/Contact: max@jellycat\.fr\n\nMy own projects are in the projects folder[^]*\nLanguages\n\nFrench \(native\)/);
+});
+
+test("the studio's files are in the language asked for: README, contact.txt and legal-notice.txt, under the same names", () => {
+  const text = (name: string, locale: "en" | "fr") => {
+    const node = nodeAt([name], locale);
+    return node?.kind === "file" ? fileText(node) : "";
+  };
+  expect(text("contact.txt", "en")).toMatch(/^Email {4}max@jellycat\.fr/);
+  expect(text("contact.txt", "fr")).toMatch(/^E-mail {3}max@jellycat\.fr/);
+  expect(text("legal-notice.txt", "en")).toMatch(/^# Legal notice\n\n## Publisher\n/);
+  expect(text("legal-notice.txt", "en")).not.toContain("Mentions légales");
+  expect(text("legal-notice.txt", "fr")).toMatch(/^# Mentions légales\n\n## Éditeur\n/);
+  expect(text("legal-notice.txt", "fr")).not.toContain("Legal notice");
+  expect(text("README", "fr")).toMatch(/^Jellycat Studio\n\nJe suis Max\.[^]*\n\nMes propres projets[^]*\nLangues\n\nFrançais \(langue maternelle\)/);
+  expect(nodeAt([], "fr")?.kind === "dir" && sortedChildren(nodeAt([], "fr") as FsDir).map((node) => node.name)).toEqual(sortedChildren(HOME).map((node) => node.name));
 });
 
 test("findProject takes a slug or a name's start, in the data's order", () => {

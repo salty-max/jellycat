@@ -4,14 +4,14 @@
 // like a project's: the desktop opens the Readme at start, and the phone's home page prerenders it.
 
 import source from "../content/studio.md?raw";
+import sourceFr from "../content/studio.fr.md?raw";
 import type { Locale } from "../i18n/locale";
 import { parseReadme, type Block } from "./readme";
 
 export const STUDIO_REST: readonly Block[] = parseReadme(source, "app/content/studio.md", { titled: false });
 
-// The rest in French, `app/content/studio.fr.md`, which wave 3b of docs/i18n-plan.md writes; until then the English stands in.
-const FRENCH = Object.values(import.meta.glob<string>("../content/studio.fr.md", { query: "?raw", import: "default", eager: true }))[0];
-const STUDIO_REST_FR: readonly Block[] | undefined = FRENCH === undefined ? undefined : parseReadme(FRENCH, "app/content/studio.fr.md", { titled: false });
+/** The rest in French, `app/content/studio.fr.md`: the same blocks, each saying what the English's says. */
+const STUDIO_REST_FR: readonly Block[] = parseReadme(sourceFr, "app/content/studio.fr.md", { titled: false });
 
 /** The Readme's rest in a language. */
-export const studioRest = (locale: Locale): readonly Block[] => (locale === "fr" && STUDIO_REST_FR) || STUDIO_REST;
+export const studioRest = (locale: Locale): readonly Block[] => (locale === "fr" ? STUDIO_REST_FR : STUDIO_REST);

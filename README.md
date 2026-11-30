@@ -9,18 +9,19 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   page under 768x520, the desktop from there, held while a text field has the focus), `routes.ts` the routes, `routes/` one
   module per route, `os/` the OS's parts (`os/phone/` the phone's page and its two dialogs, the viewer and the Control Panel's
   sheet; `os/boot/` the boot animation; `os/desktop/` the desktop, whose Terminal is the shell, `os/shell/`; `os/contact/` the contact form, one component in
-  the Contact window and on the `/contact` page; `os/legal/` the mentions légales, their window and the `/legal-notice` page), `app.css` Tailwind and the phosphor tokens.
+  the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page), `app.css` Tailwind and the phosphor tokens.
 - `app/i18n/`: the two languages ([docs/i18n-plan.md](docs/i18n-plan.md)). `locale.ts` is how a page gets one (the root loader's,
   from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
   keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers.
 - `app/core/`: what both layouts read. `projects.ts` is the project data (every fact from the project's own repository, its
   README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`; each
   description and picture's alt with its French beside it, `fr`, which the compiler requires),
-  `studio.ts` the studio's Readme's lead and `contact.txt`, `studio-readme.ts` the Readme's rest, read with the page, `site.ts` the OS's name and the site's address, `pages.ts` every page with
+  `studio.ts` the studio's Readme's lead and `contact.txt` in each language, `studio-readme.ts` the Readme's rest (`app/content/studio.md`,
+  and `studio.fr.md` in French), read with the page, `site.ts` the OS's name and the site's address, `pages.ts` every page with
   its address, title and description (the routes' meta, the prerender list and the sitemap read it), `readme.ts` the
   projects' READMEs, each a chunk of its own, loaded and parsed on first use, `contact.ts` the contact form's fields, limits and
   validation (the form and the function both read it), `contact-handler.ts` the function's handler, `privacy.ts` the form's
-  privacy notice and `legal.ts` the mentions légales (the publisher's facts, the host, the notices in French and English).
+  privacy notice and `legal.ts` the mentions légales (the publisher's facts, the host, a notice per language).
 - `api/`: `contact.ts`, the Vercel Function the contact form posts to, a thin wrapper around `app/core/contact-handler.ts`
   ([Hosting](#hosting)). `scripts/serve.mjs` and `pnpm e2e` don't run it: `e2e/contact.spec.ts` stubs it.
 - `app/content/readme/`: one README per project, `<slug>.md`, in a small Markdown subset (one `#` title, `##` headings,

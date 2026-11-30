@@ -136,7 +136,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 - The studio Readme leads the composition with its lead (`README` in `app/core/studio.ts`): its name at 64px (double-struck), the rest of
   the lead at 32px on 40px lines, 20px down and 30px in from the window's body, each line as the file writes it where the window has the
   width, wrapped at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which
-  places the composition by them). The Readme's rest (`app/content/studio.md`) follows in the same window at 28px on 32px lines (24px in
+  places the composition by them). The composition is placed by the English lead, so the French one (`README_FR`) has its lines, each
+  no longer than the large type's text holds on a desktop 768px wide (43 characters): it wraps nowhere the English doesn't, and a
+  switch of language never puts Projects over its last line. The Readme's rest (`app/content/studio.md`, `studio.fr.md` in French) follows in the same window at 28px on 32px lines (24px in
   the compact type), drawn as a project's README is (see Readme), 52px under the lead: where the window's paper ends at its opening
   height, so the composition shows none of it at 1280x800 and its first lines where a larger desktop gives the Readme more paper. The
   window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
@@ -564,23 +566,25 @@ are `app/core/legal.ts`'s, from one set of facts:
   as Vercel publishes none.
 - The personal data: the privacy notice from `app/core/privacy.ts` (the English approved, its French translated from the same
   constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone.
-- French first, the English after it, each in its own `lang` (until wave 3b of [i18n-plan.md](i18n-plan.md) gives each language its notice alone); the page's name is the page's language's on the
-  desktop (the menu item, Jelly HD's item, the window's title: `Legal notice`, `Mentions légales`, no `lang` of its own), and
-  `Mentions légales` with `lang="fr"` in the footer's link and the `h1` (until waves 2c and 3b). Drawn as a README is (see Readme): each notice's
-  title an `h2` with its `#`, its headings `h3` with their `##`, the marks dim; a heading's lines follow it one under the other, with
-  no blank line between them; the English a blank line under the French. The e-mail is a mailto link.
-- An address or a phone is on this page alone: the page's description names what it holds ("l'éditeur, l'hébergeur et les données
-  personnelles") and none of it, so neither the meta nor the preview image carries them, and nothing every address loads imports the
-  notices (the page's name is `pages.ts`'s): the phone fetches them with the page, the desktop with its window and its shell.
+- One notice per language, from the same facts (`legalNotice(locale)`): `Mentions légales` in French, `Legal notice` in English, each
+  with its own words alone; a page shows its language's, and nothing on it has a `lang` of its own. The page's name is the page's
+  language's everywhere it shows (the cat menu's item, Jelly HD's item, the window's title, the phone's footer link and `h1`, the
+  document's title). Drawn as a README is (see Readme): the notice's title an `h2` with its `#`, its headings `h3` with their `##`,
+  the marks dim; a heading's lines follow it one under the other, with no blank line between them. The e-mail is a mailto link.
+- An address or a phone is on this page alone: the page's description names what it holds ("the publisher, the host and personal
+  data", "l'éditeur, l'hébergeur et les données personnelles") and none of it, so neither the meta nor the preview image carries them,
+  and nothing every address loads imports the notices (the page's name is `common.ts`'s `legalTitle`): the phone fetches them with the
+  page, the desktop with its window and its shell.
 - Desktop: the cat menu's `Legal notice` (`Mentions légales` on a French page), under About, and the item of that name in Jelly HD
   (the doc icon, `Text`, after Readme) open the window of that name, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
   the text takes the focus and Esc closes it. The address `/legal-notice` opens it over Projects, as `/contact` opens Contact;
   closing the window the address names goes back to `/`, one opened from the menu or Jelly HD leaves the address as it is.
-- Shell: `~/legal-notice.txt`, the notices written as a README (`#` titles, `##` headings, a blank line before each); `cat`
-  prints it, `less` pages it, `browse` shows it.
-- Phone: the footer's link on every page. The `/legal-notice` page: `Mentions légales` as the `h1`, then the notices in the
-  shell's double-bordered pane, `~/legal-notice.txt` set in its top border and hidden from screen readers, as a project's page
-  shows its README. Prerendered, in the sitemap, with a preview image like every page.
+- Shell: `~/legal-notice.txt` (the same name in both languages), the session's language's notice written as a README (its `#` title,
+  `##` headings, a blank line before each); `cat` prints it, `less` pages it, `browse` shows it. `~/contact.txt` is in the session's
+  language too: `E-mail` for `Email` in French, GitHub and LinkedIn as they are.
+- Phone: the footer's link on every page. The `/legal-notice` page: the page's name in its language as the `h1`, then the notice in
+  the shell's double-bordered pane, `~/legal-notice.txt` set in its top border and hidden from screen readers, as a project's page
+  shows its README. Prerendered in each language, in the sitemap, with a preview image like every page.
 
 ## Languages
 

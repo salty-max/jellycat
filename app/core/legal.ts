@@ -1,6 +1,6 @@
-// The site's mentions légales, in French with the English beside it: what the law asks a site to show about who publishes it and who
-// hosts it, and the contact form's privacy notice with them. One set of facts below; every look draws the same notices (the
-// desktop's window, the phone's /legal-notice page, the shell's ~/legal-notice.txt).
+// The site's mentions légales, one notice per language: what the law asks a site to show about who publishes it and who hosts it,
+// and the contact form's privacy notice with them. One set of facts below and a builder per language; every look draws the notice
+// in the page's language alone (the desktop's window, the phone's /legal-notice page, the shell's ~/legal-notice.txt).
 //
 // The law, read 29 Nov 2026 (the sources are quoted in the card's notes):
 // - LCEN art. 1-1 II: a person publishing on a non-professional basis may show only the host's name and address, having given the
@@ -11,9 +11,10 @@
 // - Loi n° 82-652 art. 93-2: the publication director is the natural person who runs the site, or the company's legal representative.
 // - Code de commerce R123-237: an EI's name followed by "EI"; a company registered at the RCS gives "RCS <city>" and its SIREN.
 // An address and a phone are on this page and nowhere else: not in the meta, the preview image or the README. Nothing a page
-// loads on every address imports this file (the page's name is app/core/pages.ts's `LEGAL_TITLE`): the phone loads it with the
+// loads on every address imports this file (the page's name is app/i18n/common.ts's `legalTitle`): the phone loads it with the
 // /legal-notice route alone, the desktop with its window and its shell.
 
+import type { Locale } from "../i18n/locale";
 import { CONTACT_EMAIL, STUDIO_NAME, type Span, type TextFile } from "./studio";
 import { PRIVACY_NOTICE, PRIVACY_NOTICE_FR } from "./privacy";
 
@@ -61,8 +62,8 @@ export const HOST = { name: "Vercel Inc.", street: "440 N Barranca Ave #4133, Co
 /** One heading and its lines. */
 export type LegalSection = { heading: string; lines: TextFile };
 
-/** The notice in one language. */
-export type LegalNotice = { lang: "fr" | "en"; title: string; sections: readonly LegalSection[] };
+/** The notice in one language: its title, then its sections. */
+export type LegalNotice = { title: string; sections: readonly LegalSection[] };
 
 const email: Span = { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` };
 
@@ -92,7 +93,6 @@ function french(facts: LegalFacts): LegalNotice {
   const privacy: LegalSection = { heading: "Données personnelles", lines: [...PRIVACY_NOTICE_FR, [STORAGE_FR]] };
   if (!registered(facts)) {
     return {
-      lang: "fr",
       title: "Mentions légales",
       sections: [{ heading: "Éditeur", lines: [[PRIVATE_FR], [fr("E-mail", ""), email]] }, { heading: "Hébergeur", lines: host }, privacy],
     };
@@ -100,7 +100,6 @@ function french(facts: LegalFacts): LegalNotice {
   const { publisher, register, address, phone, siren, vat } = facts;
   const ei = publisher.kind === "ei";
   return {
-    lang: "fr",
     title: "Mentions légales",
     sections: [
       {
@@ -130,7 +129,6 @@ function english(facts: LegalFacts): LegalNotice {
   const privacy: LegalSection = { heading: "Personal data", lines: [...PRIVACY_NOTICE, [STORAGE_EN]] };
   if (!registered(facts)) {
     return {
-      lang: "en",
       title: "Legal notice",
       sections: [{ heading: "Publisher", lines: [[PRIVATE_EN], ["Email: ", email]] }, { heading: "Host", lines: host }, privacy],
     };
@@ -138,7 +136,6 @@ function english(facts: LegalFacts): LegalNotice {
   const { publisher, register, address, phone, siren, vat } = facts;
   const ei = publisher.kind === "ei";
   return {
-    lang: "en",
     title: "Legal notice",
     sections: [
       {
@@ -163,18 +160,14 @@ function english(facts: LegalFacts): LegalNotice {
   };
 }
 
-/** The notices these facts make: the French first, the English after it. */
-export const legalNotices = (facts: LegalFacts): readonly LegalNotice[] => [french(facts), english(facts)];
-
-/** The notices on the site. */
-export const LEGAL_NOTICES = legalNotices(FACTS);
+/** The notice in a language, from the site's facts or the ones given. */
+export const legalNotice = (locale: Locale, facts: LegalFacts = FACTS): LegalNotice => (locale === "fr" ? french(facts) : english(facts));
 
 /**
- * The notices as the shell's `~/legal-notice.txt`: written as a README is, `#` before a title and `##` before a heading, a blank
- * line before each heading.
+ * The notice in a language as the shell's `~/legal-notice.txt`: written as a README is, `#` before its title and `##` before a
+ * heading, a blank line before each heading.
  */
-export const LEGAL_FILE: TextFile = LEGAL_NOTICES.flatMap((notice, index) => [
-  ...(index ? [[]] : []),
-  [`# ${notice.title}`],
-  ...notice.sections.flatMap((section) => [[], [`## ${section.heading}`], ...section.lines]),
-]);
+export function legalFile(locale: Locale): TextFile {
+  const notice = legalNotice(locale);
+  return [[`# ${notice.title}`], ...notice.sections.flatMap((section) => [[], [`## ${section.heading}`], ...section.lines])];
+}
