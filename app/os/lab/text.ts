@@ -45,7 +45,7 @@ export const labText = texts(english, {
   // `pas`, the step of a debugger's `pas à pas`, is the same in the plural.
   halted: (steps) => `terminé, ${formatNumber(steps, "fr")} pas`,
   stopped: (steps) => `interrompu après ${formatNumber(steps, "fr")} pas`,
-  faulted: (at) => `défaut à ${at}`,
+  faulted: (at) => `erreur à l'adresse ${at}`,
   buildFailed: "échec de la compilation",
   trapped: "gero.wasm s'est arrêté",
   noModule: "impossible de charger gero.wasm",

@@ -10,7 +10,7 @@ describe("the Lab's state line", () => {
     expect(describeOutcome({ kind: "halted", steps: 1076 }, fr)).toBe("terminé, 1\u00a0076 pas");
     expect(describeOutcome({ kind: "stopped", steps: 10_000_000 }, en)).toBe("stopped after 10,000,000 steps");
     expect(describeOutcome({ kind: "faulted", ip: 0x123, steps: 9 }, en)).toBe("faulted at $0123");
-    expect(describeOutcome({ kind: "faulted", ip: 0x123, steps: 9 }, fr)).toBe("défaut à $0123");
+    expect(describeOutcome({ kind: "faulted", ip: 0x123, steps: 9 }, fr)).toBe("erreur à l'adresse $0123");
     expect(describeOutcome({ kind: "build-failed", diagnostics: [], status: 2 }, fr)).toBe("échec de la compilation");
     expect(describeOutcome({ kind: "trapped", fault: { kind: "trap", message: "unreachable" } }, fr)).toBe("gero.wasm s'est arrêté");
   });
