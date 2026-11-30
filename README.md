@@ -14,7 +14,8 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
   keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers.
 - `app/core/`: what both layouts read. `projects.ts` is the project data (every fact from the project's own repository, its
-  README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`),
+  README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`; each
+  description and picture's alt with its French beside it, `fr`, which the compiler requires),
   `studio.ts` the studio's Readme's lead and `contact.txt`, `studio-readme.ts` the Readme's rest, read with the page, `site.ts` the OS's name and the site's address, `pages.ts` every page with
   its address, title and description (the routes' meta, the prerender list and the sitemap read it), `readme.ts` the
   projects' READMEs, each a chunk of its own, loaded and parsed on first use, `contact.ts` the contact form's fields, limits and

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Screenshot } from "../../core/projects";
+import type { ScreenshotView } from "../../core/projects";
 
 /** Loads a picture the way `Picture` does (AVIF where the browser has it, WebP otherwise) in an element that is never shown, and decodes it. */
-function decoded(shot: Screenshot): { picture: HTMLPictureElement; done: Promise<void> } {
+function decoded(shot: ScreenshotView): { picture: HTMLPictureElement; done: Promise<void> } {
   const picture = document.createElement("picture");
   const source = document.createElement("source");
   source.type = "image/avif";
@@ -19,7 +19,7 @@ function decoded(shot: Screenshot): { picture: HTMLPictureElement; done: Promise
  * the browser decodes a large one. The elements are kept for as long as the viewer is mounted, so the decoded image stays in the
  * browser's cache. Returns how many neighbours are decoded (for `data-ahead`, which the e2e waits on).
  */
-export function useDecodeAhead(pictures: readonly Screenshot[], index: number): number {
+export function useDecodeAhead(pictures: readonly ScreenshotView[], index: number): number {
   const kept = useRef(new Map<number, HTMLPictureElement>());
   const [ready, setReady] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => {

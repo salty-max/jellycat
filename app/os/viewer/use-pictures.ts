@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { projectBySlug, projectIn, type Screenshot } from "../../core/projects";
+import { projectBySlug, projectIn, type ScreenshotView } from "../../core/projects";
 import { useLocale } from "../../i18n/locale";
 
 /**
@@ -9,7 +9,7 @@ import { useLocale } from "../../i18n/locale";
 export function usePictures(slug: string, start = 0) {
   const locale = useLocale();
   // The same list while the project and the language stay, so what follows it (the decode ahead) doesn't run again.
-  const pictures: readonly Screenshot[] = useMemo(() => {
+  const pictures: readonly ScreenshotView[] = useMemo(() => {
     const project = projectBySlug(slug);
     return project ? projectIn(project, locale).screenshots : [];
   }, [slug, locale]);

@@ -1,4 +1,4 @@
-import { FOLDER_NAMES, FOLDERS, PROJECTS, projectBySlug, type Project } from "./projects";
+import { FOLDER_NAMES, FOLDERS, PROJECTS, projectBySlug, projectIn, type Project } from "./projects";
 
 // "-" or an https address: an unknown link is written "-", never left empty or on http.
 const isLinkOrDash = (value: string) => value === "-" || /^https:\/\/[^\s]+$/.test(value);
@@ -57,6 +57,33 @@ test("screenshots have an extensionless path under the project's folder, a size,
       expect(Number.isInteger(shot.height) && shot.height > 0, shot.src).toBe(true);
     }
   }
+});
+
+// What VT323 draws, as app/i18n/texts.test.ts reads its character map: no U+202F, the narrow no-break space.
+const DRAWN = /^[ -~\u00a0-\u00ff\u0152\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u20ac]*$/;
+
+test("every description and alt has its French: written, not the English left there, drawn in VT323, spaced as French is", () => {
+  const pairs = PROJECTS.flatMap((project) => [
+    { at: `${project.slug}.description`, en: project.description, fr: project.fr.description },
+    ...project.screenshots.map((shot) => ({ at: shot.src, en: shot.alt, fr: shot.fr.alt })),
+  ]);
+  expect(pairs.length).toBe(PROJECTS.length + PROJECTS.reduce((count, project) => count + project.screenshots.length, 0));
+  for (const { at, en, fr } of pairs) {
+    expect(fr.trim(), at).toBe(fr);
+    expect(fr, at).not.toBe("");
+    expect(fr, at).not.toBe(en);
+    expect(fr, at).toMatch(DRAWN);
+    // A no-break space before `:`, `;`, `!` and `?`, never a plain one or none (an address's `https:` aside).
+    expect(fr.replace(/https?:\/\//g, ""), at).not.toMatch(/(?:^|[^\u00a0])[:;!?]/);
+  }
+});
+
+test("a project in a language takes that language's description and alts, and its kind's name", () => {
+  const hundo = projectBySlug("hundo")!;
+  expect(projectIn(hundo, "en")).toMatchObject({ kind: "Web app", description: hundo.description, screenshots: hundo.screenshots.map(({ alt }) => expect.objectContaining({ alt })) });
+  expect(projectIn(hundo, "fr")).toMatchObject({ kind: "Application web", description: hundo.fr.description, screenshots: hundo.screenshots.map(({ fr }) => expect.objectContaining({ alt: fr.alt })) });
+  expect(projectIn(hundo, "fr")).not.toHaveProperty("fr");
+  for (const shot of projectIn(hundo, "fr").screenshots) expect(shot).not.toHaveProperty("fr");
 });
 
 test("a project is found by its slug", () => {
