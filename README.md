@@ -26,7 +26,10 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   ([Hosting](#hosting)). `scripts/serve.mjs` and `pnpm e2e` don't run it: `e2e/contact.spec.ts` stubs it.
 - `app/content/readme/`: one README per project, `<slug>.md`, in a small Markdown subset (one `#` title, `##` headings,
   one-line paragraphs, one-level `- ` lists, code spans, links to `https://` or `/projects/<slug>`); `readme.ts` refuses
-  anything else, naming the file and line. `app/content/studio.md` is the studio Readme's rest, in the same subset without a title.
+  anything else, naming the file and line. `fr/<slug>.md` is a README's French, in the same subset, with `fr/<slug>.sha256`, the
+  hash of the English it was translated from (`shasum -a 256 app/content/readme/<slug>.md`, the hex alone): an English README
+  that changes fails `readme-fr.test.ts` until its French is read again and the hash written anew. `app/content/studio.md` is the
+  studio Readme's rest, in the same subset without a title.
 - `app/lab/`: what the Lab runs on (its window is `app/os/lab/`: the window and its picker, the editor and the output pane, a chunk
   of the desktop's loaded when it opens). `gero.ts` is the pin of the gero release (tag, version, the two assets' names and
   SHA-256s), `module.ts` the typed binding over `gero.wasm` (ported from gero-lab, its MIT notice kept), `run.ts` the run (built,

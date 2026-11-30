@@ -400,6 +400,10 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 
 - Every project has a README, 250 to 500 words: one `#` title, `##` headings, paragraphs, one-level lists, code spans and links.
   In the file system a project is a directory holding it, `~/projects/<folder>/<slug>/README`.
+- A README is read in the page's language: its French, `app/content/readme/fr/<slug>.md`, where it is written, else its English.
+  The French has the English's blocks, code spans and links in the same order, its sections are `Comment c'est construit` and
+  `Comment c'est vérifié`, and `fr/<slug>.sha256` beside it is the hash of the English it was translated from
+  (`app/core/readme-fr.test.ts` holds all three). The path stays `README` in both languages.
 - The studio's own Readme, `~/README`, is a lead (`README` in `app/core/studio.ts`: lines of text, the address a link) and a rest
   (`app/content/studio.md`, in the same subset without the title, `STUDIO_REST`). `cat` prints the lead, a blank line, then the rest
   as a README is printed; its name in `ls` pages it, as a README's does. In `browse` the right pane shows both.

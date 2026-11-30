@@ -58,8 +58,8 @@ export const Unfocused: Story = {
 
 /** `cat` prints a README as real headings, lists and code. */
 export const Cat: Story = {
-  play: async ({ canvasElement }) => {
-    await loadReadme("hundo"); // the chunk is in before the command asks for it, so the run doesn't race the network
+  play: async ({ canvasElement, globals }) => {
+    await loadReadme("hundo", storyLocale(globals)); // the chunk is in before the command asks for it, so the run doesn't race the network
     const canvas = within(canvasElement);
     await userEvent.click(input(canvas));
     await userEvent.type(input(canvas), "cat ~/projects/web/hundo/README{Enter}");
@@ -71,8 +71,8 @@ export const Cat: Story = {
 
 /** `less` pages a README full screen: the path in the border, the position, the key bar. */
 export const Pager: Story = {
-  play: async ({ canvasElement }) => {
-    await loadReadme("hundo"); // the chunk is in before the command asks for it, so the run doesn't race the network
+  play: async ({ canvasElement, globals }) => {
+    await loadReadme("hundo", storyLocale(globals)); // the chunk is in before the command asks for it, so the run doesn't race the network
     const canvas = within(canvasElement);
     await userEvent.click(input(canvas));
     await userEvent.type(input(canvas), "less ~/projects/web/hundo/README{Enter}");

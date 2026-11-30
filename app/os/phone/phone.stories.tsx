@@ -66,7 +66,7 @@ const hundo = projectBySlug("hundo")!;
 
 /** A project with pictures: facts, the pictures stacked (a desktop one the column's width, a phone one half of it), its README. */
 export const Project: Story = {
-  loaders: [async () => ({ blocks: await loadReadme("hundo") })],
+  loaders: [async ({ globals }) => ({ blocks: await loadReadme("hundo", storyLocale(globals)) })],
   render: (args, { loaded }) => (
     <PhonePage {...args}>
       <PhoneProject project={hundo} blocks={loaded.blocks} onOpenPicture={fn()} />
@@ -83,7 +83,7 @@ export const Project: Story = {
 
 /** A project with no pictures and an unknown link: `-`, and no Screenshots heading. */
 export const ProjectWithoutPictures: Story = {
-  loaders: [async () => ({ blocks: await loadReadme("keyring") })],
+  loaders: [async ({ globals }) => ({ blocks: await loadReadme("keyring", storyLocale(globals)) })],
   render: (args, { loaded }) => (
     <PhonePage {...args}>
       <PhoneProject project={projectBySlug("keyring")!} blocks={loaded.blocks} onOpenPicture={fn()} />

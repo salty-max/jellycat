@@ -59,9 +59,9 @@ export const ProjectCard: Story = {
 
 /** A project's README selected: the text in the right pane. */
 export const ReadmeText: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     // The README's chunk loads from the dev server, a wait that depends on the machine: read it in first, not after a fixed pause.
-    await loadReadme("hundo");
+    await loadReadme("hundo", storyLocale(globals));
     const canvas = await browse(canvasElement);
     await userEvent.keyboard("{Enter}");
     for (const name of ["web/", "hundo/"]) {
