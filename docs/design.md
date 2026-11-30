@@ -123,7 +123,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   Terminal's windows, and the Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for
   Projects to fit 160px under the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at
   the top margin (768x520); there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text
-  stays clear (Projects gets shorter first, and narrower so at least 88px of the Terminal shows at its left), and the Terminal sits
+  stays clear (Projects gets shorter first, and narrower so the Terminal's title shows at its left: 136px of the Terminal, its frame
+  and its title's box and 12px; on a desktop 816 to 863px wide that leaves Projects three folders to a row where it had four), the
+  Terminal is never narrower than its title bar needs (234px, `titleBarWidth`), and the Terminal sits
   behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't take the focus (so a tablet's
   keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is 640x320. A desktop that remounts keeps
   its windows.
@@ -144,7 +146,8 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 - Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 42px title bar, then the body in a 2px line of ink of its own;
   a hard 6px shadow of ink down and right. Every window's size is its body's plus the frame (`framed`, `CHROME` in `geometry.ts`), the
   mockups' bodies grown for the 28px type, and no larger than the desktop less 8px all round when it opens. The title is centred in a
-  box of its own. The window in front shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
+  box of its own; in a window too narrow to centre it beside the boxes it moves left of centre, and only when even that leaves it too
+  little room does it end in `…`. It never goes under the boxes. The window in front shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
   paper in them; a window behind has a plain bar, its title unboxed. Three boxes on the right: collapse to the title bar, zoom, close,
   30px squares in a 2px frame with their glyphs at 2×, 4px apart, so their centres are 34px apart and each is a 24px target (WCAG's
   minimum target size, Lighthouse's `target-size`); pressed, inverse video. Focused by the keyboard, the bar draws its ring around the

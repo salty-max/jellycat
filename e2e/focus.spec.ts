@@ -55,6 +55,8 @@ test.describe("the phone", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("the home page and a project page", async ({ page }) => {
+    // Some 40 stops, two screenshots each: 17 to 21s on a quiet machine, past the 30s default on a loaded one.
+    test.slow();
     await page.goto("/");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
     // The header's two, the contact's three, the five tabs (four folders and the Readme) and a card a project.

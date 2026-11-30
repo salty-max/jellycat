@@ -175,6 +175,45 @@ test("less ~/README in the Terminal brings the studio's Readme forward with its 
   await expect(text).toBeFocused();
 });
 
+// A window's title in the browser: whole (no "…"), clear of its boxes, and both its ends in view (nothing in front of them).
+async function titleShown(page: Page, name: string) {
+  return window(page, name).evaluate((frame) => {
+    const title = frame.querySelector<HTMLElement>(".window-title")!;
+    const box = title.getBoundingClientRect();
+    const boxes = frame.querySelector(".window-boxes")!.getBoundingClientRect();
+    const middle = box.y + box.height / 2;
+    return {
+      whole: title.scrollWidth <= title.clientWidth,
+      clear: box.right <= boxes.left + 0.5,
+      inView: [box.left + 3, box.right - 3].every((x) => frame.contains(document.elementFromPoint(x, middle))),
+    };
+  });
+}
+
+for (const viewport of [
+  { width: 1024, height: 768 },
+  { width: 900, height: 640 },
+  { width: 768, height: 520 },
+]) {
+  test(`the opening composition shows the Terminal's title whole (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await boot(page);
+    await expect(window(page, "Projects").getByRole("option", { name: "Web" })).toBeFocused();
+    expect(await titleShown(page, "Terminal")).toEqual({ whole: true, clear: true, inView: true });
+  });
+}
+
+test("a window at its minimum width keeps its title off its boxes, shortened with … only then", async ({ page }) => {
+  await boot(page);
+  // The folder puts the focus on its first item when it opens: wait for it, or it takes the focus back from the bar.
+  await expect(window(page, "Projects").getByRole("option", { name: "Web" })).toBeFocused();
+  const bar = window(page, "Projects").locator(".window-bar");
+  await bar.focus();
+  for (let step = 0; step < 80; step++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect.poll(async () => (await window(page, "Projects").boundingBox())!.width).toBe(220);
+  expect(await titleShown(page, "Projects")).toMatchObject({ whole: false, clear: true });
+});
+
 // The opening composition (docs/design.md Desktop): measured in the browser, so a change to the Readme's type or padding that the
 // geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here.
 for (const viewport of [

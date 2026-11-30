@@ -14,7 +14,9 @@ import {
   STUDIO_TYPE,
   studioBody,
   studioTextEnd,
+  TERMINAL_IN_VIEW,
   TITLE_BAR,
+  titleBarWidth,
   zoomRect,
   type Rect,
 } from "./geometry";
@@ -85,8 +87,8 @@ describe("opening", () => {
     expect(projects.y).toBeLessThan(readme.y + readme.h);
     expect(projects.x).toBeGreaterThan(readme.x);
     expect(projects.x + projects.w).toBeGreaterThan(readme.x + readme.w);
-    // The Terminal shows at least 88px at the left of Projects.
-    expect(projects.x - terminal.x).toBeGreaterThanOrEqual(88);
+    // The Terminal's title stays in view at the left of Projects.
+    expect(projects.x - terminal.x).toBeGreaterThanOrEqual(TERMINAL_IN_VIEW);
     expect(terminal.x).toBeLessThanOrEqual(readme.x);
     expect(terminal.y).toBeGreaterThan(readme.y + studioTextEnd(readme.type, readme.w - CHROME.w));
   });
@@ -101,6 +103,27 @@ describe("opening", () => {
     expect(terminal.y).toBeGreaterThanOrEqual(readme.y + readme.h);
   });
 
+  // Every desktop the composition takes, 768x520 and up, in 16px steps across and down to 1920x1200 (less the 46px menu bar).
+  const sizes = Array.from({ length: (1920 - 768) / 16 + 1 }, (_, i) => 768 + 16 * i).flatMap((w) =>
+    Array.from({ length: (1200 - 520) / 16 + 1 }, (_, j) => ({ w, h: 520 + 16 * j - 46 })),
+  );
+
+  it("gives the Terminal its title whole at every size: as wide as its bar needs, and its title clear of Projects", () => {
+    for (const room of sizes) {
+      const { projects, terminal } = opening(room);
+      expect(terminal.w, `${room.w}x${room.h}`).toBeGreaterThanOrEqual(titleBarWidth("Terminal"));
+      expect(projects.x - terminal.x, `${room.w}x${room.h}`).toBeGreaterThanOrEqual(TERMINAL_IN_VIEW);
+      // Behind Projects, the Terminal is exactly as wide as its title bar needs, so the bar puts the title at its left, in view.
+      if (terminal.x + terminal.w > projects.x) expect(terminal.w, `${room.w}x${room.h}`).toBe(titleBarWidth("Terminal"));
+    }
+  });
+
+  it("puts the Terminal behind Projects at 768x520, its title in view", () => {
+    const { projects, terminal } = opening(desks[3]);
+    expect(terminal).toMatchObject({ x: 8, w: titleBarWidth("Terminal") });
+    expect(projects.x).toBe(8 + TERMINAL_IN_VIEW);
+  });
+
   it("gives the smallest desktop the compact type", () => {
     expect(opening(desks[3]).readme.type).toBe("compact");
   });
@@ -110,6 +133,13 @@ describe("opening", () => {
     expect(projects.w).toBeGreaterThan(OPENING.projects.w);
     const huge = opening({ w: 3840, h: 2114 });
     expect(huge.projects.w).toBe(Math.round(OPENING.projects.w * (4 / 3)));
+  });
+});
+
+describe("a title bar", () => {
+  it("needs the frame, the title's box and the three boxes: 234px for Terminal", () => {
+    expect(titleBarWidth("Terminal")).toBe(234);
+    expect(TERMINAL_IN_VIEW).toBe(136);
   });
 });
 

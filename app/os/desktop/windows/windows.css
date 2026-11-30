@@ -36,13 +36,14 @@
 
 /* The title bar, 42px: the title centred in a box of its own, the boxes on the right. In front, seven ink stripes run across it (2px
    of ink every 5px) and the title and the boxes stand on paper in them; behind, the bar is plain paper, which is how the window in front
-   shows. */
+   shows. The right column is never narrower than the boxes: in a window too narrow to centre the title beside them, the title moves
+   left, and only when even that leaves it too little room does it end in "…". It never goes under the boxes. */
 .window-bar {
   flex: none;
   box-sizing: border-box;
   height: 42px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   touch-action: none;
   user-select: none;

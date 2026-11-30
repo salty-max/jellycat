@@ -118,6 +118,23 @@ export function studioTextEnd(type: StudioType, bodyWidth: number): number {
   return 2 + TITLE_BAR + 2 + STUDIO_INSET.h / 2 + STUDIO_TYPE[type].name + studioLines(type, bodyWidth) * STUDIO_TYPE[type].line;
 }
 
+/**
+ * The width a window needs for its title bar to show a title whole beside its boxes (windows.css): the frame's 2px line and 4px band
+ * each side, the title's 12px padding and 2px border each side round its text (VT323 at 28px, 11.2px a character), and the boxes'
+ * 104px (6px from the title, three 30px squares 4px apart). Narrower, the bar moves the title left, then ends it in "…".
+ */
+export function titleBarWidth(title: string): number {
+  return 2 * (2 + 4) + Math.ceil(title.length * 11.2) + 2 * (12 + 2) + 6 + 3 * 30 + 2 * 4;
+}
+
+/** The Terminal's title, whole in the composition at every size. */
+const TERMINAL_TITLE = "Terminal";
+/**
+ * How much of the Terminal Projects leaves in view at its left: the frame's 6px, its title's box (at the bar's left, where a window
+ * as narrow as the composition's smallest puts it), and 12px.
+ */
+export const TERMINAL_IN_VIEW = 2 + 4 + Math.ceil(TERMINAL_TITLE.length * 11.2) + 2 * (12 + 2) + 12;
+
 /** Projects' and the Terminal's sizes in the composition on a desktop of 1280x754 (a 1280x800 screen). */
 export const OPENING = {
   projects: framed(600, 280),
@@ -156,18 +173,19 @@ export function opening(desk: Size): Opening {
   // The room around the group is shared out as the mockup leaves it: a little to the left and above, the rest right and below.
   const x = Math.round(clamp((right - (readme.w * 0.66 + wanted.w)) * 0.2, MARGIN, 120));
   const tx = Math.max(MARGIN, x - 40);
-  // Projects leaves at least 88px of the Terminal in view at its left, on the narrowest desktop too.
-  const projects = { ...wanted, w: Math.max(MIN_SIZE.w, Math.min(wanted.w, right - MARGIN - tx - 88)) };
+  // Projects leaves the Terminal's title in view at its left, on the narrowest desktop too.
+  const projects = { ...wanted, w: Math.max(MIN_SIZE.w, Math.min(wanted.w, right - MARGIN - tx - TERMINAL_IN_VIEW)) };
   // Projects: from two thirds across the Readme, just under its last line; pulled back (and up, when even its minimum doesn't fit)
   // where the desktop ends.
   const px = Math.round(clamp(x + readme.w * 0.66, MARGIN, right - MARGIN - projects.w));
   const py = Math.round(clamp(top, MARGIN, desk.h - MARGIN - projects.h));
 
-  // The Terminal: under the Readme, a little further left, as wide as the room left of Projects and as tall as the room below.
+  // The Terminal: under the Readme, a little further left, as wide as the room left of Projects (and never narrower than its title
+  // bar needs, behind Projects where that room is less) and as tall as the room below.
   const below = y + readme.h + 24;
   const terminal = fit(
     { w: OPENING.terminal.w * grow, h: OPENING.terminal.h * grow },
-    { w: Math.max(MIN_SIZE.w, px - MARGIN - tx), h: Math.max(MIN_SIZE.h, desk.h - MARGIN - below) },
+    { w: Math.max(titleBarWidth(TERMINAL_TITLE), px - MARGIN - tx), h: Math.max(MIN_SIZE.h, desk.h - MARGIN - below) },
   );
   const ty = Math.max(MARGIN, Math.min(below, desk.h - MARGIN - terminal.h));
   return { readme: { x, y, ...readme, type }, projects: { x: px, y: py, ...projects }, terminal: { x: tx, y: ty, ...terminal } };
