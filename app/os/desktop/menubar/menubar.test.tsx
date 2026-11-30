@@ -1,3 +1,4 @@
+import { useLocaleChoice } from "../../../i18n/locale";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -23,10 +24,23 @@ function Bar(props: { onRestart?: () => void; onShutDown?: () => void }) {
 const item = (name: string) => screen.getByRole("menuitem", { name });
 
 describe("the menu bar", () => {
-  it("has the cat menu and the five menus, in the mockup's order", () => {
+  it("has the cat menu and the five menus, in the mockup's order, and the language's at the right", () => {
     render(<Bar />);
     const triggers = screen.getAllByRole("menuitem").map((each) => each.textContent || each.getAttribute("aria-label"));
-    expect(triggers).toEqual(["Jelly-OS", "File", "Edit", "View", "Special", "Window"]);
+    expect(triggers).toEqual(["Jelly-OS", "File", "Edit", "View", "Special", "Window", "EN"]);
+    expect(item("Language: EN")).toHaveClass("menubar-trigger-end");
+  });
+
+  it("the language menu names each language in its own words and switches to the one picked", async () => {
+    const user = userEvent.setup();
+    render(<Bar />);
+    await user.click(item("Language: EN"));
+    const english = await screen.findByRole("menuitemradio", { name: "English" });
+    expect(english).toHaveAttribute("aria-checked", "true");
+    const french = screen.getByRole("menuitemradio", { name: "Français" });
+    expect(french).toHaveAttribute("lang", "fr");
+    await user.click(french);
+    expect(useLocaleChoice.getState().chosen).toBe("fr");
   });
 
   it("the cat menu holds About and Control Panel; Control Panel opens its window", async () => {
@@ -44,7 +58,7 @@ describe("the menu bar", () => {
     render(<Bar />);
     await user.click(screen.getByRole("menuitem", { name: "Jelly-OS" }));
     await screen.findByRole("menuitem", { name: "About Jelly-OS" });
-    expect(screen.getAllByRole("menuitem").slice(6).map((each) => each.textContent)).toEqual(["About Jelly-OS", "Mentions légales", "Control Panel"]);
+    expect(screen.getAllByRole("menuitem").slice(7).map((each) => each.textContent)).toEqual(["About Jelly-OS", "Mentions légales", "Control Panel"]);
     expect(item("Mentions légales")).toHaveAttribute("lang", "fr");
     await user.click(item("Mentions légales"));
     expect(useWindows.getState().windows.legal).toMatchObject({ app: "legal", title: "Mentions légales", titleLang: "fr" });

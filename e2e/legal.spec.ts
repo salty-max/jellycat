@@ -24,9 +24,9 @@ test("the desktop: the cat menu opens the window, French then English, and Esc c
   await expect(legal).toHaveCount(0);
 });
 
-test("the desktop: /mentions-legales opens the window over Projects, and closing it goes back to /", async ({ page, isMobile }) => {
+test("the desktop: /legal-notice opens the window over Projects, and closing it goes back to /", async ({ page, isMobile }) => {
   test.skip(isMobile, "the window is the desktop's");
-  await page.goto("/mentions-legales");
+  await page.goto("/legal-notice");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
   await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
   const legal = page.getByRole("dialog", { name: "Mentions légales" });
@@ -36,12 +36,12 @@ test("the desktop: /mentions-legales opens the window over Projects, and closing
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("the desktop's Terminal: cat prints ~/mentions-legales.txt", async ({ page, isMobile }) => {
+test("the desktop's Terminal: cat prints ~/legal-notice.txt", async ({ page, isMobile }) => {
   test.skip(isMobile, "the Terminal is the desktop's");
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
   const terminal = page.getByRole("dialog", { name: "Terminal" });
-  await terminal.getByLabel("Terminal input").fill("cat mentions-legales.txt");
+  await terminal.getByLabel("Terminal input").fill("cat legal-notice.txt");
   await terminal.getByLabel("Terminal input").press("Enter");
   await expect(terminal.getByRole("log")).toContainText("# Mentions légales");
   await expect(terminal.getByRole("log")).toContainText("# Legal notice");
@@ -72,10 +72,10 @@ test("the phone: the footer links to the page, which shows the notices in the pa
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "phone");
   await page.getByRole("contentinfo").getByRole("link", { name: "Mentions légales" }).click();
-  await expect(page).toHaveURL(/\/mentions-legales$/);
+  await expect(page).toHaveURL(/\/legal-notice$/);
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Mentions légales");
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Mentions légales", "Legal notice"]);
-  await expect(main.locator(".ph-pane .ph-pt")).toHaveText("~/mentions-legales.txt");
-  await expect(page).toHaveTitle("Mentions légales · Jellycat Studio");
+  await expect(main.locator(".ph-pane .ph-pt")).toHaveText("~/legal-notice.txt");
+  await expect(page).toHaveTitle("Legal notice · Jellycat Studio");
 });

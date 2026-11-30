@@ -6,6 +6,9 @@ import { closeAllWindows } from "./actions";
 import "./menubar.css";
 import { AboutDialog, ShutDownDialog } from "./system-dialogs";
 import { OS_NAME } from "../../../core/site";
+import { commonText } from "../../../i18n/common";
+import { useLocale } from "../../../i18n/locale";
+import { useText } from "../../../i18n/text";
 import { playCue } from "../../sound/sound";
 import { useMenus, type Entry, type Host } from "./use-menus";
 
@@ -63,6 +66,7 @@ function MenuView({
   host,
   container,
   trigger,
+  end = false,
   onClosed,
 }: {
   id: string;
@@ -70,12 +74,14 @@ function MenuView({
   host: Host;
   container?: HTMLElement | null;
   trigger?: (open: boolean) => ReactNode;
+  /** At the bar's right, before the clock. */
+  end?: boolean;
   onClosed: () => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <Menu.Root onOpenChange={setOpen} onOpenChangeComplete={(isOpen) => !isOpen && onClosed()}>
-      <Menu.Trigger className="menubar-trigger" aria-label={trigger ? label : undefined}>
+      <Menu.Trigger className={end ? "menubar-trigger menubar-trigger-end" : "menubar-trigger"} aria-label={trigger ? label : undefined}>
         {trigger ? trigger(open) : label}
       </Menu.Trigger>
       <Menu.Portal container={container}>
@@ -100,8 +106,10 @@ export type SystemMenusProps = {
   onShutDown?: () => void;
 };
 
-/** The menu bar's menus (cat, File, Edit, View, Special, Window) and the dialogs they open (About, Shut Down). */
+/** The menu bar's menus (cat, File, Edit, View, Special, Window, and the language at the right) and the dialogs they open (About, Shut Down). */
 export function SystemMenus({ container, dialogContainer, onRestart, onShutDown }: SystemMenusProps) {
+  const code = useLocale().toUpperCase();
+  const t = useText(commonText);
   const [dialog, setDialog] = useState<"about" | "shutdown" | null>(null);
   // A dialog opens once the menu that picked it has closed: closing hands the focus back to the menu's trigger, and doing that after the
   // dialog took it would leave Enter with nothing to press.
@@ -133,6 +141,7 @@ export function SystemMenus({ container, dialogContainer, onRestart, onShutDown 
         {MENU_LABELS.map(([id, label]) => (
           <MenuView key={id} id={id} label={label} host={host} container={container} onClosed={flush} />
         ))}
+        <MenuView id="language" label={t.languageMenu(code)} host={host} container={container} onClosed={flush} trigger={() => code} end />
       </Menubar>
       <AboutDialog open={dialog === "about"} onOpenChange={(open) => !open && setDialog(null)} container={dialogContainer} />
       <ShutDownDialog

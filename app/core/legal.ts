@@ -1,6 +1,6 @@
 // The site's mentions légales, in French with the English beside it: what the law asks a site to show about who publishes it and who
 // hosts it, and the contact form's privacy notice with them. One set of facts below; every look draws the same notices (the
-// desktop's window, the phone's /mentions-legales page, the shell's ~/mentions-legales.txt).
+// desktop's window, the phone's /legal-notice page, the shell's ~/legal-notice.txt).
 //
 // The law, read 29 Nov 2026 (the sources are quoted in the card's notes):
 // - LCEN art. 1-1 II: a person publishing on a non-professional basis may show only the host's name and address, having given the
@@ -12,7 +12,7 @@
 // - Code de commerce R123-237: an EI's name followed by "EI"; a company registered at the RCS gives "RCS <city>" and its SIREN.
 // An address and a phone are on this page and nowhere else: not in the meta, the preview image or the README. Nothing a page
 // loads on every address imports this file (the page's name is app/core/pages.ts's `LEGAL_TITLE`): the phone loads it with the
-// /mentions-legales route alone, the desktop with its window and its shell.
+// /legal-notice route alone, the desktop with its window and its shell.
 
 import { CONTACT_EMAIL, STUDIO_NAME, type Span, type TextFile } from "./studio";
 import { PRIVACY_NOTICE, PRIVACY_NOTICE_FR } from "./privacy";
@@ -77,9 +77,15 @@ const PRIVATE_FR =
 const PRIVATE_EN =
   "This site is published by a private individual, on a non-professional basis. The host holds the publisher's identity (French law n° 2004-575 of 21 June 2004, art. 1-1 II).";
 
-/** The browser storage the site uses, the visitor's own settings (app/core/settings.ts); the CNIL exempts it from consent. */
-const STORAGE_FR = "Ce site garde dans votre navigateur les réglages que vous choisissez\u00a0: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil.";
-const STORAGE_EN = "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device.";
+/**
+ * The browser storage the site uses: the visitor's own settings (app/core/settings.ts), which stay on the device, and the language they
+ * choose (app/i18n/locale.ts), a cookie sent with each request so the edge answers in it. The CNIL exempts both from consent. The user's
+ * words, approved 30 Nov 2026 (docs/i18n-plan.md, 5).
+ */
+const STORAGE_FR =
+  "Ce site garde dans votre navigateur les réglages que vous choisissez\u00a0: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang\u00a0; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.";
+const STORAGE_EN =
+  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
 
 function french(facts: LegalFacts): LegalNotice {
   const host: TextFile = [[HOST.name], [`${HOST.street}, États-Unis`]];
@@ -164,7 +170,7 @@ export const legalNotices = (facts: LegalFacts): readonly LegalNotice[] => [fren
 export const LEGAL_NOTICES = legalNotices(FACTS);
 
 /**
- * The notices as the shell's `~/mentions-legales.txt`: written as a README is, `#` before a title and `##` before a heading, a blank
+ * The notices as the shell's `~/legal-notice.txt`: written as a README is, `#` before a title and `##` before a heading, a blank
  * line before each heading.
  */
 export const LEGAL_FILE: TextFile = LEGAL_NOTICES.flatMap((notice, index) => [

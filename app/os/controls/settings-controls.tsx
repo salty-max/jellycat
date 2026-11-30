@@ -3,6 +3,9 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useId } from "react";
 import { PHOSPHORS, useSettings, type Phosphor, type Settings } from "../../core/settings";
+import { commonText, LANGUAGE_NAMES } from "../../i18n/common";
+import { LOCALES, setLocale, useLocale, type Locale } from "../../i18n/locale";
+import { useText } from "../../i18n/text";
 import { setSound } from "../sound/sound";
 import "./controls.css";
 
@@ -91,6 +94,33 @@ export function SoundSetting() {
           On
         </label>
       </div>
+    </>
+  );
+}
+
+/**
+ * The Language setting: its dim label and the two languages as radios, each named in its own language. Two grid cells, as
+ * `PhosphorSetting`. Picking one is the switch (app/i18n/locale.ts `setLocale`): the cookie for the next load, the page redrawn in it now.
+ */
+export function LanguageSetting() {
+  const locale = useLocale();
+  const t = useText(commonText);
+  const id = useId();
+  return (
+    <>
+      <span id={id} className="ctl-label">
+        {t.language}
+      </span>
+      <RadioGroup value={locale} onValueChange={(value) => setLocale(value as Locale)} aria-labelledby={id} className="ctl-opts">
+        {LOCALES.map((name) => (
+          <label key={name} className="ctl-opt" lang={name}>
+            <Radio.Root value={name} className="ctl-box" data-radio="">
+              <Radio.Indicator />
+            </Radio.Root>
+            {LANGUAGE_NAMES[name]}
+          </label>
+        ))}
+      </RadioGroup>
     </>
   );
 }

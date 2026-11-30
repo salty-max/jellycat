@@ -274,7 +274,8 @@ test("the log holds the outcome and the status codes, never what the visitor wro
 });
 
 // Vercel compiles the function's files to ES modules that Node loads as they are, and Node resolves no relative import without
-// its extension: one missing `.js` builds, then fails on the first request (ERR_MODULE_NOT_FOUND).
+// its extension: one missing `.js` builds, then fails on the first request (ERR_MODULE_NOT_FOUND). An `import type` is erased at build,
+// so Node never loads it.
 test("every file the function loads names its relative imports with .js, and api/ holds the function alone", () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   expect(readdirSync(join(root, "api"))).toEqual(["contact.ts"]);
@@ -283,7 +284,7 @@ test("every file the function loads names its relative imports with .js, and api
     if (seen.has(file)) return;
     seen.add(file);
     const source = readFileSync(file, "utf8");
-    for (const [, specifier] of source.matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s+"([^"]+)"/gms)) {
+    for (const [, specifier] of source.matchAll(/^\s*(?:import|export)\b(?!\s+type\b)[^;]*?\bfrom\s+"([^"]+)"/gms)) {
       if (!specifier.startsWith(".")) {
         expect(specifier, `${relative(root, file)} imports a package`).toMatch(/^node:/);
         continue;

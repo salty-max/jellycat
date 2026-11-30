@@ -131,7 +131,7 @@ describe("drawImage", () => {
   }, 30_000);
 
   test("stops on a character VT323 has no glyph for, rather than drawing a fallback", async () => {
-    const page = { kind: "project", slug: "none", path: "/projects/none", title: "None · Jellycat Studio", description: "Łódź" } satisfies Page;
+    const page = { kind: "project", slug: "none", path: "/projects/none", title: "None · Jellycat Studio", description: "Łódź", locale: "en" } satisfies Page;
     await expect(drawImage(page, font)).rejects.toThrow('VT323 has no glyph for "Łź" on /projects/none');
   });
 });

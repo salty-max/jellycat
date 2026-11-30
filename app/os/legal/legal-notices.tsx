@@ -5,7 +5,7 @@ import "../readme/readme.css";
 import "./legal.css";
 
 /** The path the shell knows the notices by, set in the phone's pane border as a README's is. */
-export const LEGAL_PATH = "~/mentions-legales.txt";
+export const LEGAL_PATH = "~/legal-notice.txt";
 
 function Line({ line, linkClassName }: { line: readonly Span[]; linkClassName?: string }) {
   return (

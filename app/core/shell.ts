@@ -13,6 +13,7 @@ import {
   type FsNode,
   type FsText,
 } from "./fs";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "../i18n/locale";
 import type { Block } from "./readme";
 import { OS_NAME, OS_VERSION } from "./site";
 import { STUDIO_NAME } from "./studio";
@@ -59,6 +60,8 @@ export type Effect =
   | { kind: "browse" }
   /** `gero`: the host opens the Lab, on `program` and running it when `run`; `help` lists the programs. The host knows the programs, so it also answers a name it has none of. */
   | { kind: "gero"; action: "open" | "run" | "help"; program?: string }
+  /** `lang fr`: the host switches the site's language (app/i18n/locale.ts `setLocale`). */
+  | { kind: "lang"; locale: Locale }
   | { kind: "clear" }
   | { kind: "logout" };
 
@@ -122,11 +125,14 @@ const HELP = [
   "browse            two-pane file browser (q to quit)",
   "theme <color>     green, amber or white",
   "crt on|off        CRT effects",
+  "lang [en|fr]      the site's language",
   "clear  history  pwd  whoami  date  uname  echo  logout",
 ];
 
 interface Env {
   now: Date;
+  /** The site's language, which `lang` prints. */
+  locale?: Locale;
 }
 
 interface Out {
@@ -256,6 +262,11 @@ const COMMANDS: Record<string, Handler> = {
     const phosphor = PHOSPHORS.find((name) => name === args[0]);
     if (!phosphor) return say(out, plain("theme: use green, amber or white"));
     out.effects.push({ kind: "theme", phosphor });
+  },
+  lang: (args, out, env) => {
+    if (args.length === 0) return say(out, plain(env.locale ?? DEFAULT_LOCALE));
+    if (!isLocale(args[0])) return say(out, plain("lang: use en or fr"));
+    out.effects.push({ kind: "lang", locale: args[0] });
   },
   crt: (args, out) => {
     if (args[0] !== "on" && args[0] !== "off") return say(out, plain("crt: use on or off"));

@@ -12,10 +12,11 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 import satori from "satori";
 import sharp from "sharp";
-import { FOLDERS, FOLDER_NAMES, PROJECTS } from "../app/core/projects";
+import { FOLDERS, PROJECTS, projectIn } from "../app/core/projects";
+import { folderName } from "../app/i18n/common";
 import type { Page } from "../app/core/pages";
 import { OS_NAME, OS_VERSION, PREVIEW_IMAGE, SITE_URL, pageImagePath } from "../app/core/site";
-import { STUDIO_MAKES, STUDIO_NAME } from "../app/core/studio";
+import { STUDIO_NAME, studioMakes } from "../app/core/studio";
 import { brandSvg } from "../app/brand/art";
 
 const { width: WIDTH, height: HEIGHT } = PREVIEW_IMAGE;
@@ -51,22 +52,22 @@ export type Card = {
   address: string;
 };
 
-/** What an image says for this page. */
+/** What an image says for this page, in the page's language. */
 export function cardFor(page: Page): Card {
   const address = `${SITE_URL.replace(/^https?:\/\//, "")}${page.path === "/" ? "" : page.path}`;
   if (page.kind === "home") {
     return {
       name: page.title,
       // What the studio makes, the studio Readme's second sentence.
-      description: STUDIO_MAKES,
-      tabs: FOLDERS.map((folder) => ({ name: FOLDER_NAMES[folder], count: PROJECTS.filter((project) => project.folder === folder).length })),
+      description: studioMakes(page.locale),
+      tabs: FOLDERS.map((folder) => ({ name: folderName(folder, page.locale), count: PROJECTS.filter((project) => project.folder === folder).length })),
       address,
     };
   }
   // A page's title is "<name> · Jellycat Studio".
   const name = page.title.replace(` · ${STUDIO_NAME}`, "");
   const project = page.kind === "project" ? PROJECTS.find((candidate) => candidate.slug === page.slug) : undefined;
-  return { name, kind: project?.kind, description: page.description, address };
+  return { name, kind: project && projectIn(project, page.locale).kind, description: page.description, address };
 }
 
 /** The most characters a line of this size holds in `width` pixels. */
@@ -204,7 +205,7 @@ export async function drawImage(page: Page, font: Buffer): Promise<Buffer> {
 export async function writeImages(client: string, pages: readonly Page[]): Promise<void> {
   const font = await readFile(fileURLToPath(FONT_URL));
   for (const page of pages) {
-    const file = join(client, pageImagePath(page.path));
+    const file = join(client, pageImagePath(page.path, page.locale));
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, await drawImage(page, font));
   }

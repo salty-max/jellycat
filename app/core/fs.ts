@@ -1,4 +1,4 @@
-// The shell's file system, built from the data: `~/README`, `~/contact.txt`, `~/mentions-legales.txt` and
+// The shell's file system, built from the data: `~/README`, `~/contact.txt`, `~/legal-notice.txt` and
 // `~/projects/<folder>/<slug>/README`, a directory per project holding its README (there is no `<slug>.txt`: the card comes from
 // `open`). A path is a list of names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
 
@@ -17,7 +17,7 @@ export type FsDir = {
 };
 
 /**
- * A text file of the studio's: `README`, `contact.txt` and `mentions-legales.txt` in the home directory. The Readme has a `rest` after
+ * A text file of the studio's: `README`, `contact.txt` and `legal-notice.txt` in the home directory. The Readme has a `rest` after
  * its lines, in the README subset (app/core/studio-readme.ts): it is the studio's Readme, which `less` pages and the desktop opens in
  * its window.
  */
@@ -39,7 +39,7 @@ export function sortedChildren(parent: FsDir): FsNode[] {
 export const HOME: FsDir = dir("~", [
   { kind: "file", name: "README", content: README, rest: STUDIO_REST },
   { kind: "file", name: "contact.txt", content: CONTACT },
-  { kind: "file", name: "mentions-legales.txt", content: LEGAL_FILE },
+  { kind: "file", name: "legal-notice.txt", content: LEGAL_FILE },
   dir(
     "projects",
     FOLDERS.map((folder) =>

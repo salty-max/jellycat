@@ -2,7 +2,8 @@ import { pageByPath } from "../core/pages";
 import { loadReadme } from "../core/readme";
 import { projectBySlug } from "../core/projects";
 import { pageMeta } from "../core/site";
-import { STUDIO_NAME } from "../core/studio";
+import { currentLocale, metaLocale, requestLocale } from "../i18n/locale";
+import { notFoundMeta } from "../os/screen-text";
 import { osRoute } from "../os/os-route";
 import { usePhoneOutlet } from "../os/phone/outlet";
 import { PhoneProject } from "../os/phone/project";
@@ -10,23 +11,25 @@ import type { Route } from "./+types/project";
 
 // /projects/:slug, prerendered for each project (react-router.config.ts). A slug with no project throws a 404, which the root
 // ErrorBoundary draws as the not-found screen: that is what a browser shows when Vercel's 404.html loads at such an address.
-export async function loader({ params }: Route.LoaderArgs) {
-  const readme = loadReadme(params.slug);
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const readme = loadReadme(params.slug, requestLocale(request));
   if (!projectBySlug(params.slug) || !readme) throw new Response("Not found", { status: 404 });
   return { blocks: await readme };
 }
 
 // A move to another project's page in the browser (an `open`, back, forward) loads its README's chunk, the one the shell's `cat`
-// reads too, instead of the prerendered data. When the chunk can't be loaded the page still changes: `cat` then says so.
+// reads too, instead of the prerendered data, in the page's language (the switch revalidates, so this runs again in the new one). When
+// the chunk can't be loaded the page still changes: `cat` then says so.
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const readme = loadReadme(params.slug);
+  const readme = loadReadme(params.slug, currentLocale());
   if (!projectBySlug(params.slug) || !readme) throw new Response("Not found", { status: 404 });
   return { blocks: await readme.catch(() => null) };
 }
 
-export const meta: Route.MetaFunction = ({ params }) => {
-  const page = pageByPath(`/projects/${params.slug}`);
-  if (!page) return [{ title: `Page not found · ${STUDIO_NAME}` }, { name: "robots", content: "noindex" }];
+export const meta: Route.MetaFunction = ({ params, matches }) => {
+  const locale = metaLocale(matches);
+  const page = pageByPath(`/projects/${params.slug}`, locale);
+  if (!page) return notFoundMeta(locale);
   return pageMeta(page);
 };
 

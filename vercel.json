@@ -18,8 +18,199 @@
       },
       "continue": true
     },
-    { "handle": "hit" },
-    { "src": "/assets/(.*)", "headers": { "Cache-Control": "public, max-age=31536000, immutable" }, "continue": true },
-    { "src": "/gero/(.*)", "headers": { "Cache-Control": "public, max-age=31536000, immutable" }, "continue": true }
+    {
+      "src": "^/(?:_|%5f)(?:f|%66|%46)(?:r|%72|%52)(?:(?:/|%2f).*)?$",
+      "dest": "/_fr-is-not-an-address",
+      "status": 404
+    },
+    {
+      "src": "^/mentions-legales/?$",
+      "status": 308,
+      "headers": {
+        "Location": "/legal-notice"
+      }
+    },
+    {
+      "src": "^/$",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "en"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(projects/[a-z0-9-]+|contact|legal-notice)/?$",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "en"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(_|projects/[a-z0-9-]+|contact|legal-notice)\\.data$",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "en"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "jc-lang",
+          "value": "^fr$"
+        }
+      ],
+      "dest": "/_fr/index.html",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "src": "^/(projects/[a-z0-9-]+|contact|legal-notice)/?$",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "jc-lang",
+          "value": "^fr$"
+        }
+      ],
+      "dest": "/_fr/$1/index.html",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "src": "^/(_|projects/[a-z0-9-]+|contact|legal-notice)\\.data$",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "jc-lang",
+          "value": "^fr$"
+        }
+      ],
+      "dest": "/_fr/$1.data",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "src": "^/$",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "jc-lang"
+        }
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*fr(?:[-;,].*)?$"
+        }
+      ],
+      "dest": "/_fr/index.html",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "src": "^/(projects/[a-z0-9-]+|contact|legal-notice)/?$",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "jc-lang"
+        }
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*fr(?:[-;,].*)?$"
+        }
+      ],
+      "dest": "/_fr/$1/index.html",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "src": "^/(_|projects/[a-z0-9-]+|contact|legal-notice)\\.data$",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "jc-lang"
+        }
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*fr(?:[-;,].*)?$"
+        }
+      ],
+      "dest": "/_fr/$1.data",
+      "headers": {
+        "Vary": "Cookie, Accept-Language",
+        "Content-Language": "fr"
+      }
+    },
+    {
+      "handle": "hit"
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/gero/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "handle": "error"
+    },
+    {
+      "src": "^(?!/api(?:/|$)).*$",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "jc-lang",
+          "value": "^fr$"
+        }
+      ],
+      "status": 404,
+      "dest": "/_fr/404.html"
+    },
+    {
+      "src": "^(?!/api(?:/|$)).*$",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "jc-lang"
+        }
+      ],
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*fr(?:[-;,].*)?$"
+        }
+      ],
+      "status": 404,
+      "dest": "/_fr/404.html"
+    }
   ]
 }

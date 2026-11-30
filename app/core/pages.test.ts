@@ -1,6 +1,6 @@
 import { FACTS, HOST } from "./legal";
-import { CONTACT_PAGE, HOME_PAGE, LEGAL_PAGE, PAGES, pageByPath } from "./pages";
-import { PROJECTS } from "./projects";
+import { CONTACT_PAGE, HOME_PAGE, LEGAL_PAGE, PAGES, pageByPath, pagesFor } from "./pages";
+import { PROJECTS, projectIn } from "./projects";
 import { CONTACT_EMAIL, STUDIO_NAME } from "./studio";
 
 test("the home page comes first, at /", () => {
@@ -18,6 +18,7 @@ test("every project has its page, at its address, named and described as in the 
       path: `/projects/${project.slug}`,
       title: `${project.name} · ${STUDIO_NAME}`,
       description: project.description,
+      locale: "en",
     });
   }
   expect(PAGES.filter((page) => page.kind === "project").map((page) => page.kind === "project" && page.slug)).toEqual(
@@ -32,22 +33,40 @@ test("the contact page comes after the projects, at /contact, described by the l
     path: "/contact",
     title: `Contact · ${STUDIO_NAME}`,
     description: `A message from this page goes by email to ${CONTACT_EMAIL}.`,
+    locale: "en",
   });
 });
 
-test("the mentions légales come last, at /mentions-legales, named in French", () => {
+test("the mentions légales come last, at /legal-notice, named in each language's own words", () => {
   expect(PAGES.at(-1)).toBe(LEGAL_PAGE);
-  expect(pageByPath("/mentions-legales")).toEqual({
+  expect(pageByPath("/legal-notice")).toEqual({
     kind: "legal",
-    path: "/mentions-legales",
+    path: "/legal-notice",
+    title: `Legal notice · ${STUDIO_NAME}`,
+    description: "Legal notice for jellycat.fr: the publisher, the host and personal data.",
+    locale: "en",
+  });
+  expect(pageByPath("/legal-notice", "fr")).toEqual({
+    kind: "legal",
+    path: "/legal-notice",
     title: `Mentions légales · ${STUDIO_NAME}`,
     description: "Mentions légales de jellycat.fr\u00a0: l'éditeur, l'hébergeur et les données personnelles.",
+    locale: "fr",
   });
+});
+
+test("each language has every page, at the same address, in the same order, with its own title and description", () => {
+  const fr = pagesFor("fr");
+  expect(fr.map((page) => page.path)).toEqual(PAGES.map((page) => page.path));
+  for (const page of fr) expect(page.locale).toBe("fr");
+  expect(pageByPath("/", "fr")?.description).toMatch(/^Le portfolio de Max\u00a0: /);
+  expect(pageByPath("/contact", "fr")?.description).toBe(`Un message depuis cette page part par e-mail à ${CONTACT_EMAIL}.`);
+  for (const project of PROJECTS) expect(pageByPath(`/projects/${project.slug}`, "fr")?.description).toBe(projectIn(project, "fr").description);
 });
 
 test("no page's title or description holds the publisher's address or phone, or the host's address", () => {
   const facts = "address" in FACTS ? [FACTS.address, FACTS.phone] : [];
-  for (const page of PAGES) {
+  for (const page of [...PAGES, ...pagesFor("fr")]) {
     for (const fact of [...facts, HOST.street]) {
       expect(page.title, page.path).not.toContain(fact);
       expect(page.description, page.path).not.toContain(fact);
@@ -62,7 +81,7 @@ test("paths are unique and start at the root", () => {
 });
 
 test("every page has a title and a description, neither empty nor padded", () => {
-  for (const page of PAGES) {
+  for (const page of [...PAGES, ...pagesFor("fr")]) {
     for (const text of [page.title, page.description]) {
       expect(text, page.path).not.toBe("");
       expect(text.trim(), page.path).toBe(text);

@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE } from "../i18n/locale";
 import { FACTS, HOST, LEGAL_FILE, LEGAL_NOTICES, legalNotices, type BusinessFacts, type LegalNotice } from "./legal";
 import { LEGAL_TITLE } from "./pages";
 import { PRIVACY_NOTICE, PRIVACY_NOTICE_FR } from "./privacy";
@@ -8,8 +9,10 @@ const NBSP = "\u00a0";
 /** A notice as headings and their lines in plain text, a link as its words. */
 const outline = (notice: LegalNotice) => notice.sections.map((section) => [section.heading, ...section.lines.map((line) => plainText([line]))]);
 
-const STORAGE_FR = `Ce site garde dans votre navigateur les réglages que vous choisissez${NBSP}: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil.`;
-const STORAGE_EN = "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device.";
+// The user's approved words, 30 Nov 2026 (docs/i18n-plan.md, 5): the settings, and the language's cookie.
+const STORAGE_FR = `Ce site garde dans votre navigateur les réglages que vous choisissez${NBSP}: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang${NBSP}; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.`;
+const STORAGE_EN =
+  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
 
 /** The day the EI is registered: the shape the facts take then, with made-up values. */
 const ei: BusinessFacts = { publisher: { kind: "ei", name: "A Name" }, register: { kind: "rne" }, address: "1 rue X", phone: "00", siren: "123", vat: null };
@@ -124,9 +127,14 @@ test("the host is Vercel as its own pages name it, its phone `-` as Vercel publi
   expect(HOST).toEqual({ name: "Vercel Inc.", street: "440 N Barranca Ave #4133, Covina, CA 91723", phone: "-" });
 });
 
-test("the storage line names the settings alone: the site keeps nothing else in the browser", () => {
-  const text = LEGAL_NOTICES.map((notice) => plainText(notice.sections.at(-1)!.lines)).join("\n");
-  expect(text).not.toMatch(/boot|démarrage|session|cookie/i);
+test("the storage line names the settings and the language's cookie: the site keeps nothing else in the browser", () => {
+  const lines = LEGAL_NOTICES.map((notice) => plainText([notice.sections.at(-1)!.lines.at(-1)!]));
+  expect(lines).toEqual([STORAGE_FR, STORAGE_EN]);
+  for (const line of lines) {
+    expect(line).not.toMatch(/boot|démarrage|session/i);
+    expect(line).toMatch(/cookie/i);
+    expect(line).toContain(LOCALE_COOKIE);
+  }
 });
 
 test("no em dash or en dash, and every French colon after a no-break space", () => {
@@ -135,7 +143,7 @@ test("no em dash or en dash, and every French colon after a no-break space", () 
   for (const notice of [LEGAL_NOTICES[0], legalNotices(ei)[0]]) expect(plainText(notice.sections.flatMap((section) => section.lines))).not.toMatch(/[^\u00a0]:/);
 });
 
-test("~/mentions-legales.txt is the notices written as a README: `#` titles, `##` headings, a blank line before each", () => {
+test("~/legal-notice.txt is the notices written as a README: `#` titles, `##` headings, a blank line before each", () => {
   const lines = LEGAL_FILE.map((line) => plainText([line]));
   expect(lines.slice(0, 4)).toEqual(["# Mentions légales", "", "## Éditeur", plainText([LEGAL_NOTICES[0].sections[0].lines[0]])]);
   expect(lines.filter((line) => line.startsWith("#"))).toEqual([

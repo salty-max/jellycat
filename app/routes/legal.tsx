@@ -1,12 +1,13 @@
 import { pageByPath } from "../core/pages";
 import { pageMeta } from "../core/site";
+import { metaLocale } from "../i18n/locale";
 import { PhoneLegal } from "../os/legal/legal-page";
 import { osRoute } from "../os/os-route";
 import type { Route } from "./+types/legal";
 
-// /mentions-legales, prerendered (app/core/pages.ts lists it). The desktop opens the Mentions légales window over Projects at this
+// /legal-notice, prerendered (app/core/pages.ts lists it). The desktop opens the Mentions légales window over Projects at this
 // address, as /contact opens Contact; closing it goes back to `/`.
-export const meta: Route.MetaFunction = () => pageMeta(pageByPath("/mentions-legales")!);
+export const meta: Route.MetaFunction = ({ matches }) => pageMeta(pageByPath("/legal-notice", metaLocale(matches))!);
 
 // The root draws the OS on this page (app/os/layout.tsx).
 export const handle = osRoute("legal");

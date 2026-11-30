@@ -9,7 +9,7 @@ const words = (lines: readonly Line[]) => lines.map((l) => l.map((s) => ("text" 
 const at = (...cwd: string[]): Session => ({ cwd, history: [] });
 
 test("the commands, in the order Tab lists them", () => {
-  expect(COMMAND_NAMES).toEqual(["help", "ls", "cd", "pwd", "cat", "less", "more", "open", "view", "gero", "tree", "browse", "theme", "crt", "clear", "history", "whoami", "date", "uname", "echo", "logout", "exit"]);
+  expect(COMMAND_NAMES).toEqual(["help", "ls", "cd", "pwd", "cat", "less", "more", "open", "view", "gero", "tree", "browse", "theme", "lang", "crt", "clear", "history", "whoami", "date", "uname", "echo", "logout", "exit"]);
 });
 
 test("the prompt, the banner and the welcome", () => {
@@ -42,9 +42,9 @@ test("help lists the commands, view included", () => {
 });
 
 test("ls lists directories first, project names as links", () => {
-  expect(words(go("ls").lines)).toEqual(["projects/  contact.txt  mentions-legales.txt  README"]);
+  expect(words(go("ls").lines)).toEqual(["projects/  contact.txt  legal-notice.txt  README"]);
   const home = go("ls").lines[0];
-  expect(home.map((s) => ("text" in s ? s.text : ""))).toEqual(["projects/", "  ", "contact.txt", "  ", "mentions-legales.txt", "  ", "README"]);
+  expect(home.map((s) => ("text" in s ? s.text : ""))).toEqual(["projects/", "  ", "contact.txt", "  ", "legal-notice.txt", "  ", "README"]);
   expect(home[0]).toEqual({ kind: "command", text: "projects/", command: "cd projects && ls" });
   // The studio's Readme is paged, as a project's README is; contact.txt is printed.
   expect(home[2]).toEqual({ kind: "command", text: "contact.txt", command: "cat contact.txt" });
@@ -258,4 +258,13 @@ test("run does not change the session it is given", () => {
   go("cd web && whoami", session);
   expect(session.cwd).toEqual(["projects"]);
   expect(session.history).toEqual(["ls"]);
+});
+
+test("lang prints the site's language and switches it to en or fr, and refuses anything else", () => {
+  expect(words(run("lang", newSession(), { now: new Date(), locale: "fr" }).lines)).toEqual(["fr"]);
+  expect(words(go("lang").lines)).toEqual(["en"]);
+  expect(go("lang fr").effects).toEqual([{ kind: "lang", locale: "fr" }]);
+  expect(go("lang en").effects).toEqual([{ kind: "lang", locale: "en" }]);
+  expect(words(go("lang de").lines)).toEqual(["lang: use en or fr"]);
+  expect(go("lang de").effects).toEqual([]);
 });

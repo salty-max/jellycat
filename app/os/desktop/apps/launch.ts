@@ -43,7 +43,7 @@ export function openStudioReadme() {
   const body = studioBody("large", Math.max(0, useWindows.getState().desk.w - ICON_COLUMN - 2 * 8 - CHROME.w));
   open({ app: "readme", title: "Readme", size: framed(body.w, body.h), props: { focusOnOpen: true } });
 }
-export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(560, 196) });
+export const openControlPanel = () => open({ app: "panel", title: "Control Panel", size: framed(560, 240) });
 export const openTerminal = () => open({ app: "terminal", title: "Terminal", size: framed(640, 320) });
 /**
  * Opens or raises the Lab. With a program (`gero run`), the window picks it, and runs it when `run` says so, however open it is.
@@ -58,7 +58,7 @@ export function openLab(request?: { program: string; run: boolean }) {
 /** The Contact window: the form. `/contact` opens it too (page-windows.ts). */
 export const openContact = () => open({ id: ids.contact, app: "contact", title: "Contact", size: framed(540, 440) });
 
-/** The Mentions légales window, a text window the size of a project's Readme's. `/mentions-legales` opens it too (page-windows.ts). */
+/** The Mentions légales window, a text window the size of a project's Readme's. `/legal-notice` opens it too (page-windows.ts). */
 export const openLegal = () => open({ id: ids.legal, app: "legal", title: LEGAL_TITLE, titleLang: "fr", size: framed(700, 520) });
 
 /**

@@ -444,7 +444,7 @@ describe("the Mentions légales window", () => {
     expect(opened).toEqual([]);
   });
 
-  it("opens over Projects for the /mentions-legales address, and tells the host when it is closed", async () => {
+  it("opens over Projects for the /legal-notice address, and tells the host when it is closed", async () => {
     const closed: string[] = [];
     render(<Desktop route={legalPage} onClosePage={(id) => closed.push(id)} />);
     expect(await win("Projects")).toBeInTheDocument();

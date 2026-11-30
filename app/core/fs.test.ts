@@ -1,8 +1,8 @@
 import { absolutePath, findProject, fileText, homePath, nodeAt, readmePath, resolve, sortedChildren, HOME } from "./fs";
 import { FOLDERS, PROJECTS } from "./projects";
 
-test("home holds README, contact.txt, mentions-legales.txt and projects", () => {
-  expect(sortedChildren(HOME).map((n) => n.name)).toEqual(["projects", "contact.txt", "mentions-legales.txt", "README"]);
+test("home holds README, contact.txt, legal-notice.txt and projects", () => {
+  expect(sortedChildren(HOME).map((n) => n.name)).toEqual(["projects", "contact.txt", "legal-notice.txt", "README"]);
 });
 
 test("projects holds the four folders, sorted", () => {

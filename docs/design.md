@@ -99,7 +99,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 ## Desktop
 
 - A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, Mentions légales, Control Panel), File, Edit, View, Special,
-  Window, and the clock on the right (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). An item that can't act
+  Window, and on the right the language menu and the clock (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). The
+  language menu's title is the page's language as a code, `EN` or `FR` (named `Language: EN`, `Langue : FR`), and its drop is the two
+  languages as radio items, each named in its own words with its `lang`: `English`, `Français` (see Languages). An item that can't act
   now is shown in the dim ink, not hidden.
   - The cat menu: About (a dialog naming the OS, its version and the studio), Mentions légales (their window, see Mentions légales)
     and Control Panel. File: Open and Get Info (the selected
@@ -138,9 +140,9 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
   leaves the focus to Projects; opened from its icon (in the large type) or by `less ~/README` in the Terminal it takes it. Esc closes
   it.
-- The Control Panel window's body is 560×196: four rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
-  apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern) and Sound (one checkbox, `On`). Phosphor,
-  Effects and Sound are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
+- The Control Panel window's body is 560×240: five rows on a two-column grid (a 112px label in the dim ink, then the controls), 44px
+  apart: Phosphor (radios), Effects (Scanlines, Glow, Flicker), Desktop (Dither pattern), Sound (one checkbox, `On`) and Language
+  (radios, `English` and `Français`, each in its own `lang`). Phosphor, Effects, Sound and Language are the controls the phone's sheet shares (`app/os/controls/settings-controls.tsx`); the dither is the desktop's
   own. On the desktop a box is a 14px square in a 2px frame of ink, filled inside when checked; a radio is a pixel circle (a 2px ring of
   ink, a 6px dot), whose focus ring goes around its label, the circle being clipped. The phone's sheet keeps its own look.
 - Windows are paper. The frame: a 2px line of ink, a 4px band of paper, a 42px title bar, then the body in a 2px line of ink of its own;
@@ -250,7 +252,9 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 - A column at most 640px wide, centred, with a 16px gutter: a phone sideways or a small tablet gets a centred column, and the header's
   content lines up with it.
 - The header, on every page: the desktop's menu bar, sticky, 44px tall with a 1px rule under it. On the left the cat at 2× and
-  `Jellycat Studio`, a link home; on the right the Control Panel's button (see Icons). Both are 44px targets.
+  `Jellycat Studio`, a link home; on the right the language switch, the other language's name in its own words (`Français` on an
+  English page, `English` on a French one, with its `lang`), then the Control Panel's button (see Icons). All are 44px targets; the switch
+  is inverse video while pressed.
 - The home page: `Jellycat Studio` as the `h1` (40px), the studio Readme's lead as one paragraph (its name and its contact line left
   out), and `contact.txt`'s three rows (Email, GitHub, LinkedIn) as a dim label and an underlined link. Then the folders and the
   Readme as tabs that jump to each, in a navigation labelled `On this page` (`Web 4`, `Addons 11`, `Engines 1`, `Tools 3`, `Readme`: a
@@ -282,10 +286,10 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 - Previous and Next: the neighbouring projects in the data's order, two framed buttons (1px, the hard 3px shadow, 56px tall at
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
 - The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and `Mentions légales` on the right, an underlined link in
-  the dim tone to `/mentions-legales`, under a 1px rule.
+  the dim tone to `/legal-notice`, under a 1px rule.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
   1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel`, and a close box: the desktop's glyph in a dark square, a 44×32
-  target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker) and Sound (`On`) in 44px rows;
+  target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker), Sound (`On`) and Language (`English`, `Français`) in 44px rows;
   the Dither pattern is left out, a phone has no desktop. It is a modal dialog: a 1-bit dither dims the page behind it, and a tap on
   that, Esc, Android's back gesture or the close box closes it; focus goes to the checked phosphor (a frame after it opens, once the
   radio group knows its radios, so the arrows move from the first press) and comes back to the header's button, iOS included,
@@ -523,7 +527,7 @@ are `app/core/legal.ts`'s, from one set of facts:
   as Vercel publishes none.
 - The personal data: the privacy notice from `app/core/privacy.ts` (the English approved, its French translated from the same
   constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone.
-- French first, the English after it, each in its own `lang` (the root stays `en`); the page's name, `Mentions légales`, carries
+- French first, the English after it, each in its own `lang` (until wave 3b of [i18n-plan.md](i18n-plan.md) gives each language its notice alone); the page's name, `Mentions légales`, carries
   `lang="fr"` wherever it shows (the menu item, Jelly HD's item, the window's title, the footer's link, the `h1`). Drawn as a README is (see Readme): each notice's
   title an `h2` with its `#`, its headings `h3` with their `##`, the marks dim; a heading's lines follow it one under the other, with
   no blank line between them; the English a blank line under the French. The e-mail is a mailto link.
@@ -532,13 +536,29 @@ are `app/core/legal.ts`'s, from one set of facts:
   notices (the page's name is `pages.ts`'s): the phone fetches them with the page, the desktop with its window and its shell.
 - Desktop: the cat menu's `Mentions légales`, under About, and the item of that name in Jelly HD (the doc icon, `Text`, after Readme)
   open the window `Mentions légales`, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
-  the text takes the focus and Esc closes it. The address `/mentions-legales` opens it over Projects, as `/contact` opens Contact;
+  the text takes the focus and Esc closes it. The address `/legal-notice` opens it over Projects, as `/contact` opens Contact;
   closing the window the address names goes back to `/`, one opened from the menu or Jelly HD leaves the address as it is.
-- Shell: `~/mentions-legales.txt`, the notices written as a README (`#` titles, `##` headings, a blank line before each); `cat`
+- Shell: `~/legal-notice.txt`, the notices written as a README (`#` titles, `##` headings, a blank line before each); `cat`
   prints it, `less` pages it, `browse` shows it.
-- Phone: the footer's link on every page. The `/mentions-legales` page: `Mentions légales` as the `h1`, then the notices in the
-  shell's double-bordered pane, `~/mentions-legales.txt` set in its top border and hidden from screen readers, as a project's page
+- Phone: the footer's link on every page. The `/legal-notice` page: `Mentions légales` as the `h1`, then the notices in the
+  shell's double-bordered pane, `~/legal-notice.txt` set in its top border and hidden from screen readers, as a project's page
   shows its README. Prerendered, in the sitemap, with a preview image like every page.
+
+## Languages
+
+The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decisions and the waves that translate it).
+
+- One address per page, its English path, served in the visitor's language: the `jc-lang` cookie, else the browser's first language,
+  else English, decided at Vercel's edge (`vercel.json`'s routes) between the English prerender and the French one under `_fr/`. A
+  French visitor never sees English first; the canonical is the one address; `<html lang>` and `og:locale` follow the language.
+  `/mentions-legales` redirects to `/legal-notice`.
+- The switch is in four places and does one thing, `setLocale`: it writes the cookie (a year), and the page draws itself again in the
+  other language, on the same address, its windows where they were. The menu bar's language menu and the Control Panel's Language
+  row on the desktop; the header's button and the sheet's Language row on the phone; `lang`, `lang en` and `lang fr` in the shell.
+  Each language is named in its own words, with its `lang`, wherever the switch shows it.
+- Words several surfaces say are `app/i18n/common.ts`'s; a surface's own words are a `text.ts` beside it, English and French with the
+  same keys. The shell's paths, commands and arguments are names and stay English, as the addresses do; what a command prints is
+  translated. VT323 has no narrow no-break space: French numbers group with a no-break space (`app/i18n/format.ts`).
 
 ## Keyboard and motion
 

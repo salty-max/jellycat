@@ -1,10 +1,11 @@
-import { HOME_PAGE } from "../core/pages";
+import { pageByPath } from "../core/pages";
+import { metaLocale } from "../i18n/locale";
 import { pageMeta } from "../core/site";
 import { osRoute } from "../os/os-route";
 import { PhoneHome } from "../os/phone/home";
 import type { Route } from "./+types/home";
 
-export const meta: Route.MetaFunction = () => pageMeta(HOME_PAGE);
+export const meta: Route.MetaFunction = ({ matches }) => pageMeta(pageByPath("/", metaLocale(matches))!);
 
 // The root draws the OS on this page (app/os/layout.tsx): the desktop with Projects open, or the phone's page.
 export const handle = osRoute("home");

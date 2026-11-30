@@ -78,6 +78,22 @@
   align-items: center;
   justify-content: center;
 }
+/* The language switch: the other language's name in a 44px target, at the right before the Control Panel's button. Pressed, inverse
+   video. */
+.ph .ph-lang {
+  margin-left: auto;
+  height: 44px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+}
+.ph .ph-lang + .ph-cpb {
+  margin-left: 0;
+}
+.ph .ph-lang:active {
+  background: var(--phosphor-fg);
+  color: var(--phosphor-bg);
+}
 .ph .ph-cpb:active,
 .ph .ph-cpb[aria-expanded="true"] {
   background: var(--phosphor-fg);

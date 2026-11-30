@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { complete, historyStep } from "../../core/complete";
 import { homePath } from "../../core/fs";
 import { useSettings } from "../../core/settings";
+import { setLocale, useLocale } from "../../i18n/locale";
 import { banner, lastLogin, newSession, prompt, run, welcome, type Effect, type Line, type PageSource, type Session } from "../../core/shell";
 import { ShellContext } from "./context";
 import type { FullScreenApi, FullScreenSlot, FullScreenView, KeyHandler } from "./full-screen";
@@ -75,6 +76,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   const [loginRun, setLoginRun] = useState(0);
   const [clock, setClock] = useState("");
   const set = useSettings((state) => state.set);
+  const locale = useLocale();
 
   const input = useRef<HTMLInputElement>(null);
   const terminal = useRef<HTMLDivElement>(null);
@@ -176,6 +178,8 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
     switch (effect.kind) {
       case "theme":
         return set("phosphor", effect.phosphor);
+      case "lang":
+        return setLocale(effect.locale);
       case "crt":
         set("scanlines", effect.on);
         return set("glow", effect.on);
@@ -204,7 +208,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   };
 
   const exec = (line: string) => {
-    const result = run(line, session, { now: new Date() });
+    const result = run(line, session, { now: new Date(), locale });
     const cleared = result.effects.some((effect) => effect.kind === "clear");
     if (cleared) generation.current++;
     // `clear` empties the log first, the echo of its own line included.

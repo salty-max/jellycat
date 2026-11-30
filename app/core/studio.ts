@@ -1,6 +1,8 @@
 // The studio's own files: the Readme (the desktop's Readme window, `~/README` in the shell, the phone's home page) and `~/contact.txt`.
 // Every fact on them comes from the user's CV or from a project's repository (docs/design.md Words).
 
+import type { Locale } from "../i18n/locale.js";
+
 /** A stretch of a line: plain text, or a link (`mailto:` or `https:`) the OS renders as one. */
 export type Span = string | { text: string; href: string };
 
@@ -34,8 +36,17 @@ export const README: TextFile = [
   ["Contact: ", email],
 ];
 
+/** The lead in French, which wave 3b of docs/i18n-plan.md writes; until then the English stands in. */
+const README_FR: TextFile | undefined = undefined;
+
+/** The Readme's lead in a language. */
+export const studioReadme = (locale: Locale): TextFile => (locale === "fr" && README_FR) || README;
+
 /** What Max builds, the lead's second sentence in one line: the home page's link preview says it (scripts/og.ts). */
-export const STUDIO_MAKES = plainText(README.slice(3, 5)).replaceAll("\n", " ");
+export const studioMakes = (locale: Locale) => plainText(studioReadme(locale).slice(3, 5)).replaceAll("\n", " ");
+
+/** `studioMakes` in English. */
+export const STUDIO_MAKES = studioMakes("en");
 
 const address = (url: string): Span => ({ text: url.replace(/^https:\/\/(www\.)?/, ""), href: url });
 

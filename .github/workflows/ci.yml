@@ -69,10 +69,11 @@ jobs:
           path: test-results
           retention-days: 14
 
-  # Lighthouse on the production build: the phone's preset held to lighthouserc.json, the desktop's to lighthouserc.desktop.json.
+  # Lighthouse on the production build: the phone's preset held to lighthouserc.json, the desktop's to lighthouserc.desktop.json, and
+  # both again on the French pages (lighthouserc*.fr.json, on scripts/french-dist.mjs's copy of the build: docs/i18n-plan.md).
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -94,6 +95,10 @@ jobs:
       # not when the build did)
       - run: pnpm lighthouse:desktop --collect.settings.chromeFlags=--no-sandbox
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: pnpm lighthouse:fr --collect.settings.chromeFlags=--no-sandbox
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - run: pnpm lighthouse:desktop:fr --collect.settings.chromeFlags=--no-sandbox
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -101,6 +106,8 @@ jobs:
           path: |
             .cache/lighthouse
             .cache/lighthouse-desktop
+            .cache/lighthouse-fr
+            .cache/lighthouse-desktop-fr
           # (.cache is a hidden folder, which upload-artifact leaves out unless told)
           include-hidden-files: true
           retention-days: 14

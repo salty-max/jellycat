@@ -3,6 +3,7 @@
 // `less` and `more`, the desktop's README window and the project page all render. Anything outside the subset is an
 // error, so a README can't hold something no layout draws.
 
+import type { Locale } from "../i18n/locale";
 import { projectBySlug } from "./projects";
 
 /** A stretch of a line: text, a code span, a link to a site, or a link to another project on this one. */
@@ -160,10 +161,17 @@ export function readmeText(blocks: readonly Block[]): string {
 // visitor reads one at a time. readme.test.ts parses every file, so a README outside the subset fails the check.
 const FILES = import.meta.glob<string>("../content/readme/*.md", { query: "?raw", import: "default" });
 
+// The French READMEs, `app/content/readme/fr/<slug>.md` (docs/i18n-plan.md, 3): a project with none yet is read in English.
+const FILES_FR = import.meta.glob<string>("../content/readme/fr/*.md", { query: "?raw", import: "default" });
+
 /** A README's slug from its path, `…/readme/<slug>.md`. */
 export const slugOf = (path: string) => path.slice(path.lastIndexOf("/") + 1, -".md".length);
 
 const LOADERS = new Map(Object.entries(FILES).map(([path, load]) => [slugOf(path), load]));
+const LOADERS_FR = new Map(Object.entries(FILES_FR).map(([path, load]) => [slugOf(path), load]));
+
+/** The slugs whose README has its French. */
+export const README_SLUGS_FR: readonly string[] = [...LOADERS_FR.keys()];
 
 /** The slugs that have a README: every project's, as readme.test.ts holds. */
 export const README_SLUGS: readonly string[] = [...LOADERS.keys()];
@@ -171,22 +179,25 @@ export const README_SLUGS: readonly string[] = [...LOADERS.keys()];
 const loaded = new Map<string, Promise<readonly Block[]>>();
 
 /**
- * The project's README, loaded and parsed on first use, or `undefined` for a slug without one. The same slug always
- * gets the same promise, so React's `use()` can read it and a page's loader can await it before the first render.
+ * The project's README in a language, loaded and parsed on first use, or `undefined` for a slug without one: the French where it is
+ * written, else the English. The same slug and language always get the same promise, so React's `use()` can read it and a page's
+ * loader can await it before the first render.
  */
-export function loadReadme(slug: string): Promise<readonly Block[]> | undefined {
-  const load = LOADERS.get(slug);
+export function loadReadme(slug: string, locale: Locale = "en"): Promise<readonly Block[]> | undefined {
+  const french = locale === "fr" && LOADERS_FR.get(slug);
+  const load = french || LOADERS.get(slug);
   if (!load) return undefined;
-  let blocks = loaded.get(slug);
+  const key = `${french ? "fr" : "en"}:${slug}`;
+  let blocks = loaded.get(key);
   if (!blocks) {
     blocks = load()
-      .then((source) => parseReadme(source, `app/content/readme/${slug}.md`))
+      .then((source) => parseReadme(source, `app/content/readme/${french ? "fr/" : ""}${slug}.md`))
       .catch((error: unknown) => {
         // A chunk that failed to load (the network, or a deploy that replaced it) is tried again on the next read.
-        loaded.delete(slug);
+        loaded.delete(key);
         throw error;
       });
-    loaded.set(slug, blocks);
+    loaded.set(key, blocks);
   }
   return blocks;
 }

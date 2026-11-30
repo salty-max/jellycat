@@ -104,7 +104,7 @@ test.describe("on a phone", () => {
     // The footer: the OS's name, and the link to the mentions légales.
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByText("Jelly-OS 1.0")).toBeVisible();
-    await expect(footer.getByRole("link", { name: "Mentions légales" })).toHaveAttribute("href", "/mentions-legales");
+    await expect(footer.getByRole("link", { name: "Mentions légales" })).toHaveAttribute("href", "/legal-notice");
   });
 
   test("every project page: the name, the facts and the README's headings", async ({ page }) => {

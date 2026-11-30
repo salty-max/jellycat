@@ -9,7 +9,7 @@ test("several commands fill in what they share, then list", () => {
   expect(complete("c", [])).toEqual({ line: "c", options: ["cd", "cat", "crt", "clear"] });
   expect(complete("hi", [])).toEqual({ line: "history ", options: [] });
   expect(complete("cl", [])).toEqual({ line: "clear ", options: [] });
-  expect(complete("l", [])).toEqual({ line: "l", options: ["ls", "less", "logout"] });
+  expect(complete("l", [])).toEqual({ line: "l", options: ["ls", "less", "lang", "logout"] });
   expect(complete("lo", [])).toEqual({ line: "logout ", options: [] });
 });
 
@@ -33,12 +33,12 @@ test("a path is read from the current directory", () => {
 
 test("several names with nothing more in common are listed by name", () => {
   expect(complete("ls projects/", [])).toEqual({ line: "ls projects/", options: ["addons/", "engines/", "tools/", "web/"] });
-  expect(complete("ls ", [])).toEqual({ line: "ls ", options: ["projects/", "contact.txt", "mentions-legales.txt", "README"] });
+  expect(complete("ls ", [])).toEqual({ line: "ls ", options: ["projects/", "contact.txt", "legal-notice.txt", "README"] });
 });
 
 test("a shared start is filled in", () => {
   expect(complete("ls projects/web/f", [])).toEqual({ line: "ls projects/web/farseer/", options: [] });
-  expect(complete("open ", [])).toEqual({ line: "open ", options: ["projects/", "contact.txt", "mentions-legales.txt", "README"] });
+  expect(complete("open ", [])).toEqual({ line: "open ", options: ["projects/", "contact.txt", "legal-notice.txt", "README"] });
 });
 
 test("a path completes from ~ and from ..", () => {

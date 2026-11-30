@@ -16,6 +16,8 @@
     "build-storybook": "storybook build",
     "lighthouse": "lhci autorun",
     "lighthouse:desktop": "lhci autorun --config=lighthouserc.desktop.json",
+    "lighthouse:fr": "node scripts/french-dist.mjs && lhci autorun --config=lighthouserc.fr.json",
+    "lighthouse:desktop:fr": "node scripts/french-dist.mjs && lhci autorun --config=lighthouserc.desktop.fr.json",
     "check": "pnpm gero && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

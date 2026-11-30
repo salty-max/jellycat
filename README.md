@@ -9,7 +9,10 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   page under 768x520, the desktop from there, held while a text field has the focus), `routes.ts` the routes, `routes/` one
   module per route, `os/` the OS's parts (`os/phone/` the phone's page and its two dialogs, the viewer and the Control Panel's
   sheet; `os/boot/` the boot animation; `os/desktop/` the desktop, whose Terminal is the shell, `os/shell/`; `os/contact/` the contact form, one component in
-  the Contact window and on the `/contact` page; `os/legal/` the mentions légales, their window and the `/mentions-legales` page), `app.css` Tailwind and the phosphor tokens.
+  the Contact window and on the `/contact` page; `os/legal/` the mentions légales, their window and the `/legal-notice` page), `app.css` Tailwind and the phosphor tokens.
+- `app/i18n/`: the two languages ([docs/i18n-plan.md](docs/i18n-plan.md)). `locale.ts` is how a page gets one (the root loader's,
+  from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
+  keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers.
 - `app/core/`: what both layouts read. `projects.ts` is the project data (every fact from the project's own repository, its
   README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`),
   `studio.ts` the studio's Readme's lead and `contact.txt`, `studio-readme.ts` the Readme's rest, read with the page, `site.ts` the OS's name and the site's address, `pages.ts` every page with
@@ -68,7 +71,7 @@ pnpm check
 
 `pnpm check` runs lint, typecheck, the tests and the build, as CI's first job does. The tests are Vitest projects: `unit` (jsdom)
 and `stories:green`, `stories:amber` and `stories:white`, which run every story headless in the system Chrome, once per phosphor,
-with axe failing the run on a violation. The others:
+and `stories:fr`, every story once more in French on the green phosphor, with axe failing the run on a violation. The others:
 
 - `pnpm e2e`: builds, serves `build/client` on port 4173 (`scripts/serve.mjs`), and runs Playwright on a desktop and a phone
   viewport in the system Chrome. It serves on 127.0.0.1 and only tests that server, never whatever else answers on port 4173
@@ -78,10 +81,14 @@ with axe failing the run on a violation. The others:
   `pnpm lighthouse:desktop` the same pages on Lighthouse's desktop preset, held to `lighthouserc.desktop.json`. Both want 100 in
   accessibility, best practices and SEO, 0.9 in performance and a layout shift of 0; CI runs both. The desktop preset's largest contentful
   paint is held to 1000 ms there, which is Lighthouse's throttled estimate: the first load's boot makes the observed one about 3.3 s,
-  which `e2e/boot.spec.ts` holds to 4.5 s in real Chrome (design.md, Boot).
+  which `e2e/boot.spec.ts` holds to 4.5 s in real Chrome (design.md, Boot). `pnpm lighthouse:fr` and `pnpm lighthouse:desktop:fr` run
+  the same pages in French (`lighthouserc*.fr.json`): Lighthouse's own server can't apply `vercel.json`'s routes, so
+  `scripts/french-dist.mjs` first copies the build with the French files at the English paths, as the edge serves them, and the runs
+  read that copy (`scripts/serve.mjs` would do, but it doesn't compress, and the throttled scores would compare sizes, not pages).
 - `pnpm storybook`: the component stories on port 6006.
-- `pnpm preview`: serves the production build the way Vercel does (`scripts/serve.mjs`): a file at its path, a folder's
-  `index.html`, and `404.html` with a 404 status for anything else. It exits by itself once a process above it is gone (a probe
+- `pnpm preview`: serves the production build the way Vercel does (`scripts/serve.mjs`): `vercel.json`'s routes first (it reads
+  them itself, through `scripts/vercel-routes.mjs`: the language each page is served in, the redirects, the headers), then a file at
+  its path or a folder's `index.html`, then the routes' error phase and `404.html` with a 404 status for anything else. It exits by itself once a process above it is gone (a probe
   started through a wrapper and left running doesn't pile up); `SERVE_DETACH=1` keeps it running past its starter.
 - `node scripts/look.mjs`: screenshots a mockup's frame and a story at 652x480 and 1:1, and writes them side by side, with 4x crops,
   to `.cache/look/`. It starts its own mockups server and Storybook on free ports. `--mockup`, `--selector`, `--story`,
@@ -103,13 +110,19 @@ no file (except under `/api`, where Vercel's built-in error route answers in pla
 contact function, `api/contact.ts`, which README Hosting has), so a typo is a real 404 and not the app's shell. `build/server` is
 only used during the build.
 
+Every page, `/404` included, is prerendered again in French, under `build/client/_fr/` (`scripts/french.ts`, in `buildEnd`): the same
+two requests React Router's prerender sends (the page's data, then its HTML), sent to the server build with the `jc-lang=fr` cookie,
+so the root loader gives French. `vercel.json`'s routes serve those files at the page's own address to a visitor whose cookie, or with
+no cookie whose browser's first language, is French, and the French 404 at an address with no file; `/_fr/` itself is refused. The
+build stops if a page's French HTML is missing or isn't `lang="fr"` ([docs/i18n-plan.md](docs/i18n-plan.md), 1).
+
 The same `buildEnd` writes `sitemap.xml` (every page in `app/core/pages.ts`, the home page and a page for each project, on
 `SITE_URL`) and `robots.txt` (everything allowed, the sitemap named). `/projects/:slug` is prerendered for each project; its
 loader awaits the project's README at build, and a slug with no project throws a 404 that the root `ErrorBoundary` draws as the
 not-found screen.
 
 Each page in `app/core/pages.ts` also gets a link preview image, drawn by `scripts/og.ts` in `buildEnd` before the policy step: a
-1200x630 PNG at `og/index.png` for the home page and `og/<path>.png` for any other (`og/projects/hundo.png`), the file the page's
+1200x630 PNG at `og/index.png` for the home page and `og/<path>.png` for any other (`og/projects/hundo.png`), and the French under `og/fr/`, the file the page's
 `og:image` names (`pageMeta` in `app/core/site.ts` writes it, with its size, type and alt, `og:type`, `og:site_name` and
 `twitter:card`). satori lays the image out from a plain object tree and draws VT323's glyphs as paths, since sharp's own text
 rendering can't load the woff; sharp turns the SVG into a PNG with a 16-colour palette, each under 60 KB. A character VT323 has no
@@ -162,8 +175,8 @@ rule matches by path alone and would put that year on the 404
 
 The `Content-Security-Policy` header in `vercel.json` carries only what a meta tag can't: `frame-ancestors 'none'`, with
 `object-src 'none'` and `base-uri 'self'`. A browser applies both policies, so the header never names `default-src`, `script-src`
-or `style-src`: it would block the inline scripts and styles the meta allows. `scripts/serve.mjs` and Lighthouse CI don't send
-`vercel.json`'s headers, so only a deployed page shows it (`curl -sI`). On preview deployments Vercel adds its toolbar's script
+or `style-src`: it would block the inline scripts and styles the meta allows. `scripts/serve.mjs` sends `vercel.json`'s headers (it
+applies its routes); Lighthouse CI's own server, the English runs', doesn't. On preview deployments Vercel adds its toolbar's script
 from `vercel.live`, which the policy doesn't allow: a preview's console should show one CSP error and no toolbar (not seen yet:
 every push so far went to `main`). Production has no toolbar. Allowing it would loosen every page's policy, production's included.
 

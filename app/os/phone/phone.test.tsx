@@ -243,12 +243,12 @@ describe("the page", () => {
     inRouter(<PhoneFooter />);
     expect(screen.getByText("Jelly-OS 1.0")).toBeInTheDocument();
     const legal = screen.getByRole("link", { name: "Mentions légales" });
-    expect(legal).toHaveAttribute("href", "/mentions-legales");
+    expect(legal).toHaveAttribute("href", "/legal-notice");
     expect(legal).toHaveAttribute("lang", "fr");
   });
 
   it("draws the mentions légales: the name as the h1, then the French and English notices in the pane, its path hidden from readers", () => {
-    inRouter(<PhoneLegal />, "/mentions-legales");
+    inRouter(<PhoneLegal />, "/legal-notice");
     const h1 = screen.getByRole("heading", { level: 1, name: "Mentions légales" });
     expect(h1).toHaveAttribute("lang", "fr");
     expect(screen.getAllByRole("heading", { level: 2 }).map((title) => [title.textContent, title.closest("[lang]")?.getAttribute("lang")])).toEqual([
@@ -256,7 +256,7 @@ describe("the page", () => {
       ["Legal notice", "en"],
     ]);
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
-    const path = screen.getByText("~/mentions-legales.txt");
+    const path = screen.getByText("~/legal-notice.txt");
     expect(path).toHaveAttribute("aria-hidden", "true");
     expect(path.parentElement).toHaveClass("ph-pane");
     for (const link of screen.getAllByRole("link", { name: "max@jellycat.fr" })) expect(link).toHaveAttribute("href", "mailto:max@jellycat.fr");

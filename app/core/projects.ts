@@ -1,14 +1,18 @@
 // The projects on the site. Every fact comes from the project's own README (Link may come from its GitHub homepage
 // field, or for Hundo from the user's word, docs/phase-1.md); an unknown fact is "-". The file system, the shell, the
-// desktop and the pages are all built from this list.
+// desktop and the pages are all built from this list. Each fact is written in English; a project's prose in French is its `fr`
+// (docs/i18n-plan.md), and `projectIn` gives a project in a language, the English standing in for a French not written yet.
+
+import { folderName, kindName, type Kind } from "../i18n/common";
+import type { Locale } from "../i18n/locale";
 
 /** The folders under `projects/`, in the order the OS lists them. */
 export const FOLDERS = ["web", "addons", "engines", "tools"] as const;
 
 export type Folder = (typeof FOLDERS)[number];
 
-/** A folder's name as the desktop and `browse` show it. */
-export const FOLDER_NAMES: Record<Folder, string> = { web: "Web", addons: "Addons", engines: "Engines", tools: "Tools" };
+/** A folder's name as the desktop and `browse` show it, in English (`folderName` in app/i18n/common.ts has both languages). */
+export const FOLDER_NAMES: Record<Folder, string> = { web: folderName("web", "en"), addons: folderName("addons", "en"), engines: folderName("engines", "en"), tools: folderName("tools", "en") };
 
 export interface Screenshot {
   /** The picture's path from the site's root, without extension: `<src>.avif` and `<src>.webp` both exist. */
@@ -19,6 +23,8 @@ export interface Screenshot {
   alt: string;
   width: number;
   height: number;
+  /** The alt in French. */
+  fr?: { alt: string };
 }
 
 export interface Project {
@@ -26,8 +32,8 @@ export interface Project {
   slug: string;
   name: string;
   folder: Folder;
-  /** What it is, in a word or two: "Web app", "WoW addon". */
-  kind: string;
+  /** What it is, in a word or two: "Web app", "WoW addon" (its French is app/i18n/common.ts's `kindName`). */
+  kind: Kind;
   description: string;
   /** What it is built with, comma-separated. */
   stack: string;
@@ -36,6 +42,23 @@ export interface Project {
   /** Its public repository, or "-". */
   source: string;
   screenshots: readonly Screenshot[];
+  /** Its prose in French. */
+  fr?: { description: string };
+}
+
+/** A project as a language shows it: its kind, description and pictures' alts in that language, the rest as it is. */
+export type ProjectView = Omit<Project, "kind" | "fr" | "screenshots"> & { kind: string; screenshots: readonly Omit<Screenshot, "fr">[] };
+
+/** The project in a language: the French where it is written, the English where it isn't yet. */
+export function projectIn(project: Project, locale: Locale): ProjectView {
+  const { fr, kind, screenshots, ...rest } = project;
+  const french = locale === "fr";
+  return {
+    ...rest,
+    kind: kindName(kind, locale),
+    description: (french && fr?.description) || project.description,
+    screenshots: screenshots.map(({ fr: shotFr, ...shot }) => ({ ...shot, alt: (french && shotFr?.alt) || shot.alt })),
+  };
 }
 
 const github = (repo: string) => `https://github.com/salty-max/${repo}`;

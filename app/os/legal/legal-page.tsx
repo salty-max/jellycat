@@ -2,7 +2,7 @@ import { LEGAL_TITLE } from "../../core/pages";
 import { LEGAL_PATH, LegalNotices } from "./legal-notices";
 
 /**
- * The /mentions-legales page on a phone: the name as the `h1`, then the notices in the shell's double-bordered pane, the file's path
+ * The /legal-notice page on a phone: the name as the `h1`, then the notices in the shell's double-bordered pane, the file's path
  * set in the border, as a project's page shows its README.
  */
 export function PhoneLegal() {

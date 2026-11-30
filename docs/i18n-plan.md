@@ -135,8 +135,8 @@ addresses, and there is one. The sitemap lists each address once.
   locale, which the HTML's hydration data then carries. The path is the page's own, so the client hydrates the French HTML on the
   same routes. The headers are React Router's internals, not its API: a test after the build checks the French files exist and
   hydrate (e2e, no console error), and the React Router packages only move on purpose, together.
-- **`serve.mjs` learns the rules**, so e2e and Lighthouse see French: the cookie and `Accept-Language` read from the request, the
-  same order, the `_fr/` file served. One module holds the rules' patterns; a unit test checks `vercel.json` says the same.
+- **`serve.mjs` applies the rules**, so e2e and Lighthouse see French: it reads `vercel.json` itself and runs its routes through
+  `scripts/vercel-routes.mjs`, which `scripts/vercel-routes.test.ts` puts the rules through too, so there is no copy to keep in step.
 
 **Settled: (A), the rewrite** (S0, 30 Nov 2026). It is the one way a French visitor never sees English, on the phone included and
 without script, and it is what the user asked for.
@@ -169,7 +169,7 @@ tested addresses had an English file to compare with), read with `curl` on 30 No
 
 ### 1b. The rules, in `vercel.json`'s `routes`
 
-Before the file system, in this order (patterns written once, in the module `serve.mjs` reads too):
+Before the file system, in this order (`serve.mjs` applies the same file, through `scripts/vercel-routes.mjs`):
 
 1. A request for `/_fr/…` itself, in any of its encoded forms, gets a 404 (a `dest` to a missing file, so the `error` phase
    answers): the French files are reached through their English address only.
@@ -210,10 +210,10 @@ The settings stay in localStorage as they are.
 
 The user's pick. The shape:
 
-- `app/i18n/locale.ts`: `LOCALES = ["en", "fr"]`, the order in [1](#1-one-address-the-visitors-language) as a pure function
-  (`localeFor(cookie, acceptLanguage)`, shared by the root loader, `serve.mjs`'s copy of the rules and the 404's script), a small
-  store the client keeps the current locale in (from the root loader's data at hydration, then from the switch), `useLocale()`,
-  and `setLocale()`, which writes the cookie.
+- `app/i18n/locale.ts`: `LOCALES = ["en", "fr"]`, `cookieLocale` and `requestLocale` (the root loader reads the cookie of the
+  request, which only the build's French pass sends: the browser's language is the edge's business alone), a small store holding the
+  switch's choice, `LocaleContext` and `useLocale()` (the root provides the choice, else the language the page was served in),
+  `currentLocale()` for a client loader, and `setLocale()`, which writes the cookie.
 - Each surface keeps its words beside its code, in a `text.ts` of its own (`app/os/desktop/text.ts`, `app/os/shell/text.ts`…):
   `const en = {…}` and `const fr: Text<typeof en> = {…}`, where `Text<T>` has the same keys and the same function signatures, so
   the compiler refuses a missing or extra key and a wrong argument. A message with values is a function; each language writes its
@@ -325,13 +325,16 @@ which the settings never do). No line on the English notice says the French is a
 
 ## 7. Tests and checks
 
-- **Unit:** the compiler holds the keys. Tests add: no empty string; a French string equal to its English only where listed
-  (`Contact`, `Terminal`…), so a pasted English line fails; every character in VT323; `localeFor` on cookies and
-  `Accept-Language` values (`fr-FR,fr;q=0.9,en;q=0.8` French, `en-US,en;q=0.9,fr;q=0.8` English, none English, a cookie over the
-  header); `vercel.json`'s rules equal to the shared module's; README parity and source hashes; the file system's names the
-  same in both locales.
-- **After the build:** every page has its `_fr/` HTML and `.data`, the French HTML's `<html lang="fr">`, its route ids the
-  English one's, its CSP written; `/og/fr/` has an image per page.
+- **Unit:** the compiler holds the keys and the argument types. Tests add: no empty string; a French function taking as many
+  arguments as its English (the compiler lets it take fewer); a French string equal to its English only where listed (`Contact`,
+  `Terminal`…), so a pasted English line fails; every character in VT323; `vercel.json`'s routes on cookies and `Accept-Language`
+  values (`fr-FR,fr;q=0.9,en;q=0.8` French, `en-US,en;q=0.9,fr;q=0.8` English, none English, a cookie over the header), the
+  refusal of `/_fr/` in its encoded forms, the redirect and the French 404, through the code `serve.mjs` uses; README parity and
+  source hashes (wave 4).
+- **After the build:** `assertFrench` stops the build unless every page has its `_fr/` HTML and `.data`, the French HTML is
+  `<html lang="fr">` and its English twin `lang="en"`, and both name the same route modules. The French files' policies are
+  checked by `e2e/csp.spec.ts`, which loads each at its English address with the French cookie; `writeImages` stops on any image it
+  can't draw.
 - **Stories:** a `stories:fr` project, every story once more in French on the green phosphor, axe included (the locale through a
   toolbar global, as the phosphor's).
 - **e2e** (on `serve.mjs`, which applies the rules): `axe.spec.ts` and `aria.spec.ts` once more with `jc-lang=fr`, and the keyboard
@@ -342,13 +345,16 @@ which the settings never do). No line on the English notice says the French is a
   `/mentions-legales` redirected; `/_fr/` refused; the 404 in each language; and **no mixing**: on every page, in the desktop's
   open windows, the shell's `tree` and the phone's pages, no string of the other language's dictionaries that differs from its
   own, and no `lang` attribute but the switch's. The other specs stay English.
-- **Lighthouse:** a French run of both presets on `/`, `/projects/hundo` and `/contact`, served by `serve.mjs` with
-  `Cookie: jc-lang=fr` in Lighthouse's `extraHeaders` (its static server can't apply the rules), held to the same scores.
+- **Lighthouse:** a French run of both presets on `/`, `/projects/hundo` and `/contact`, held to the same scores, on a copy of the
+  build with the French files at the English paths (`scripts/french-dist.mjs`), read by Lighthouse's own static server as the
+  English runs are: `serve.mjs` doesn't compress, and a first try on it scored `/projects/hundo` 0.81 for 728 KiB against 356.
 - **Looks:** every window, page and dialog screenshotted in French at 1:1 in real Chrome and compared with the English, zoomed in,
   for the fixed sizes French could break (the Contact window's 96px labels, menus, buttons, the boot log's 12-character labels,
   the preview images' titles). A difference becomes a rule in `docs/design.md` in the same commit.
 - **On each preview, by hand:** `curl -sI` on `/` and `/projects/hundo` with no cookie, with `Accept-Language: fr`, with each
-  cookie, on `/mentions-legales`, on `/_fr/`, reading `content-language` and `x-vercel-cache`.
+  cookie, on `/mentions-legales`, on `/_fr/` and its encoded forms, on `/x/%2e%2e/_fr/index.html` with `--path-as-is` (whether
+  Vercel resolves dot segments before its routes match; `serve.mjs` matches the address as sent), and on a French `.data`, reading
+  `content-language` and `x-vercel-cache`.
 
 ## 8. Waves
 
@@ -361,11 +367,11 @@ after the user's read. The live site never shows half a French site.
 | --- | --- | --- | --- | --- |
 | **0** (the opener) | this plan on `i18n`, which the opener cuts from `main`; the draft pull request into `main` after that first push | `docs/i18n-plan.md` | | docs |
 | **S0** spike, done | the rules in `vercel.json` and three stand-ins on a throwaway branch, one preview, `curl`, the branch deleted; (A) settled ([what it showed](#s0-what-the-preview-showed)) | | | done |
-| **1** infrastructure | `app/i18n/` (`localeFor`, the store, `useLocale`, `setLocale`, `useText`, `Text<T>`, `format.ts`, `common.ts` with its French); the root loader and `<html lang>`; `pageMeta`'s `og:locale`; the French prerender in `buildEnd` and the French preview images; the 404's two screens and script; `vercel.json`'s rules and `serve.mjs`'s copy, from one module; the switch in the menu bar, the Control Panel, the sheet, the phone's header and the shell; content shapes with an English fallback (`{ en, fr? }` in `projects.ts`, the README and studio loaders by locale, `legal.ts` by locale); `/legal-notice` and its redirect; the storage line as approved ([5](#5-the-mentions-page)); the glossary; the tests' frame (unit, after-build, `stories:fr`, `i18n.spec.ts`, the French Lighthouse runs) | ~40 files, most of them small edits | nothing: it lays the ground | large |
+| **1** infrastructure | `app/i18n/` (`localeFor`, the store, `useLocale`, `setLocale`, `useText`, `Text<T>`, `format.ts`, `common.ts` with its French); the root loader and `<html lang>`; `pageMeta`'s `og:locale`; the French prerender in `buildEnd` and the French preview images; the French 404; `vercel.json`'s rules, which `serve.mjs` applies through `scripts/vercel-routes.mjs`; the switch in the menu bar, the Control Panel, the sheet, the phone's header and the shell; content shapes with an English fallback (`{ en, fr? }` in `projects.ts`, the README and studio loaders by locale, `legal.ts` by locale); `/legal-notice` and its redirect; the storage line as approved ([5](#5-the-mentions-page)); the glossary; the tests' frame (unit, after-build, `stories:fr`, `i18n.spec.ts`, the French Lighthouse runs) | ~40 files, most of them small edits | nothing: it lays the ground | large |
 | **2a** desktop | the desktop's words into `app/os/desktop/text.ts` and its French; window titles derived when drawn; the viewer, the Lab, the controls | `app/os/desktop/**` but `apps/terminal.tsx`, `app/os/viewer/**`, `app/os/lab/**`, `app/os/controls/**`, `app/lab/use-gero.ts`, `run.ts` | 2b, 2c, 3a, 3b, 4a, 4b | ~110 strings, ~25 files |
-| **2b** shell and boot | `help`, messages, welcome, login, pager, `browse`, `open`'s card, `date`; `~/mentions-legales.txt` renamed `~/legal-notice.txt`; the boot's facts and screen | `app/core/shell.ts`, `fs.ts`, `complete.ts`, `app/os/shell/**`, `app/os/boot/**`, `app/os/boot-screen.tsx`, `app/os/desktop/apps/terminal.tsx` | 2a, 2c, 3a, 3b, 4a, 4b | ~80 strings, ~15 files |
+| **2b** shell and boot | `help`, messages, welcome, login, pager, `browse`, `open`'s card, `date`; the boot's facts and screen | `app/core/shell.ts`, `fs.ts`, `complete.ts`, `app/os/shell/**`, `app/os/boot/**`, `app/os/boot-screen.tsx`, `app/os/desktop/apps/terminal.tsx` | 2a, 2c, 3a, 3b, 4a, 4b | ~80 strings, ~15 files |
 | **2c** phone and contact | the phone's words, the contact form's | `app/os/phone/**`, `app/os/contact/**` | 2a, 2b, 3a, 3b, 4a, 4b | ~45 strings, ~15 files |
-| **3a** project data | the 19 descriptions, 11 alts, 7 kinds in French; the home's, contact's and mentions' meta; every preview image looked at | `app/core/projects.ts`, `app/core/pages.ts` | 2a–2c, 3b, 4a, 4b | ~45 fields, 2 files |
+| **3a** project data | the 19 descriptions and 11 alts in French (the kinds are wave 1's, in `app/i18n/common.ts`); every preview image looked at | `app/core/projects.ts`, `app/core/pages.ts` | 2a–2c, 3b, 4a, 4b | ~45 fields, 2 files |
 | **3b** studio and mentions | the studio's Readme and `contact.txt` in French; the mentions as one notice per language | `app/core/studio.ts`, `app/content/studio.fr.md`, `app/core/legal.ts`, `privacy.ts`, `app/os/legal/**` | 2a–2c, 3a, 4a, 4b | a page and the notices, ~8 files |
 | **4a** READMEs: web, engines, tools | 8 READMEs in French | `app/content/readme/fr/`: hundo, farseer, lucarne, wow-locker, gero, addon-kit, wow-data, harness | everything after 1 | ~3,900 words |
 | **4b** READMEs: addons | 11 READMEs in French | `app/content/readme/fr/`: the 11 addons | everything after 1 | ~5,300 words |
@@ -375,6 +381,24 @@ Wave 1 builds on `i18n` once S0 is in (it is). After wave 1 the seven children
 of waves 2 to 4 touch no file together and can all run at once; each is a commit with its own push go to `i18n`. The French is
 prose, so every wave that writes it runs on Opus; wave 1 too, for the design it settles. Wave 4's two halves read the same
 glossary but write separate files, and each README's hash sits beside its own file, so the two halves never edit one file.
+
+## Wave 1: what it laid, what it hands on
+
+Wave 1 laid the ground as section 8 says, with three changes to the split: the shell's `~/mentions-legales.txt` became
+`~/legal-notice.txt` with the address (not in 2b), the French meta of the home, contact and mentions pages is written (3a keeps the
+projects' prose), and `scripts/serve.mjs` reads `vercel.json` and applies its routes through `scripts/vercel-routes.mjs` instead of
+keeping a copy of them, so e2e checks the rules that ship. The surfaces read the new shapes in their own waves, so no two waves share a
+file:
+
+- **2a, desktop:** `folderName` for the folder titles, `projectIn` for Info's kind and description and the viewer's alts, `studioReadme`
+  and `studioRest` in the Readme window, window titles derived when drawn, `commonText.legalTitle` for the cat menu, Jelly HD and the
+  window (their `lang="fr"` marks go).
+- **2b, shell and boot:** `projectIn` for the `open` card and `browse`'s, `studioReadme` and `studioRest` for `~/README`, `formatDate`
+  for `date` and the boot's Clock, `formatLogin` for the last login, `compareNames` for `ls`.
+- **2c, phone and contact:** `projectIn` and `folderName` for the cards, the project page, the pictures and the viewer, `studioRest` on
+  the home page, `commonText.legalTitle` in the footer.
+- **3b, mentions:** the page and the window draw the visitor's notice alone, titled in its language.
+- **5:** the no-mixing e2e, once every surface speaks French.
 
 ## Settled since
 

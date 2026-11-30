@@ -1,12 +1,13 @@
 import { pageByPath } from "../core/pages";
 import { pageMeta } from "../core/site";
+import { metaLocale } from "../i18n/locale";
 import { PhoneContact } from "../os/contact/contact-page";
 import { osRoute } from "../os/os-route";
 import type { Route } from "./+types/contact";
 
 // /contact, prerendered (app/core/pages.ts lists it). The desktop opens the Contact window over Projects at this address, as it does
 // a project's Info window; closing it goes back to `/`.
-export const meta: Route.MetaFunction = () => pageMeta(pageByPath("/contact")!);
+export const meta: Route.MetaFunction = ({ matches }) => pageMeta(pageByPath("/contact", metaLocale(matches))!);
 
 // The root draws the OS on this page (app/os/layout.tsx).
 export const handle = osRoute("contact");

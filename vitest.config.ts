@@ -5,14 +5,15 @@ import { defineConfig } from "vitest/config";
 
 const PHOSPHORS = ["green", "amber", "white"] as const;
 
-// Each story runs in the system Chrome, once per phosphor, and axe fails the run (preview.tsx sets parameters.a11y.test to "error").
-const storyProject = (phosphor: (typeof PHOSPHORS)[number]) => ({
+// Each story runs in the system Chrome, once per phosphor, and once more in French on the green one, and axe fails the run
+// (preview.tsx sets parameters.a11y.test to "error").
+const storyProject = (phosphor: (typeof PHOSPHORS)[number], locale: "en" | "fr" = "en") => ({
   extends: false as const,
   // Named here so Vite never finds them mid-run and reloads the page under a test.
   optimizeDeps: { include: ["zustand", "zustand/middleware", "@testing-library/react", "@base-ui/react/alert-dialog", "@base-ui/react/menu", "@base-ui/react/menubar", "@base-ui/react/checkbox", "@base-ui/react/radio", "@base-ui/react/radio-group", "react-router"] },
-  plugins: [react(), storybookTest({ configDir: ".storybook", initialGlobals: { phosphor } })],
+  plugins: [react(), storybookTest({ configDir: ".storybook", initialGlobals: { phosphor, locale } })],
   test: {
-    name: `stories:${phosphor}`,
+    name: locale === "fr" ? "stories:fr" : `stories:${phosphor}`,
     setupFiles: ["./app/test-setup-stories.ts"],
     browser: { enabled: true, headless: true, provider: playwright({ launchOptions: { channel: "chrome" } }), instances: [{ browser: "chromium" as const }] },
   },
@@ -36,7 +37,8 @@ export default defineConfig({
           include: ["app/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
         },
       },
-      ...PHOSPHORS.map(storyProject),
+      ...PHOSPHORS.map((phosphor) => storyProject(phosphor)),
+      storyProject("green", "fr"),
     ],
   },
 });

@@ -48,12 +48,19 @@ const openMenu = async (canvasElement: HTMLElement, name: string) => {
 };
 
 export const Closed: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     await expect(
       within(canvasElement)
         .getAllByRole("menuitem")
         .map((each) => each.textContent || each.getAttribute("aria-label")),
-    ).toEqual(["Jelly-OS", "File", "Edit", "View", "Special", "Window"]);
+    ).toEqual(["Jelly-OS", "File", "Edit", "View", "Special", "Window", String(globals.locale ?? "en").toUpperCase()]);
+  },
+};
+
+export const LanguageMenu: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: /: (EN|FR)$/ }));
+    await expect(await within(canvasElement).findByRole("menu")).toBeVisible();
   },
 };
 

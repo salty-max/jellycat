@@ -1,6 +1,8 @@
 import { LEGAL_TITLE } from "../../../core/pages";
 import { PHOSPHORS, useSettings, type Phosphor } from "../../../core/settings";
 import { OS_NAME } from "../../../core/site";
+import { LANGUAGE_NAMES } from "../../../i18n/common";
+import { LOCALES, setLocale, useLocale, type Locale } from "../../../i18n/locale";
 import { useDesktop } from "../apps/context";
 import { folderItems, type FolderId, type Target } from "../apps/folder-model";
 import { useFolderViews, type FolderView } from "../apps/folder-view";
@@ -54,6 +56,7 @@ export function useMenus({ about, restart, shutDown }: Host): {
   const views = useFolderViews((state) => state.views);
   const setView = useFolderViews((state) => state.setView);
   const settings = useSettings();
+  const locale = useLocale();
 
   const target = selectedTarget(selected, windows);
   const front = active ? windows[active] : undefined;
@@ -188,5 +191,19 @@ export function useMenus({ about, restart, shutDown }: Host): {
         ],
   };
 
-  return { cat, menus: [file, edit, view, special, windowMenu] };
+  // The language menu, at the bar's right: the two languages, each named in its own words. Picking one is the switch.
+  const language: MenuDef = {
+    id: "language",
+    label: locale.toUpperCase(),
+    entries: [
+      {
+        type: "radio",
+        value: locale,
+        options: LOCALES.map((name) => ({ value: name, label: LANGUAGE_NAMES[name], lang: name })),
+        onChange: (value) => setLocale(value as Locale),
+      },
+    ],
+  };
+
+  return { cat, menus: [file, edit, view, special, windowMenu, language] };
 }

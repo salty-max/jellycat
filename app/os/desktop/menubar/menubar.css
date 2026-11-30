@@ -2,8 +2,13 @@
    with the windows' 2px ink frame and a hard shadow, their items 34px. */
 
 .menubar-bar {
+  flex: 1 1 auto;
   display: flex;
   align-items: stretch;
+}
+/* The language menu sits at the bar's right, before the clock (past `.menubar-trigger`'s `all: unset`). */
+.menubar-bar .menubar-trigger-end {
+  margin-left: auto;
 }
 
 .menubar-trigger {

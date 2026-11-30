@@ -15,9 +15,11 @@ const PER_PAGE = 10_000;
 const POLICY =
   /^default-src 'self'; script-src 'self' 'wasm-unsafe-eval'(?: 'sha256-[A-Za-z0-9+/]{43}=')*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'$/;
 
-// Where Vercel serves a file: index.html at its folder, 404.html at any address with no file (nested, as a typo would be).
+// Where Vercel serves a file: index.html at its folder, 404.html at any address with no file (nested, as a typo would be). A French
+// file, under _fr/, is served at the same address to a French visitor (vercel.json's routes, which scripts/serve.mjs applies here).
 function address(file: string): string {
-  return file === "404.html" ? "/csp/no/such/page" : `/${file.replace(/(?:^|\/)index\.html$/, "")}`;
+  const english = file.replace(/^_fr\//, "");
+  return english === "404.html" ? "/csp/no/such/page" : `/${english.replace(/(?:^|\/)index\.html$/, "")}`;
 }
 
 type Probe = { violations: string[]; injected?: boolean };
@@ -56,8 +58,12 @@ test("every page runs under its Content-Security-Policy", async ({ context }) =>
       });
       page.on("pageerror", (error) => errors.push(error.message));
 
+      const french = file.startsWith("_fr/");
+      await context.clearCookies();
+      if (french) await context.addCookies([{ name: "jc-lang", value: "fr", domain: "127.0.0.1", path: "/" }]);
       const response = await page.goto(url);
-      expect(response?.status()).toBe(file === "404.html" ? 404 : 200);
+      expect(response?.status()).toBe(file.endsWith("404.html") ? 404 : 200);
+      await expect(page.locator("html")).toHaveAttribute("lang", french ? "fr" : "en");
       await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", POLICY);
       await page.waitForLoadState("networkidle");
       expect((await probe(page)).violations).toEqual([]);
