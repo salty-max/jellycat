@@ -3,7 +3,10 @@ import { expect, userEvent, within } from "storybook/test";
 import { loadReadme } from "../../../core/readme";
 import { Crt } from "../../crt";
 import { Shell } from "../shell";
+import { commonText } from "../../../i18n/common";
 import { fullScreenViews } from "../../full-screen-views";
+import { storyLocale } from "../../story-locale";
+import { shellUiText } from "../text";
 
 // browse in the shell's full-screen slot, in the mockup's 652×480 frame.
 const meta = {
@@ -24,7 +27,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const input = (canvas: ReturnType<typeof within>) => canvas.getByLabelText("Terminal input");
+// The prompt's field, the only text box, whatever its name in the story's language.
+const input = (canvas: ReturnType<typeof within>) => canvas.getByRole("textbox");
 
 async function browse(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
@@ -35,21 +39,21 @@ async function browse(canvasElement: HTMLElement) {
 
 /** `browse` at `~`: the directory on the left, the selected entry on the right. */
 export const Home: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = await browse(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Directory" })).toBeInTheDocument();
+    await expect(canvas.getByRole("group", { name: shellUiText[storyLocale(globals)].directory })).toBeInTheDocument();
   },
 };
 
 /** A project's directory selected: its card in the right pane. */
 export const ProjectCard: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = await browse(canvasElement);
     await userEvent.keyboard("{Enter}");
     await userEvent.click(canvas.getByRole("button", { name: "web/" }));
     await userEvent.keyboard("{Enter}");
     await userEvent.click(canvas.getByRole("button", { name: "hundo/" }));
-    await expect(canvas.getByText("Stack")).toBeInTheDocument();
+    await expect(canvas.getByText(commonText[storyLocale(globals)].stack)).toBeInTheDocument();
   },
 };
 

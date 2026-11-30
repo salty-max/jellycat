@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { homePath, nodeAt, sortedChildren, readmePath, type FsDir, type FsNode } from "../../../core/fs";
-import { projectBySlug } from "../../../core/projects";
+import { projectBySlug, projectIn } from "../../../core/projects";
 import { newSession, run, type PageSource } from "../../../core/shell";
+import { commonText } from "../../../i18n/common";
+import { useLocale, type Locale } from "../../../i18n/locale";
+import { useText } from "../../../i18n/text";
 import type { FullScreenApi, FullScreenView } from "../full-screen";
-
-type BrowseView = Extract<FullScreenView, { kind: "browse" }>;
 import { KeyBar } from "../key-bar";
 import { LineView, Readme } from "../output";
+import { shellUiText } from "../text";
 import "./browse.css";
+
+type BrowseView = Extract<FullScreenView, { kind: "browse" }>;
 
 /** Where the browser stood: the directory (names from `~`) and the selected entry. */
 interface Position {
@@ -30,9 +34,9 @@ const entries = (path: readonly string[]): (FsNode | typeof PARENT)[] => [...(pa
 
 const label = (entry: FsNode | typeof PARENT) => (entry === PARENT ? ".." : entry.name + (entry.kind === "dir" ? "/" : ""));
 
-/** What Enter pages for a file: a README by its slug, else the file's own lines, as `less` makes them. */
-function sourceOf(path: readonly string[]): PageSource | null {
-  const effect = run(`less ${homePath(path)}`, newSession()).effects.find((each) => each.kind === "page");
+/** What Enter pages for a file, in the language: a README by its slug, else the file's own lines, as `less` makes them. */
+function sourceOf(path: readonly string[], locale: Locale): PageSource | null {
+  const effect = run(`less ${homePath(path)}`, newSession(), { now: new Date(), locale }).effects.find((each) => each.kind === "page");
   return effect?.kind === "page" ? effect.source : null;
 }
 
@@ -40,9 +44,12 @@ const host = (url: string) => (url === "-" ? "-" : url.replace(/^https?:\/\//, "
 
 /** A project's card as text, the right pane's (the prompt's own card has its links live). */
 function CardText({ slug }: { slug: string }) {
-  const project = projectBySlug(slug);
-  if (!project) return null;
-  const pictures = project.screenshots.length;
+  const locale = useLocale();
+  const common = useText(commonText);
+  const found = projectBySlug(slug);
+  if (!found) return null;
+  const project = projectIn(found, locale);
+  const pictures = found.screenshots.length;
   const row = (name: string, value: string) => (
     <div className="sh-kr">
       <span className="text-phosphor-dim">{name}</span>
@@ -56,22 +63,24 @@ function CardText({ slug }: { slug: string }) {
       <div>{" "}</div>
       <div>{project.description}</div>
       <div>{" "}</div>
-      {row("Stack", project.stack)}
-      {row("Link", host(project.link))}
-      {row("Source", host(project.source))}
-      {pictures > 0 && row("Screenshots", `${pictures} picture${pictures === 1 ? "" : "s"}`)}
-      {row("README", readmePath(project))}
+      {row(common.stack, project.stack)}
+      {row(common.link, host(project.link))}
+      {row(common.source, host(project.source))}
+      {pictures > 0 && row(common.screenshots, common.pictures(pictures))}
+      {row("README", readmePath(found))}
     </>
   );
 }
 
 /** The right pane: a project's directory shows its card, its README the text, any other directory its names. */
 function Peek({ path, entry }: { path: readonly string[]; entry: FsNode | typeof PARENT | undefined }) {
-  if (entry === undefined) return <>Empty</>;
-  if (entry === PARENT) return <>Parent directory</>;
+  const locale = useLocale();
+  const t = useText(shellUiText);
+  if (entry === undefined) return <>{t.empty}</>;
+  if (entry === PARENT) return <>{t.parent}</>;
   if (entry.kind === "readme") return <Readme slug={entry.project.slug} />;
   if (entry.kind === "file") {
-    const source = sourceOf([...path, entry.name]);
+    const source = sourceOf([...path, entry.name], locale);
     if (!source || source.kind === "readme") return null;
     return source.lines.map((line, at) =>
       // The studio Readme's rest is drawn as a project's README is beside it.
@@ -84,11 +93,13 @@ function Peek({ path, entry }: { path: readonly string[]; entry: FsNode | typeof
   }
   if (entry.project) return <CardText slug={entry.project.slug} />;
   const names = sortedChildren(entry).map(label).join("\n");
-  return <>{names || "Empty"}</>;
+  return <>{names || t.empty}</>;
 }
 
 /** `browse`: the two-pane browser, full screen. j/k and the arrows move, Enter opens, Backspace goes up, q or Esc returns to where it was opened. */
 export function Browse({ api, view }: { api: FullScreenApi; view: BrowseView }) {
+  const locale = useLocale();
+  const t = useText(shellUiText);
   const [position, setPosition] = useState<Position>(() => kept.get(view) ?? { path: view.cwd, index: 0 });
   const list = useRef<HTMLDivElement>(null);
   const move = (next: Position) => {
@@ -111,7 +122,7 @@ export function Browse({ api, view }: { api: FullScreenApi; view: BrowseView }) 
     if (current === undefined) return;
     if (current === PARENT) return up();
     if (current.kind === "dir") return move({ path: [...path, current.name], index: 0 });
-    const source = sourceOf([...path, current.name]);
+    const source = sourceOf([...path, current.name], locale);
     if (source) api.page(homePath([...path, current.name]), source);
   };
   const up = () => {
@@ -152,7 +163,7 @@ export function Browse({ api, view }: { api: FullScreenApi; view: BrowseView }) 
       <div className="sh-panes">
         <div className="sh-pane">
           <span className="sh-pt">{homePath(path)}</span>
-          <div ref={list} className="sh-pc" role="group" aria-label="Directory">
+          <div ref={list} className="sh-pc" role="group" aria-label={t.directory}>
             {rows.map((entry, at) => (
               <button
                 key={label(entry)}
@@ -169,17 +180,17 @@ export function Browse({ api, view }: { api: FullScreenApi; view: BrowseView }) 
         </div>
         <div className="sh-pane">
           <span className="sh-pt">{title}</span>
-          <div className="sh-pc" role="region" aria-label="Selection">
+          <div className="sh-pc" role="region" aria-label={t.selection}>
             <Peek path={path} entry={current} />
           </div>
         </div>
       </div>
       <KeyBar
         keys={[
-          { key: "j k", label: "move", send: "ArrowDown" },
-          { key: "Enter", label: "open", send: "Enter" },
-          { key: "Bksp", label: "up", send: "Backspace" },
-          { key: "q", label: "quit", send: "q" },
+          { key: "j k", label: t.move, send: "ArrowDown" },
+          { key: t.capEnter, label: t.open, send: "Enter" },
+          { key: t.capBackspace, label: t.up, send: "Backspace" },
+          { key: "q", label: t.quit, send: "q" },
         ]}
         onKey={keys}
       />

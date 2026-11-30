@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLocale } from "../../i18n/locale";
 import { playCue } from "../sound/sound";
 import { bootFacts, fsWalk, readMachine } from "./facts";
 import { bootFrame, type BootFrame } from "./frame";
@@ -27,7 +28,8 @@ const skips = (event: KeyboardEvent) => !event.repeat && !event.ctrlKey && !even
  * which the layout keeps mounted under it) and none of the log. A key or a click skips it.
  */
 export function BootSequence({ mode, onCovered, onDone }: BootSequenceProps) {
-  const [timeline] = useState(() => buildTimeline(mode, logScript(bootFacts(readMachine()), fsWalk())));
+  const locale = useLocale();
+  const [timeline] = useState(() => buildTimeline(mode, logScript(bootFacts(readMachine(), locale), fsWalk(), locale)));
   const [t, setT] = useState(0);
   // The latest callbacks, so the loop below starts once.
   const handlers = useRef({ onCovered, onDone });

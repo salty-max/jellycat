@@ -13,8 +13,11 @@ import {
   type FsNode,
   type FsText,
 } from "./fs";
+import { formatDate, formatLogin } from "../i18n/format";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "../i18n/locale";
+import type { Text } from "../i18n/text";
 import type { Block } from "./readme";
+import { help, shellText } from "./shell-text";
 import { OS_NAME, OS_VERSION } from "./site";
 import { STUDIO_NAME } from "./studio";
 
@@ -88,16 +91,17 @@ const text = (value: string): Segment => ({ kind: "text", text: value });
 const command = (value: string, run: string): Segment => ({ kind: "command", text: value, command: run });
 const plain = (value: string): Line => [text(value)];
 
-/** `Last login: Fri Nov 20 02:55 on tty1` and the blank line after it, as a login prints them. */
-export function lastLogin(now: Date = new Date()): Line[] {
-  return [plain(`Last login: ${now.toString().slice(0, 16)}${now.toTimeString().slice(0, 5)} on tty1`), []];
+/** `Last login: Fri Nov 20 2026 02:55 on tty1` and the blank line after it, as a login prints them. */
+export function lastLogin(now: Date = new Date(), locale: Locale = DEFAULT_LOCALE): Line[] {
+  return [plain(shellText[locale].lastLogin(formatLogin(now, locale))), []];
 }
 
 /** The two lines after a login or a page load. */
-export function welcome(): Line[] {
+export function welcome(locale: Locale = DEFAULT_LOCALE): Line[] {
+  const t = shellText[locale];
   return [
-    plain(`${STUDIO_NAME}. Type help for the commands, or click a name.`),
-    [text("Try: "), command("ls", "ls"), text("  "), command("tree", "tree"), text("  "), command("open hundo", "open hundo"), text("  "), command("browse", "browse")],
+    plain(t.welcome(STUDIO_NAME)),
+    [text(t.tryThese), command("ls", "ls"), text("  "), command("tree", "tree"), text("  "), command("open hundo", "open hundo"), text("  "), command("browse", "browse")],
     [],
   ];
 }
@@ -111,31 +115,16 @@ function fileLines(file: FsText): Line[] {
 /** What a file's name runs: a README (a project's, or the studio's) is paged, any other file printed. */
 const reads = (node: FsNode) => (node.kind === "readme" || (node.kind === "file" && node.rest) ? "less" : "cat");
 
-const HELP = [
-  "ls [dir]          list a directory",
-  "cd [dir]          change directory",
-  "cat <file>        print a file",
-  "less <file>       open a file",
-  "open <project>    show a project",
-  "view <project>    screenshot viewer",
-  "gero              open the Lab",
-  "gero run <name>   run a Lab program",
-  "gero help         list the programs",
-  "tree              show ~/projects as a tree",
-  "browse            two-pane file browser (q to quit)",
-  "theme <color>     green, amber or white",
-  "crt on|off        CRT effects",
-  "lang [en|fr]      the site's language",
-  "clear  history  pwd  whoami  date  uname  echo  logout",
-];
-
 interface Env {
   now: Date;
-  /** The site's language, which `lang` prints. */
+  /** The site's language: the commands print in it, and `lang` names it. English when unset. */
   locale?: Locale;
 }
 
 interface Out {
+  /** The language the commands print in, and its words. */
+  locale: Locale;
+  t: Text<(typeof shellText)["en"]>;
   lines: Line[];
   effects: Effect[];
   cwd: readonly string[];
@@ -164,22 +153,22 @@ function entry(node: FsNode, target: string): Segment {
 function view(args: string[], out: Out, name: "open" | "view") {
   const query = args.join(" ").toLowerCase();
   if (!query) {
-    say(out, [text(`${name}: name a project, for example: `), command(`${name} hundo`, `${name} hundo`)]);
+    say(out, [text(out.t.nameProject(name)), command(`${name} hundo`, `${name} hundo`)]);
     return undefined;
   }
   const project = findProject(query);
-  if (!project) say(out, plain(`${name}: no project matches '${query}'`));
+  if (!project) say(out, plain(out.t.noProject(name, query)));
   return project;
 }
 
 function page(name: "less" | "more"): Handler {
   return (args, out) => {
     const target = args[0];
-    if (!target) return say(out, plain(`${name}: missing file operand`));
+    if (!target) return say(out, plain(out.t.missingFile(name)));
     const path = resolve(out.cwd, target);
-    const node = nodeAt(path);
-    if (!node) return say(out, plain(`${name}: ${target}: No such file or directory`));
-    if (node.kind === "dir") return say(out, plain(`${name}: ${target}: Is a directory`));
+    const node = nodeAt(path, out.locale);
+    if (!node) return say(out, plain(out.t.noSuchFile(name, target)));
+    if (node.kind === "dir") return say(out, plain(out.t.isDirectory(name, target)));
     const source: PageSource =
       node.kind === "readme" ? { kind: "readme", slug: node.project.slug } : { kind: node.rest ? "studio" : "lines", lines: fileLines(node) };
     out.effects.push({ kind: "page", command: name, path: homePath(path), source });
@@ -188,11 +177,11 @@ function page(name: "less" | "more"): Handler {
 }
 
 const COMMANDS: Record<string, Handler> = {
-  help: (_args, out) => say(out, ...HELP.map(plain)),
+  help: (_args, out) => say(out, ...help(out.locale).map(plain)),
   ls: (args, out) => {
     const target = args.find((arg) => !arg.startsWith("-")) ?? ".";
-    const node = nodeAt(resolve(out.cwd, target));
-    if (!node) return say(out, plain(`ls: cannot access '${target}': No such file or directory`));
+    const node = nodeAt(resolve(out.cwd, target), out.locale);
+    if (!node) return say(out, plain(out.t.lsNoSuchFile(target)));
     if (node.kind !== "dir") return say(out, [command(target, `${reads(node)} ${target}`)]);
     const names = sortedChildren(node).flatMap((child, index): Segment[] => (index ? [text("  "), entry(child, target)] : [entry(child, target)]));
     say(out, names);
@@ -200,18 +189,18 @@ const COMMANDS: Record<string, Handler> = {
   cd: (args, out) => {
     const target = args[0] ?? "~";
     const path = resolve(out.cwd, target);
-    const node = nodeAt(path);
-    if (!node) return say(out, plain(`cd: ${target}: No such file or directory`));
-    if (node.kind !== "dir") return say(out, plain(`cd: ${target}: Not a directory`));
+    const node = nodeAt(path, out.locale);
+    if (!node) return say(out, plain(out.t.noSuchFile("cd", target)));
+    if (node.kind !== "dir") return say(out, plain(out.t.notDirectory("cd", target)));
     out.cwd = path;
   },
   pwd: (_args, out) => say(out, plain(absolutePath(out.cwd))),
   cat: (args, out) => {
-    if (!args[0]) return say(out, plain("cat: missing file operand"));
+    if (!args[0]) return say(out, plain(out.t.missingFile("cat")));
     for (const target of args) {
-      const node = nodeAt(resolve(out.cwd, target));
-      if (!node) say(out, plain(`cat: ${target}: No such file or directory`));
-      else if (node.kind === "dir") say(out, plain(`cat: ${target}: Is a directory`));
+      const node = nodeAt(resolve(out.cwd, target), out.locale);
+      if (!node) say(out, plain(out.t.noSuchFile("cat", target)));
+      else if (node.kind === "dir") say(out, plain(out.t.isDirectory("cat", target)));
       else if (node.kind === "readme") say(out, [{ kind: "readme", slug: node.project.slug }]);
       else say(out, ...fileLines(node));
     }
@@ -227,7 +216,7 @@ const COMMANDS: Record<string, Handler> = {
   view: (args, out) => {
     const project = view(args, out, "view");
     if (!project) return;
-    if (!project.screenshots.length) return say(out, plain(`view: ${project.slug}: no screenshots`));
+    if (!project.screenshots.length) return say(out, plain(out.t.noScreenshots(project.slug)));
     out.effects.push({ kind: "viewProject", slug: project.slug });
     out.stop = true;
   },
@@ -236,12 +225,12 @@ const COMMANDS: Record<string, Handler> = {
     if (!sub) out.effects.push({ kind: "gero", action: "open" });
     else if (sub === "help" && !name) out.effects.push({ kind: "gero", action: "help" });
     else if (sub === "run" && name && !rest.length) out.effects.push({ kind: "gero", action: "run", program: name });
-    else if (sub === "run" && !name) return say(out, [text("gero: name a program, see "), command("gero help", "gero help")]);
-    else return say(out, plain("gero: use gero, gero run <program> or gero help"));
+    else if (sub === "run" && !name) return say(out, [text(out.t.geroName), command("gero help", "gero help")]);
+    else return say(out, plain(out.t.geroUse));
     out.stop = true;
   },
   tree: (_args, out) => {
-    const projects = nodeAt(["projects"]) as FsDir;
+    const projects = nodeAt(["projects"], out.locale) as FsDir;
     say(out, plain("~/projects"));
     const folders = sortedChildren(projects) as FsDir[];
     folders.forEach((folder, index) => {
@@ -260,16 +249,16 @@ const COMMANDS: Record<string, Handler> = {
   },
   theme: (args, out) => {
     const phosphor = PHOSPHORS.find((name) => name === args[0]);
-    if (!phosphor) return say(out, plain("theme: use green, amber or white"));
+    if (!phosphor) return say(out, plain(out.t.themeUse));
     out.effects.push({ kind: "theme", phosphor });
   },
-  lang: (args, out, env) => {
-    if (args.length === 0) return say(out, plain(env.locale ?? DEFAULT_LOCALE));
-    if (!isLocale(args[0])) return say(out, plain("lang: use en or fr"));
+  lang: (args, out) => {
+    if (args.length === 0) return say(out, plain(out.locale));
+    if (!isLocale(args[0])) return say(out, plain(out.t.langUse));
     out.effects.push({ kind: "lang", locale: args[0] });
   },
   crt: (args, out) => {
-    if (args[0] !== "on" && args[0] !== "off") return say(out, plain("crt: use on or off"));
+    if (args[0] !== "on" && args[0] !== "off") return say(out, plain(out.t.crtUse));
     out.effects.push({ kind: "crt", on: args[0] === "on" });
   },
   clear: (_args, out) => {
@@ -278,7 +267,7 @@ const COMMANDS: Record<string, Handler> = {
   },
   history: (_args, out) => say(out, ...out.history.map((entry, index) => plain(String(index + 1).padStart(4) + "  " + entry))),
   whoami: (_args, out) => say(out, plain("guest")),
-  date: (_args, out, env) => say(out, plain(env.now.toString().slice(0, 24))),
+  date: (_args, out, env) => say(out, plain(formatDate(env.now, out.locale))),
   uname: (args, out) => say(out, plain(args.includes("-a") ? `${OS_NAME} ${OS_VERSION} jellycat tty1` : OS_NAME)),
   echo: (args, out) => say(out, args.length ? plain(args.join(" ")) : []),
   logout: (_args, out) => {
@@ -294,11 +283,14 @@ export const COMMAND_NAMES: readonly string[] = Object.keys(COMMANDS);
 /**
  * Runs one line: `&&` separates commands, each split on whitespace, and the line is added to the history unless it is
  * blank. An unknown command is `jsh: <name>: command not found` and the rest still runs. `env.now` is the clock `date`
- * reads.
+ * reads, `env.locale` the language the commands print in.
  */
 export function run(line: string, session: Session, env: Env = { now: new Date() }): Result {
   const trimmed = line.trim();
+  const locale = env.locale ?? DEFAULT_LOCALE;
   const out: Out = {
+    locale,
+    t: shellText[locale],
     lines: [],
     effects: [],
     cwd: session.cwd,
@@ -308,7 +300,7 @@ export function run(line: string, session: Session, env: Env = { now: new Date()
     const [name, ...args] = part.trim().split(/\s+/);
     if (!name) continue;
     if (!Object.hasOwn(COMMANDS, name)) {
-      say(out, plain(`jsh: ${name}: command not found`));
+      say(out, plain(out.t.commandNotFound(name)));
       continue;
     }
     COMMANDS[name](args, out, env);

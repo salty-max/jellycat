@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, useSettings } from "../../../core/settings";
 import { commonText } from "../../../i18n/common";
 import { controlsText } from "../../controls/text";
 import { Crt } from "../../crt";
+import { shellUiText } from "../../shell/text";
 import { storyLocale } from "../../story-locale";
 import { desktopText } from "../text";
 import { Desktop } from "../desktop";
@@ -118,7 +119,7 @@ export const ControlPanel: Story = {
 
 export const Terminal: Story = {
   args: { open: () => void openTerminal() },
-  play: async ({ canvasElement }) => {
-    await expect(within(within(canvasElement).getByRole("dialog", { name: "Terminal" })).getByLabelText("Terminal input")).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(within(canvasElement).getByRole("dialog", { name: "Terminal" })).getByLabelText(shellUiText[storyLocale(globals)].input)).toBeInTheDocument();
   },
 };

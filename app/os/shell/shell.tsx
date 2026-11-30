@@ -2,13 +2,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { complete, historyStep } from "../../core/complete";
 import { homePath } from "../../core/fs";
 import { useSettings } from "../../core/settings";
-import { setLocale, useLocale } from "../../i18n/locale";
+import { setLocale, useLocale, useLocaleChoice, type Locale } from "../../i18n/locale";
+import { useText } from "../../i18n/text";
 import { banner, lastLogin, newSession, prompt, run, welcome, type Effect, type Line, type PageSource, type Session } from "../../core/shell";
 import { ShellContext } from "./context";
 import type { FullScreenApi, FullScreenSlot, FullScreenView, KeyHandler } from "./full-screen";
 import { LineView } from "./output";
 import { Pager } from "./pager";
 import { Slot } from "./placeholder";
+import { shellUiText } from "./text";
 import "./shell.css";
 
 export interface ShellProps {
@@ -49,9 +51,9 @@ interface Full {
 const MAX_LINES = 300;
 const text = (value: string): Line => [{ kind: "text", text: value }];
 
-/** The log at first paint: the welcome. Pure, so server and client agree. */
-function firstPaint(): { items: Item[]; session: Session } {
-  return { items: welcome().map((line, id) => ({ id, line })), session: newSession() };
+/** The log at first paint: the welcome, in the page's language. Pure, so server and client agree. */
+function firstPaint(locale: Locale): { items: Item[]; session: Session } {
+  return { items: welcome(locale).map((line, id) => ({ id, line })), session: newSession() };
 }
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,7 +63,9 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
  * runner is pure; this component prints what it returns, performs its effects and draws the prompt, the pager and the status bar.
  */
 export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms, fullScreen, autoFocus = false }: ShellProps) {
-  const [first] = useState(() => firstPaint());
+  const locale = useLocale();
+  const t = useText(shellUiText);
+  const [first] = useState(() => firstPaint(locale));
   const [items, setItems] = useState(first.items);
   const [session, setSession] = useState(first.session);
   const [value, setValue] = useState("");
@@ -76,7 +80,8 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   const [loginRun, setLoginRun] = useState(0);
   const [clock, setClock] = useState("");
   const set = useSettings((state) => state.set);
-  const locale = useLocale();
+  /** The language now, for the typed login, which runs over several renders. */
+  const localeNow = useRef(locale);
 
   const input = useRef<HTMLInputElement>(null);
   const terminal = useRef<HTMLDivElement>(null);
@@ -151,7 +156,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   // `gero`: the programs' names are fetched the first time (the answer is the host's own cache after that), so a name is checked against
   // them and the lines come a moment after the command's own.
   const gero = async (action: "open" | "run" | "help", program: string | undefined) => {
-    if (!onOpenLab || !onLabPrograms) return print([text("gero: the Lab is not available here")]);
+    if (!onOpenLab || !onLabPrograms) return print([text(t.noLab)]);
     if (action === "open") {
       print(onOpenLab(null, false));
       onLabPrograms().then(setLabPrograms, () => undefined);
@@ -163,14 +168,14 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
     try {
       names = await onLabPrograms();
     } catch {
-      return generation.current === epoch ? print([text("gero: could not load the programs")]) : undefined;
+      return generation.current === epoch ? print([text(shellUiText[localeNow.current].noPrograms)]) : undefined;
     }
     setLabPrograms(names);
     if (generation.current !== epoch) return;
     if (action === "help") {
       return print([names.flatMap((name, index): Line[number][] => [...(index ? [{ kind: "text", text: "  " } as const] : []), { kind: "command", text: name, command: `gero run ${name}` }])]);
     }
-    if (program === undefined || !names.includes(program)) return print([text(`gero: no program named ${program}`)]);
+    if (program === undefined || !names.includes(program)) return print([text(shellUiText[localeNow.current].noProgram(String(program)))]);
     print(onOpenLab(program, true));
   };
 
@@ -230,9 +235,9 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
       setFull(null);
       exec(line);
     },
-    // exec closes over the current session, so it follows it.
+    // exec closes over the current session and the language (its words, and the host's, which follow it), so it follows them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busy, session, onOpenProject],
+    [busy, session, onOpenProject, locale],
   );
 
   // The typed login, on logout and exit only: the banner, the user name typed, then the last login and the welcome.
@@ -268,7 +273,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
       }
       await wait(250);
       if (!live) return;
-      setItems((current) => [...current, ...toItems([...lastLogin(new Date()), ...welcome()])]);
+      setItems((current) => [...current, ...toItems([...lastLogin(new Date(), localeNow.current), ...welcome(localeNow.current)])]);
       skip.current = false;
       setBusy(false);
     })();
@@ -277,6 +282,23 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
       wake.current = null;
     };
   }, [loginRun]);
+
+  // The log is in one language: a switch (the menu, the Control Panel, `lang`) redraws it as the welcome in the new one, the session
+  // (its directory and history) kept, and closes a page whose lines were read in the old one. A `gero` still waiting for the programs'
+  // names (the first one typed) is dropped, as after `clear`: the Lab doesn't open. A typed login still playing prints the welcome
+  // itself, in the new language, when it ends.
+  const redraw = (next: Locale) => {
+    if (next === localeNow.current) return;
+    localeNow.current = next;
+    generation.current++;
+    setFull((current) => (current?.view.kind === "page" ? current.back : current));
+    if (!busy) setItems(toItems(welcome(next)));
+  };
+  const latestRedraw = useRef(redraw);
+  useLayoutEffect(() => {
+    latestRedraw.current = redraw;
+  });
+  useEffect(() => useLocaleChoice.subscribe(({ chosen }) => chosen && latestRedraw.current(chosen)), []);
 
   // Client-only: the clock is not in the markup the server renders.
   useEffect(() => {
@@ -394,7 +416,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
         }}
       >
         <div ref={terminal} className="sh-term" hidden={!!full}>
-          <div role="log" aria-label="Terminal output">
+          <div role="log" aria-label={t.output}>
             {items.map((item) => (
               <div key={item.id} className="sh-item">
                 <LineView line={item.line} />
@@ -420,7 +442,7 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
         <input
           ref={input}
           className="sh-input"
-          aria-label="Terminal input"
+          aria-label={t.input}
           value={value}
           autoComplete="off"
           autoCapitalize="off"

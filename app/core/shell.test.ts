@@ -268,3 +268,68 @@ test("lang prints the site's language and switches it to en or fr, and refuses a
   expect(words(go("lang de").lines)).toEqual(["lang: use en or fr"]);
   expect(go("lang de").effects).toEqual([]);
 });
+
+describe("in French", () => {
+  const fr = (line: string, session: Session = newSession()) => run(line, session, { now: NOW, locale: "fr" });
+
+  test("the welcome and the last login; the names in them stay names", () => {
+    expect(words(welcome("fr"))).toEqual(["Jellycat Studio. Tapez help pour les commandes, ou cliquez sur un nom.", "Essayez\u00a0: ls  tree  open hundo  browse", ""]);
+    expect(words(lastLogin(NOW, "fr"))).toEqual(["Dernière connexion\u00a0: ven. 20 nov. 2026 02:55 sur tty1", ""]);
+  });
+
+  test("help keeps the commands and its column, the placeholders and the descriptions in French", () => {
+    const out = words(fr("help").lines);
+    expect(out).toContain("ls [dossier]      lister un dossier");
+    expect(out).toContain("cat <fichier>     afficher un fichier");
+    expect(out).toContain("gero run <nom>    exécuter un programme du Labo");
+    expect(out).toContain("theme <couleur>   green, amber ou white");
+    expect(out).toContain("crt on|off        effets du tube");
+    expect(out.at(-1)).toBe("clear  history  pwd  whoami  date  uname  echo  logout");
+    // Every description starts in the same column as in English.
+    const english = words(go("help").lines);
+    for (const [index, line] of out.slice(0, -1).entries()) expect(line.slice(0, 18).trimEnd().split(" ")[0]).toBe(english[index]!.split(" ")[0]);
+    for (const line of out.slice(0, -1)) expect(line[17]).toBe(" ");
+  });
+
+  test("the messages read as GNU's French: the program, its colon, the message", () => {
+    expect(words(fr("nope").lines)).toEqual(["jsh: nope\u00a0: commande introuvable"]);
+    expect(words(fr("cat nope").lines)).toEqual(["cat: nope\u00a0: Aucun fichier ou dossier de ce type"]);
+    expect(words(fr("cat projects").lines)).toEqual(["cat: projects\u00a0: Est un dossier"]);
+    expect(words(fr("cat").lines)).toEqual(["cat: opérande de fichier manquant"]);
+    expect(words(fr("cd README").lines)).toEqual(["cd: README\u00a0: N'est pas un dossier"]);
+    expect(words(fr("cd nope").lines)).toEqual(["cd: nope\u00a0: Aucun fichier ou dossier de ce type"]);
+    expect(words(fr("ls nope").lines)).toEqual(["ls: impossible d'accéder à 'nope'\u00a0: Aucun fichier ou dossier de ce type"]);
+    expect(words(fr("less").lines)).toEqual(["less: opérande de fichier manquant"]);
+    expect(words(fr("less projects").lines)).toEqual(["less: projects\u00a0: Est un dossier"]);
+    expect(words(fr("open").lines)).toEqual(["open: indiquez un projet, par exemple\u00a0: open hundo"]);
+    expect(words(fr("open zzz").lines)).toEqual(["open: aucun projet ne correspond à 'zzz'"]);
+    expect(words(fr("gero run").lines)).toEqual(["gero: indiquez un programme, voir gero help"]);
+    expect(words(fr("gero x").lines)).toEqual(["gero: utilisez gero, gero run <programme> ou gero help"]);
+    expect(words(fr("theme pink").lines)).toEqual(["theme: utilisez green, amber ou white"]);
+    expect(words(fr("crt maybe").lines)).toEqual(["crt: utilisez on ou off"]);
+    expect(words(fr("lang de").lines)).toEqual(["lang: utilisez en ou fr"]);
+    expect(words(fr("lang").lines)).toEqual(["fr"]);
+  });
+
+  test("a project without screenshots says so in French", () => {
+    const bare = PROJECTS.find((project) => !project.screenshots.length);
+    if (bare) expect(words(fr(`view ${bare.slug}`).lines)).toEqual([`view: ${bare.slug}\u00a0: aucune capture d'écran`]);
+  });
+
+  test("date is GNU's French, and the names, paths and listings stay as they are", () => {
+    expect(words(fr("date").lines)).toEqual(["ven. 20 nov. 2026 02:55:00"]);
+    expect(words(fr("ls").lines)).toEqual(words(go("ls").lines));
+    expect(words(fr("tree").lines)).toEqual(words(go("tree").lines));
+    expect(words(fr("pwd && whoami && uname -a").lines)).toEqual(words(go("pwd && whoami && uname -a").lines));
+  });
+
+  test("~/README is the studio's Readme in the language", async () => {
+    const { studioReadme } = await import("./studio");
+    const { studioRest } = await import("./studio-readme");
+    const page = fr("less README").effects[0];
+    expect(page).toMatchObject({ kind: "page", source: { kind: "studio" } });
+    const lines = page?.kind === "page" && page.source.kind !== "readme" ? page.source.lines : [];
+    expect(words(lines.slice(0, 1))).toEqual([studioReadme("fr")[0]!.map((span) => (typeof span === "string" ? span : span.text)).join("")]);
+    expect(lines.at(-1)).toEqual([{ kind: "blocks", blocks: studioRest("fr") }]);
+  });
+});

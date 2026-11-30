@@ -214,3 +214,28 @@ describe("when it plays", () => {
     expect([localStorage.length, sessionStorage.length, document.cookie]).toEqual(stored);
   });
 });
+
+describe("the log in French", () => {
+  const facts = bootFacts(machine, "fr");
+
+  test("its labels fit the 12-character column, with a space after the longest", () => {
+    expect(facts.map((fact) => fact.label)).toEqual(["Mémoire", "Processeurs", "Écran", "Horloge", "Jelly HD", "Projets", "Labo"]);
+    for (const fact of facts) expect(fact.label.length).toBeLessThan(12);
+  });
+
+  test("its values: the floors in French units, the clock as date says it, the folders as the desktop names them", () => {
+    const values = Object.fromEntries(facts.map((fact) => [fact.label, fact.value]));
+    expect(values).toMatchObject({ Mémoire: "au moins 8 Go", Processeurs: "au moins 10", Écran: "1512 x 982", Horloge: "jeu. 26 nov. 2026 23:55:22", Labo: `gero ${GERO_VERSION}` });
+    expect(values.Projets).toMatch(/^\d+\u00a0: web \d+, addons \d+, moteurs \d+, outils \d+$/);
+    expect(bootFacts({ ...machine, memory: 0.5 }, "fr")[0]!.value).toBe("au moins 512 Mo");
+    expect(walkText([21, 25], "fr")).toBe("fichiers 21, dossiers 25");
+  });
+
+  test("its last line is French too", () => {
+    const script = logScript(facts, fsWalk(), "fr");
+    const text = logSpans(script, script.duration).map((span) => span.text).join("");
+    expect(text.split("\n").at(-1)).toBe("Démarrage");
+    expect(text).toContain("fichiers ");
+    expect(text).not.toMatch(/Memory|Processors|Starting up|files /);
+  });
+});

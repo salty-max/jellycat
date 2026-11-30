@@ -1,7 +1,11 @@
 import { HOME, sortedChildren, type FsNode } from "../../core/fs";
 import { FOLDERS, PROJECTS } from "../../core/projects";
 import { OS_NAME, OS_VERSION } from "../../core/site";
+import { folderName } from "../../i18n/common";
+import { formatDate, formatNumber } from "../../i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { GERO_VERSION } from "../../lab/gero";
+import { bootText } from "./text";
 
 // What the boot's log says, and where each line comes from (docs/boot-plan.md, The words). Nothing here is invented: a line is the
 // visitor's own machine, read once when the boot starts, or one of the OS's own facts, and a value the machine doesn't give is `-`.
@@ -37,24 +41,25 @@ export type Fact = { label: string; value: string | null };
 /** `Jelly-OS 1.0 tty1`: the shell's login banner (`banner()` in app/core/shell.ts, which a test keeps equal; the shell is not loaded for it). */
 export const BANNER = `${OS_NAME} ${OS_VERSION} tty1`;
 
-const floor = (value: number | undefined, unit: string) => (value ? `at least ${value} ${unit}`.trim() : "-");
-
-function memory(gigabytes: number | undefined): string {
-  if (!gigabytes) return "-";
-  return gigabytes >= 1 ? `at least ${gigabytes} GB` : `at least ${Math.round(gigabytes * 1024)} MB`;
-}
-
-export function bootFacts(machine: Machine): Fact[] {
-  const { width, height } = machine;
+/** The log's facts in a language: its labels, and its values with their units and numbers as the language writes them. */
+export function bootFacts(machine: Machine, locale: Locale = DEFAULT_LOCALE): Fact[] {
+  const t = bootText[locale];
+  const number = (value: number) => formatNumber(value, locale);
+  const { width, height, memory, processors } = machine;
+  const count = (folder: (typeof FOLDERS)[number]) => PROJECTS.filter((p) => p.folder === folder).length;
   return [
-    { label: "Memory", value: memory(machine.memory) },
-    { label: "Processors", value: floor(machine.processors, "") },
-    { label: "Screen", value: width && height ? `${width} x ${height}` : "-" },
-    // The shell's `date`: `Thu Nov 26 2026 23:55:22`.
-    { label: "Clock", value: machine.now.toString().slice(0, 24) },
+    { label: t.memory, value: !memory ? "-" : memory >= 1 ? t.atLeastGb(number(memory)) : t.atLeastMb(number(Math.round(memory * 1024))) },
+    { label: t.processors, value: processors ? t.atLeast(number(processors)) : "-" },
+    { label: t.screen, value: width && height ? `${width} x ${height}` : "-" },
+    // The shell's `date`: `Thu Nov 26 2026 23:55:22`, `jeu. 26 nov. 2026 23:55:22`.
+    { label: t.clock, value: formatDate(machine.now, locale) },
     { label: "Jelly HD", value: null },
-    { label: "Projects", value: `${PROJECTS.length}: ${FOLDERS.map((folder) => `${folder} ${PROJECTS.filter((p) => p.folder === folder).length}`).join(", ")}` },
-    { label: "Lab", value: `gero ${GERO_VERSION}` },
+    // The folders as the desktop names them, in lower case as the shell's directories are: `web 4, addons 11, moteurs 1, outils 3`.
+    {
+      label: t.projects,
+      value: t.projectsLine(number(PROJECTS.length), FOLDERS.map((folder) => `${folderName(folder, locale).toLowerCase()} ${number(count(folder))}`).join(", ")),
+    },
+    { label: t.lab, value: `gero ${GERO_VERSION}` },
   ];
 }
 
@@ -81,4 +86,5 @@ export function fsWalk(root: FsNode = HOME): [files: number, directories: number
 }
 
 /** The count as the log prints it. */
-export const walkText = ([files, directories]: readonly [number, number]) => `files ${files}, directories ${directories}`;
+export const walkText = ([files, directories]: readonly [number, number], locale: Locale = DEFAULT_LOCALE) =>
+  bootText[locale].walk(formatNumber(files, locale), formatNumber(directories, locale));

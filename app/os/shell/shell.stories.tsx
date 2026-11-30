@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { loadReadme } from "../../core/readme";
 import { Crt } from "../crt";
+import { storyLocale } from "../story-locale";
 import { Shell } from "./shell";
+import { shellUiText } from "./text";
 
 // The shell fills its box: the desktop's Terminal window.
 const meta = {
@@ -22,7 +24,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const input = (canvas: ReturnType<typeof within>) => canvas.getByLabelText("Terminal input");
+// The prompt's field, the only text box, whatever its name in the story's language.
+const input = (canvas: ReturnType<typeof within>) => canvas.getByRole("textbox");
 
 /** First paint: the welcome and the prompt, the cursor hollow because nothing has the focus. */
 export const Fresh: Story = {
@@ -80,10 +83,10 @@ export const Pager: Story = {
 
 /** `browse` stands in a placeholder until the host plugs its views into the full-screen slot. */
 export const Browse: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
     await userEvent.click(input(canvas));
     await userEvent.type(input(canvas), "browse{Enter}");
-    await expect(canvas.getByText(/placeholder/)).toBeInTheDocument();
+    await expect(canvas.getByText(shellUiText[storyLocale(globals)].placeholder)).toBeInTheDocument();
   },
 };

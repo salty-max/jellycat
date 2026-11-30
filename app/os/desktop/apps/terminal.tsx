@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
 import { projectBySlug } from "../../../core/projects";
 import type { Line } from "../../../core/shell";
+import { useText } from "../../../i18n/text";
 import { loadSamples } from "../../../lab/samples";
 import { fullScreenViews } from "../../full-screen-views";
 import { Shell, type ShellProps } from "../../shell/shell";
+import { shellUiText } from "../../shell/text";
+import { desktopText } from "../text";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
 import { openLab, openProjectReadme, openStudioReadme, openViewer } from "./launch";
@@ -17,6 +20,9 @@ import "./apps.css";
  */
 export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string; focusOnOpen?: boolean }) {
   const { openProject } = useDesktop();
+  // The line names the window it opened as its title bar does, in the page's language.
+  const t = useText(shellUiText);
+  const names = useText(desktopText);
   const pane = useRef<HTMLDivElement>(null);
   // A second open (the icon, Jelly HD) brings the window forward and its prompt takes the focus, as a first open's does.
   const entered = useWindows((state) => (state.entered?.id === windowId ? state.entered.n : 0));
@@ -27,23 +33,23 @@ export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string
     if (source.kind === "lines") return source.lines;
     if (source.kind === "studio") {
       openStudioReadme();
-      return [[{ kind: "text", text: "opened Readme" }]];
+      return [[{ kind: "text", text: t.openedReadme(names.readme) }]];
     }
     const project = projectBySlug(source.slug);
     if (!project) return [];
     openProjectReadme(source.slug);
-    return [[{ kind: "text", text: `opened ${project.name} Readme` }]];
-  }, []);
+    return [[{ kind: "text", text: t.openedReadme(names.readmeTitle(project.name)) }]];
+  }, [t, names]);
   const onView = useCallback((slug: string): readonly Line[] | null => {
     const project = projectBySlug(slug);
     if (!project) return null;
     openViewer(slug);
-    return [[{ kind: "text", text: `opened ${project.name} Screenshots` }]];
-  }, []);
+    return [[{ kind: "text", text: t.openedScreenshots(names.screenshotsTitle(project.name)) }]];
+  }, [t, names]);
   const onOpenLab = useCallback((program: string | null, run: boolean): readonly Line[] => {
     openLab(program === null ? undefined : { program, run });
-    return [[{ kind: "text", text: "opened Lab" }]];
-  }, []);
+    return [[{ kind: "text", text: t.openedLab(names.lab) }]];
+  }, [t, names]);
   const onLabPrograms = useCallback(async () => (await loadSamples()).map((program) => program.name), []);
   return (
     <div ref={pane} className="app-pane">

@@ -226,9 +226,12 @@ asks for it and has no boot.
   one line after another: `Memory` (`navigator.deviceMemory`), `Processors` (`navigator.hardwareConcurrency`), `Screen` (`screen.width x
   screen.height`) and `Clock` (the shell's `date`), which are the visitor's own machine, read once when the boot starts and kept nowhere
   (the two counts are floors: `at least 8 GB`, `at least 10`); `Jelly HD` (the file system's own files and directories, counted node by
-  node as the walk goes: 21 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value
+  node as the walk goes: 22 and 25), `Projects` (`19: web 4, addons 11, engines 1, tools 3`) and `Lab` (`gero 0.5.5`), the OS's. A value
   the browser doesn't give is `-`. Then a blank line, `Starting up` (dim) and a block cursor that blinks. No line says OK or passed:
-  nothing is tested.
+  nothing is tested. The log is in the page's language (`app/os/boot/text.ts`): in French `Mémoire`, `Processeurs` (the longest label,
+  11 characters), `Écran`, `Horloge`, `Jelly HD`, `Projets` and `Labo`; `au moins 8 Go`, `fichiers 22, dossiers 25`,
+  `19 : web 4, addons 11, moteurs 1, outils 3` (the folders as the desktop names them, in lower case) and `Démarrage`. The shut-down
+  screen and the boot screen's hidden line are in it too.
 - **Largest and first contentful paint are the boot's, honestly.** The first paint is the dark tube, so nothing is painted until the
   log's first character, about 1.1 to 1.2 s from the navigation in real Chrome, and the largest contentful paint is the desktop's first
   large text (the studio Readme's name, `Jellycat Studio`, in the opening composition) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
@@ -336,9 +339,20 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   `onOpenLab`, `onLabPrograms` and a full-screen slot for `browse`; without one it shows a placeholder that says so. A full-screen view gets every key typed, none reaching the prompt behind it.
 - The status bar's clock is client-only: it is not in the markup the server renders.
 - Messages read like a Unix shell's (`jsh: foo: command not found`), never chatty.
+- In the page's language (`app/core/shell-text.ts` for what a command prints, `app/os/shell/text.ts` for the rest). The commands, their
+  options and arguments, the paths, the prompt, the banner, `jellycat login: guest` and the status bar are names and stay as they are;
+  `help` keeps its 18-character column, its placeholders and descriptions in the language (`cat <fichier>     afficher un fichier`).
+  French messages read as GNU's French: the program, its colon, then the message, its own colons after a no-break space
+  (`jsh: foo : commande introuvable`, `cd: README : N'est pas un dossier`); `date` and the last login are GNU's French dates. The key
+  bars' caps name the keys as a French keyboard does (`Entrée`, `Espace`, `Ret. arr.`); the keys are the same.
+- A switch of language redraws the log: the welcome in the new language, the session (its directory and history) kept; a page open in
+  the pager closes, its lines having been read in the old one, and a first `gero` still waiting for the programs' names is dropped, as
+  after `clear`. The Terminal's lines when it opens a window name it as its title bar
+  does (`opened Hundo Readme`, `Lisez-moi de Hundo ouvert`).
 - `browse` is full screen: two panes in double borders, titles set in the border, a key bar at the bottom. It opens in the
   directory the prompt was in, and the status bar shows the directory it is in (the slot's `setPath`) until it closes. Enter on a
-  README or a file pages it; `q` there comes back to `browse`, and `q` in `browse` returns to the prompt as it was.
+  README or a file pages it; `q` there comes back to `browse`, and `q` in `browse` returns to the prompt as it was. The key bar wraps
+  on a narrow Terminal: the French one takes two rows at the Terminal's own 640px, one when it is zoomed.
 
 ## Viewer
 

@@ -1,11 +1,15 @@
 import { Component, Suspense, use, useLayoutEffect, type MouseEvent, type ReactNode } from "react";
 import { readmePath } from "../../core/fs";
-import { projectBySlug } from "../../core/projects";
+import { projectBySlug, projectIn } from "../../core/projects";
 import { loadReadme, type Block } from "../../core/readme";
 import type { Line, Segment } from "../../core/shell";
+import { commonText } from "../../i18n/common";
+import { useLocale } from "../../i18n/locale";
+import { useText } from "../../i18n/text";
 import { plainClick } from "../readme/click";
 import { ReadmeBlocks } from "../readme/readme-blocks";
 import { useShell } from "./context";
+import { shellUiText } from "./text";
 
 // A name in the output keeps the prompt's focus: pressing it must not take the focus from the input.
 const keepFocus = (event: MouseEvent) => event.preventDefault();
@@ -59,11 +63,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 const Blank = () => <div>{" "}</div>;
 
-/** The project's card: one line per entry, with the project's own links and the README's path, which pages it. */
+/** The project's card, in the page's language: one line per entry, with the project's own links and the README's path, which pages it. */
 function Card({ slug }: { slug: string }) {
-  const project = projectBySlug(slug);
-  if (!project) return null;
-  const pictures = project.screenshots.length;
+  const locale = useLocale();
+  const common = useText(commonText);
+  const found = projectBySlug(slug);
+  if (!found) return null;
+  const project = projectIn(found, locale);
+  const pictures = found.screenshots.length;
   const address = (url: string) => (url === "-" ? "-" : <ExternalLink href={url}>{host(url)}</ExternalLink>);
   return (
     <>
@@ -72,16 +79,17 @@ function Card({ slug }: { slug: string }) {
       <Blank />
       <div>{project.description}</div>
       <Blank />
-      <Row label="Stack">{project.stack}</Row>
-      <Row label="Link">{address(project.link)}</Row>
-      <Row label="Source">{address(project.source)}</Row>
+      <Row label={common.stack}>{project.stack}</Row>
+      <Row label={common.link}>{address(project.link)}</Row>
+      <Row label={common.source}>{address(project.source)}</Row>
       {pictures > 0 && (
-        <Row label="Screenshots">
-          <CommandButton command={`view ${slug}`}>{`${pictures} picture${pictures === 1 ? "" : "s"}`}</CommandButton>
+        <Row label={common.screenshots}>
+          <CommandButton command={`view ${slug}`}>{common.pictures(pictures)}</CommandButton>
         </Row>
       )}
+      {/* README is the file's name, as in its path: a name, in every language. */}
       <Row label="README">
-        <CommandButton command={`less ${readmePath(project)}`}>{readmePath(project)}</CommandButton>
+        <CommandButton command={`less ${readmePath(found)}`}>{readmePath(found)}</CommandButton>
       </Row>
     </>
   );
@@ -95,26 +103,27 @@ function Blocks({ blocks }: { blocks: readonly Block[] }) {
 
 function ReadmeLoaded({ slug }: { slug: string }) {
   const { settled } = useShell();
-  const loading = loadReadme(slug);
+  const loading = loadReadme(slug, useLocale());
   const blocks = loading ? use(loading) : undefined;
   useLayoutEffect(settled, [settled]);
   return blocks ? <Blocks blocks={blocks} /> : <div>-</div>;
 }
 
-class Failed extends Component<{ children: ReactNode }, { failed: boolean }> {
+class Failed extends Component<{ message: string; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   override render() {
-    return this.state.failed ? <div>README: could not be loaded</div> : this.props.children;
+    return this.state.failed ? <div>{this.props.message}</div> : this.props.children;
   }
 }
 
-/** A project's README: the chunk, which suspends until it arrives. */
+/** A project's README, in the page's language where it has one: the chunk, which suspends until it arrives. */
 export function Readme({ slug }: { slug: string }) {
+  const t = useText(shellUiText);
   return (
-    <Failed>
+    <Failed message={t.readmeFailed}>
       <Suspense fallback={null}>
         <ReadmeLoaded slug={slug} />
       </Suspense>

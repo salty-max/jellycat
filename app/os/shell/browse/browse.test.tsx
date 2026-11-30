@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { loadReadme } from "../../../core/readme";
+import { LocaleContext } from "../../../i18n/locale";
 import { Shell } from "../shell";
 import { settle } from "../../../test-act";
 import { fullScreenViews } from "../../full-screen-views";
@@ -172,4 +173,32 @@ test("a project link pressed in the README closes browse, and the next browse st
   await user.type(input, "cd projects{Enter}");
   await user.type(input, "browse{Enter}");
   expect(title()?.textContent).toBe("~/projects");
+});
+
+test("in French, browse's panes, its key bar and a project's card are French; the names stay", async () => {
+  const user = userEvent.setup();
+  render(
+    <LocaleContext value="fr">
+      <Shell fullScreen={fullScreenViews} />
+    </LocaleContext>,
+  );
+  const input = screen.getByLabelText("Saisie du terminal");
+  await user.click(input);
+  await user.type(input, "browse{Enter}");
+  const list = screen.getByRole("group", { name: "Dossier" });
+  expect(screen.getByLabelText("Sélection")).toBeInTheDocument();
+  expect(within(list).getAllByRole("button").map((row) => row.textContent)).toEqual(["projects/", "contact.txt", "legal-notice.txt", "README"]);
+  expect(screen.getByRole("button", { name: /Entrée\s*ouvrir/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Ret\. arr\.\s*remonter/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /q\s*quitter/ })).toBeInTheDocument();
+  // projects/ is selected: Enter goes in, on `..`.
+  await user.keyboard("{Enter}");
+  expect(screen.getByLabelText("Sélection")).toHaveTextContent("Dossier parent");
+  const row = (name: string) => within(screen.getByRole("group", { name: "Dossier" })).getByRole("button", { name });
+  // A press selects a row, a second opens it.
+  await user.click(row("web/"));
+  await user.click(row("web/"));
+  await user.click(row("hundo/"));
+  expect(screen.getByLabelText("Sélection")).toHaveTextContent("Technologies");
+  expect(screen.getByLabelText("Sélection")).toHaveTextContent("Application web");
 });

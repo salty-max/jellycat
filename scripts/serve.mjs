@@ -47,6 +47,10 @@ function serve(req, res) {
     return res.end();
   }
   if (status >= 400) return missing(req, res, path);
+  // A page served in the visitor's language (its route varies on the cookie) is always sent whole. Its English and French prerenders
+  // are written in the same millisecond and can come out the same size, and sirv's weak ETag is the size and the time: a browser holding
+  // one language's page would be answered 304 when it asks for the other, and show the first. Vercel's ETag hashes the content.
+  if (/\bcookie\b/i.test(headers.Vary ?? "")) delete req.headers["if-none-match"];
   // A rewrite to a file that isn't there serves the address's own, as Vercel did when S0 tried it (docs/i18n-plan.md).
   if (rewrite && isFile(rewrite)) req.url = rewrite + (query === undefined ? "" : `?${query}`);
   files(req, res, () => missing(req, res, path));

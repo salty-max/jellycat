@@ -1,4 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { BANNER, walkText, type Fact } from "./facts";
+import { bootText } from "./text";
 
 // The log as a script of events at times (ms from the log's start), so any frame is a pure function of the time (frame.ts).
 // The timings are the mockup's (mockups/boot.html, sequence A at its standard length).
@@ -26,7 +28,8 @@ const WALK_STEP_MS = 6;
 const END_MS = 450;
 const LABEL_WIDTH = 12;
 
-export function logScript(facts: readonly Fact[], walk: readonly (readonly [number, number])[]): LogScript {
+/** The log's events, in the facts' language: the walk's count and the last line are said in it too. */
+export function logScript(facts: readonly Fact[], walk: readonly (readonly [number, number])[], locale: Locale = DEFAULT_LOCALE): LogScript {
   const events: LogEvent[] = [];
   let at = 0;
   const put = (text: string, dim = false) => events.push({ at: Math.round(at), text, dim });
@@ -41,7 +44,7 @@ export function logScript(facts: readonly Fact[], walk: readonly (readonly [numb
     at += LABEL_MS;
     if (value === null) {
       for (const totals of walk) {
-        events.push({ at: Math.round(at), walk: walkText(totals) });
+        events.push({ at: Math.round(at), walk: walkText(totals, locale) });
         at += WALK_STEP_MS;
       }
       put("\n");
@@ -49,7 +52,7 @@ export function logScript(facts: readonly Fact[], walk: readonly (readonly [numb
     at += VALUE_MS;
   }
   put("\n");
-  put("Starting up", true);
+  put(bootText[locale].startingUp, true);
   const beep = Math.round(at);
   const last = beep;
   at += END_MS;

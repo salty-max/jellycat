@@ -1,23 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PageSource } from "../../core/shell";
+import { useText } from "../../i18n/text";
 import { LineView, Readme } from "./output";
 import { KeyBar } from "./key-bar";
 import type { FullScreenApi } from "./full-screen";
+import { shellUiText } from "./text";
 
-/** `top`, a percentage or `end`, as `docs/design.md` Readme sets it in the top border. */
-function position(scroller: HTMLElement): string {
+/** Where the pager stands: the top, the end, or a percentage between, which `docs/design.md` Readme sets in the top border. */
+type Where = "top" | "end" | number;
+
+function position(scroller: HTMLElement): Where {
   const max = scroller.scrollHeight - scroller.clientHeight;
   if (scroller.scrollTop >= max - 1) return "end";
   if (scroller.scrollTop < 1) return "top";
-  return `${Math.round((scroller.scrollTop / max) * 100)}%`;
+  return Math.round((scroller.scrollTop / max) * 100);
 }
 
 const lineHeight = (element: HTMLElement) => parseFloat(getComputedStyle(element).lineHeight) || 32;
 
 /** `less` and `more`: a file full screen, the path in the top border, the position on the right and the key bar below. */
 export function Pager({ path, source, api }: { path: string; source: PageSource; api: FullScreenApi }) {
+  const t = useText(shellUiText);
   const scroller = useRef<HTMLDivElement>(null);
-  const [where, setWhere] = useState("top");
+  const [where, setWhere] = useState<Where>("top");
 
   const update = () => {
     if (scroller.current) setWhere(position(scroller.current));
@@ -62,7 +67,7 @@ export function Pager({ path, source, api }: { path: string; source: PageSource;
     <div className="sh-full">
       <div className="sh-pane sh-pager">
         <span className="sh-pt sh-pt-path">{path}</span>
-        <span className="sh-pt sh-pt-right">{where}</span>
+        <span className="sh-pt sh-pt-right">{where === "top" ? t.top : where === "end" ? t.end : t.percent(where)}</span>
         <div ref={scroller} className="sh-pager-text" role="region" aria-label={path} tabIndex={0} onScroll={update}>
           <div>
             {source.kind === "readme" ? <Readme slug={source.slug} /> : source.lines.map((line, index) => <LineView key={index} line={line} />)}
@@ -71,9 +76,9 @@ export function Pager({ path, source, api }: { path: string; source: PageSource;
       </div>
       <KeyBar
         keys={[
-          { key: "j k", label: "scroll", send: "j" },
-          { key: "Space b", label: "page", send: " " },
-          { key: "q", label: "quit", send: "q" },
+          { key: "j k", label: t.scroll, send: "j" },
+          { key: t.capSpace, label: t.page, send: " " },
+          { key: "q", label: t.quit, send: "q" },
         ]}
         onKey={keys}
       />

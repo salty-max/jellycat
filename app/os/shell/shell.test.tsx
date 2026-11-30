@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { vi } from "vitest";
 import { loadReadme } from "../../core/readme";
 import { useSettings } from "../../core/settings";
+import { LocaleContext, useLocaleChoice } from "../../i18n/locale";
 import { settle } from "../../test-act";
 import type { FullScreenSlot } from "./full-screen";
 import { Shell, type ShellProps } from "./shell";
@@ -317,5 +318,81 @@ describe("gero", () => {
     await type("gero run gcd");
     expect(await within(log).findByText("gero: could not load the programs")).toBeInTheDocument();
     expect(props.onOpenLab).not.toHaveBeenCalled();
+  });
+});
+
+describe("in French", () => {
+  // The switch's choice is global: a test that fails before putting it back must not leave the next ones in French.
+  afterEach(() => act(() => useLocaleChoice.setState({ chosen: null })));
+
+  function setupIn(locale: "en" | "fr", props: ShellProps = {}) {
+    const user = userEvent.setup();
+    const view = render(
+      <LocaleContext value={locale}>
+        <Shell {...props} />
+      </LocaleContext>,
+    );
+    return { user, view };
+  }
+
+  test("the log, the input and the welcome are French; the prompt and the status bar are names", () => {
+    setupIn("fr");
+    const log = screen.getByRole("log", { name: "Sortie du terminal" });
+    expect(screen.getByLabelText("Saisie du terminal")).toBeInTheDocument();
+    expect(within(log).getByText(/Tapez help pour les commandes/)).toBeInTheDocument();
+    // Testing Library reads a no-break space as a space.
+    expect(log).toHaveTextContent("Essayez : ls tree open hundo browse");
+    expect(screen.getByText(/^\[jellycat\] 0:jsh\*$/)).toBeInTheDocument();
+  });
+
+  test("what a line prints is French, the host's Lab messages too", async () => {
+    const { user } = setupIn("fr");
+    const input = screen.getByLabelText("Saisie du terminal");
+    await user.click(input);
+    await user.type(input, "frobnicate{Enter}");
+    await user.type(input, "gero{Enter}");
+    const log = screen.getByRole("log");
+    expect(within(log).getByText("jsh: frobnicate : commande introuvable")).toBeInTheDocument();
+    expect(within(log).getByText("gero: le Labo n'est pas disponible ici")).toBeInTheDocument();
+  });
+
+  test("open prints the project's card in French", async () => {
+    const { user } = setupIn("fr");
+    const input = screen.getByLabelText("Saisie du terminal");
+    await user.click(input);
+    await user.type(input, "open hundo{Enter}");
+    const log = screen.getByRole("log");
+    expect(within(log).getByText("Technologies")).toBeInTheDocument();
+    expect(within(log).getByText("Lien")).toBeInTheDocument();
+    expect(within(log).getByText("Application web")).toBeInTheDocument();
+    expect(within(log).queryByText("Stack")).toBeNull();
+    expect(within(log).queryByText("Web app")).toBeNull();
+  });
+
+  test("a switch of language redraws the log as the welcome in the new one, the directory kept", async () => {
+    // The root draws in the switch's choice, as app/root.tsx does.
+    function Root() {
+      const chosen = useLocaleChoice((state) => state.chosen);
+      return (
+        <LocaleContext value={chosen ?? "en"}>
+          <Shell />
+        </LocaleContext>
+      );
+    }
+    const user = userEvent.setup();
+    render(<Root />);
+    const input = screen.getByLabelText("Terminal input");
+    await user.click(input);
+    await user.type(input, "cd projects{Enter}");
+    await user.type(input, "frobnicate{Enter}");
+    expect(screen.getByText("jsh: frobnicate: command not found")).toBeInTheDocument();
+    act(() => useLocaleChoice.setState({ chosen: "fr" }));
+    const log = screen.getByRole("log", { name: "Sortie du terminal" });
+    expect(within(log).queryByText(/command not found/)).toBeNull();
+    expect(within(log).getByText(/Tapez help pour les commandes/)).toBeInTheDocument();
+    expect(screen.getByText(/^guest@jellycat:~\/projects\$/)).toBeInTheDocument();
+    // The history is the session's: ↑ brings back the last line typed.
+    await user.type(input, "{ArrowUp}");
+    expect(input).toHaveValue("frobnicate");
   });
 });

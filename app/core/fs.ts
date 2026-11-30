@@ -2,11 +2,12 @@
 // `~/projects/<folder>/<slug>/README`, a directory per project holding its README (there is no `<slug>.txt`: the card comes from
 // `open`). A path is a list of names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
 
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
 import { LEGAL_FILE } from "./legal";
 import { FOLDERS, PROJECTS, type Project } from "./projects";
 import { readmeText, type Block } from "./readme";
-import { CONTACT, plainText, README, type TextFile } from "./studio";
-import { STUDIO_REST } from "./studio-readme";
+import { CONTACT, plainText, studioReadme, type TextFile } from "./studio";
+import { studioRest } from "./studio-readme";
 
 export type FsDir = {
   kind: "dir";
@@ -35,23 +36,32 @@ export function sortedChildren(parent: FsDir): FsNode[] {
   return [...parent.children].sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
 }
 
-/** `~`: the home directory the session starts in. */
-export const HOME: FsDir = dir("~", [
-  { kind: "file", name: "README", content: README, rest: STUDIO_REST },
-  { kind: "file", name: "contact.txt", content: CONTACT },
-  { kind: "file", name: "legal-notice.txt", content: LEGAL_FILE },
-  dir(
-    "projects",
-    FOLDERS.map((folder) =>
-      dir(
-        folder,
-        PROJECTS.filter((project) => project.folder === folder).map((project) =>
-          dir(project.slug, [{ kind: "readme", name: "README", project }], project),
+/**
+ * `~` in a language: the same names in each, `~/README` the studio's Readme in that language. `contact.txt` and `legal-notice.txt`
+ * are the same in both for now: wave 3b gives them per language (docs/i18n-plan.md), here.
+ */
+const home = (locale: Locale): FsDir =>
+  dir("~", [
+    { kind: "file", name: "README", content: studioReadme(locale), rest: studioRest(locale) },
+    { kind: "file", name: "contact.txt", content: CONTACT },
+    { kind: "file", name: "legal-notice.txt", content: LEGAL_FILE },
+    dir(
+      "projects",
+      FOLDERS.map((folder) =>
+        dir(
+          folder,
+          PROJECTS.filter((project) => project.folder === folder).map((project) =>
+            dir(project.slug, [{ kind: "readme", name: "README", project }], project),
+          ),
         ),
       ),
     ),
-  ),
-]);
+  ]);
+
+const HOMES: Readonly<Record<Locale, FsDir>> = { en: home("en"), fr: home("fr") };
+
+/** `~`: the home directory the session starts in, in English (its names are the same in every language). */
+export const HOME: FsDir = HOMES.en;
 
 /** The path as the names from `~`, `.` and `..` resolved; `~` and a leading `/` start at home (the OS has no other root). */
 export function resolve(cwd: readonly string[], input: string): string[] {
@@ -64,9 +74,9 @@ export function resolve(cwd: readonly string[], input: string): string[] {
   return parts;
 }
 
-/** The node at the path, or `null`. */
-export function nodeAt(path: readonly string[]): FsNode | null {
-  let node: FsNode = HOME;
+/** The node at the path, or `null`; a file's content is in the language (English unless one is given). */
+export function nodeAt(path: readonly string[], locale: Locale = DEFAULT_LOCALE): FsNode | null {
+  let node: FsNode = HOMES[locale];
   for (const name of path) {
     if (node.kind !== "dir") return null;
     const next: FsNode | undefined = node.children.find((child) => child.name === name);
