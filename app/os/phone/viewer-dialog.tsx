@@ -1,10 +1,13 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { projectBySlug } from "../../core/projects";
+import { useLocale } from "../../i18n/locale";
 import { Glyph } from "../icons/icon";
 import { Picture } from "../viewer/picture";
 import { useDecodeAhead } from "../viewer/use-decode-ahead";
 import { usePictures } from "../viewer/use-pictures";
+import { viewerText } from "../viewer/text";
 import { Dialog } from "./dialog";
+import { phoneText } from "./text";
 
 /** A sideways move of at least this many pixels, further across than down, is a swipe. */
 const SWIPE = 40;
@@ -14,11 +17,14 @@ const SWIPE = 40;
  * pane's double border, the picture is shown whole with its caption under it, and three buttons follow: Previous and Next (dim at the
  * ends) and Close. A swipe on the picture and ← → step; Esc, Android's back gesture and Close call `onClose`, which unmounts it.
  * The pictures either side of the one shown are decoded ahead, so a step shows the next at once. `start` is the index of the picture that opened it, and `returnFocus` that picture, which takes the focus back.
+ * Its words are in the page's language.
  */
 export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: string; start: number; onClose: () => void; returnFocus?: HTMLElement | null }) {
   const { pictures, index, shot, hasPrevious, hasNext, go } = usePictures(slug, start);
   const ahead = useDecodeAhead(pictures, index);
   const project = projectBySlug(slug);
+  const locale = useLocale();
+  const t = phoneText[locale];
   // Where a finger went down on the picture, until it comes up or the browser takes the gesture for a scroll.
   const swipe = useRef<{ x: number; y: number } | null>(null);
   if (!project || !shot) return null;
@@ -48,11 +54,11 @@ export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: strin
   };
 
   return (
-    <Dialog onClose={onClose} label={`${project.name} screenshots`} initialFocus="[data-close]" returnFocus={returnFocus} onKeyDown={onKeyDown} className="dlg-viewer">
+    <Dialog onClose={onClose} label={t.screenshotsOf(project.name)} initialFocus="[data-close]" returnFocus={returnFocus} onKeyDown={onKeyDown} className="dlg-viewer">
       <figure className="dlg-pane">
         <div className="dlg-pt">
           <span>{project.name}</span>
-          <span role="status">{`${index + 1} of ${pictures.length}`}</span>
+          <span role="status">{viewerText[locale].count(index + 1, pictures.length)}</span>
         </div>
         <div className="dlg-box" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)} onDragStart={(event) => event.preventDefault()} data-ahead={ahead}>
           <Picture shot={shot} />
@@ -64,14 +70,14 @@ export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: strin
       <div className="dlg-btns">
         <button type="button" className="dlg-btn" aria-disabled={!hasPrevious} onClick={step(-1, hasPrevious)}>
           <Glyph name="prev" scale={2} />
-          Previous
+          {t.previousPicture}
         </button>
         <button type="button" className="dlg-btn" aria-disabled={!hasNext} onClick={step(1, hasNext)}>
-          Next
+          {t.nextPicture}
           <Glyph name="next" scale={2} />
         </button>
         <button type="button" className="dlg-btn" data-close="" onClick={onClose}>
-          Close
+          {t.close}
         </button>
       </div>
     </Dialog>

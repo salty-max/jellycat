@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { STUDIO_NAME } from "../../core/studio";
-import { LANGUAGE_NAMES } from "../../i18n/common";
+import { commonText, LANGUAGE_NAMES } from "../../i18n/common";
 import { setLocale, useLocale } from "../../i18n/locale";
 import { CatIcon, PanelIcon } from "../icons/icon";
 import "./phone.css";
@@ -11,7 +11,8 @@ import "./phone.css";
  * Panel's icon is a button (named, since no label stands beside it) that says it opens a dialog and whether it is open.
  */
 export function PhoneHeader({ onOpenPanel, panelOpen = false }: { onOpenPanel: (opener: HTMLElement) => void; panelOpen?: boolean }) {
-  const other = useLocale() === "fr" ? "en" : "fr";
+  const locale = useLocale();
+  const other = locale === "fr" ? "en" : "fr";
   return (
     <header className="ph-hd">
       <Link to="/" className="ph-brand">
@@ -21,7 +22,7 @@ export function PhoneHeader({ onOpenPanel, panelOpen = false }: { onOpenPanel: (
       <button type="button" className="ph-lang" lang={other} onClick={() => setLocale(other)}>
         {LANGUAGE_NAMES[other]}
       </button>
-      <button type="button" className="ph-cpb" aria-label="Control Panel" aria-haspopup="dialog" aria-expanded={panelOpen} onClick={(event) => onOpenPanel(event.currentTarget)}>
+      <button type="button" className="ph-cpb" aria-label={commonText[locale].controlPanel} aria-haspopup="dialog" aria-expanded={panelOpen} onClick={(event) => onOpenPanel(event.currentTarget)}>
         <PanelIcon />
       </button>
     </header>

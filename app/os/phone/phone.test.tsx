@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FOLDERS, FOLDER_NAMES, PROJECTS, projectBySlug } from "../../core/projects";
 import type { Block } from "../../core/readme";
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../core/studio";
+import { LocaleContext } from "../../i18n/locale";
 import { Picture } from "../viewer/picture";
 import { PhoneCrt } from "./crt";
 import { PhoneFooter } from "./footer";
@@ -13,7 +14,7 @@ import { PhoneHome } from "./home";
 import { PhoneLegal } from "../legal/legal-page";
 import { PhonePage } from "./page";
 import { PhoneProject } from "./project";
-import { STUDIO_LEAD } from "./text";
+import { studioLead } from "./text";
 
 const Where = () => {
   const { pathname, hash } = useLocation();
@@ -78,8 +79,8 @@ describe("the home page", () => {
     inRouter(<PhoneHome />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Jellycat Studio");
-    expect(STUDIO_LEAD).toBe("I'm Max. I design and build web and mobile apps in TypeScript, React and React Native.");
-    expect(screen.getByText(STUDIO_LEAD)).toBeInTheDocument();
+    expect(studioLead("en")).toBe("I'm Max. I design and build web and mobile apps in TypeScript, React and React Native.");
+    expect(screen.getByText(studioLead("en"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
     expect(screen.getByRole("link", { name: "github.com/salty-max" })).toHaveAttribute("href", GITHUB_URL);
     expect(screen.getByRole("link", { name: "linkedin.com/in/maxblanc" })).toHaveAttribute("href", LINKEDIN_URL);
@@ -239,12 +240,22 @@ describe("the page", () => {
     for (const layer of layers) expect(layer).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("has a footer on its own: the OS's name and the link to the mentions légales, in French", () => {
-    inRouter(<PhoneFooter />);
+  it("has a footer on its own: the OS's name and the link to the legal notice, named in the page's language", () => {
+    const { unmount } = inRouter(<PhoneFooter />);
     expect(screen.getByText("Jelly-OS 1.0")).toBeInTheDocument();
-    const legal = screen.getByRole("link", { name: "Mentions légales" });
+    const legal = screen.getByRole("link", { name: "Legal notice" });
     expect(legal).toHaveAttribute("href", "/legal-notice");
-    expect(legal).toHaveAttribute("lang", "fr");
+    expect(legal).not.toHaveAttribute("lang");
+    unmount();
+
+    inRouter(
+      <LocaleContext.Provider value="fr">
+        <PhoneFooter />
+      </LocaleContext.Provider>,
+    );
+    const french = screen.getByRole("link", { name: "Mentions légales" });
+    expect(french).toHaveAttribute("href", "/legal-notice");
+    expect(french).not.toHaveAttribute("lang");
   });
 
   it("draws the mentions légales: the name as the h1, then the French and English notices in the pane, its path hidden from readers", () => {

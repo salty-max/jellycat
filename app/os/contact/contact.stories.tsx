@@ -8,7 +8,9 @@ import { Desktop } from "../desktop/desktop";
 import { openContact } from "../desktop/apps/launch";
 import { useWindows } from "../desktop/windows/store";
 import { PhonePage } from "../phone/page";
+import { storyLocale } from "../story-locale";
 import { PhoneContact } from "./contact-page";
+import { contactText } from "./text";
 
 // The contact form in both looks, at the mockups' frames: the Contact window over the desktop (652x480, #d-contact) and the /contact
 // page (412 wide, #p-contact). `fetch` is not touched: the stories only draw and fill the form. Every story runs under each phosphor,
@@ -41,23 +43,25 @@ const onDesktop: Decorator = (Story) => (
 /** The window as the mockup draws it: To, the three fields, the notice in its box, Send. */
 export const Window: Story = {
   decorators: [onDesktop],
-  play: async ({ canvasElement }) => {
-    const contact = within(canvasElement).getByRole("dialog", { name: "Contact" });
-    await expect(within(contact).getByLabelText("Name")).toBeInTheDocument();
-    await expect(within(contact).getByRole("region", { name: "Privacy notice" })).toBeInTheDocument();
-    await expect(within(contact).getByRole("button", { name: "Send" })).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    const t = contactText[storyLocale(globals)];
+    const contact = within(canvasElement).getByRole("dialog", { name: t.contact });
+    await expect(within(contact).getByLabelText(t.name)).toBeInTheDocument();
+    await expect(within(contact).getByRole("region", { name: t.notice })).toBeInTheDocument();
+    await expect(within(contact).getByRole("button", { name: t.send })).toBeInTheDocument();
   },
 };
 
 /** What was typed stays in the window. */
 export const WindowFilled: Story = {
   decorators: [onDesktop],
-  play: async ({ canvasElement }) => {
-    const contact = within(canvasElement).getByRole("dialog", { name: "Contact" });
-    await userEvent.type(within(contact).getByLabelText("Name"), "Ada");
-    await userEvent.type(within(contact).getByLabelText("Email"), "ada@example.com");
-    await userEvent.type(within(contact).getByLabelText("Message"), "Hello.");
-    await expect(within(contact).getByLabelText("Message")).toHaveValue("Hello.");
+  play: async ({ canvasElement, globals }) => {
+    const t = contactText[storyLocale(globals)];
+    const contact = within(canvasElement).getByRole("dialog", { name: t.contact });
+    await userEvent.type(within(contact).getByLabelText(t.name), "Ada");
+    await userEvent.type(within(contact).getByLabelText(t.email), "ada@example.com");
+    await userEvent.type(within(contact).getByLabelText(t.message), "Hello.");
+    await expect(within(contact).getByLabelText(t.message)).toHaveValue("Hello.");
   },
 };
 
@@ -76,9 +80,10 @@ export const Page: Story = {
       <PhoneContact />
     </PhonePage>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
+    const t = contactText[storyLocale(globals)];
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 1, name: "Contact" })).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Send" })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 1, name: t.contact })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: t.send })).toBeInTheDocument();
   },
 };

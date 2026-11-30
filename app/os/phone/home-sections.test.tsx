@@ -6,7 +6,7 @@ import { PhoneHome } from "./home";
 
 // The list is empty until the Lab's and Contact's tasks fill it: two stand-ins here, one card going off the site, one to a page.
 vi.mock("./home-sections", () => ({
-  HOME_SECTIONS: [
+  homeSections: () => [
     { id: "away", title: "Away", icon: "app", cards: [{ name: "Elsewhere", href: "https://example.com", kind: "example.com", description: "A line." }] },
     { id: "here", title: "Here", icon: "doc", cards: [{ name: "A page", href: "/a-page", kind: "Page", description: "Another line." }] },
   ],

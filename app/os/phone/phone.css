@@ -115,7 +115,8 @@
 /* A label and its value, as the Info window lists them. */
 .ph-kv {
   display: grid;
-  grid-template-columns: 8ch minmax(0, 1fr);
+  /* The labels' column is 8ch (LinkedIn), wider where a label is longer: French's Technologies. */
+  grid-template-columns: minmax(8ch, max-content) minmax(0, 1fr);
   column-gap: 10px;
 }
 .ph-kv dd {

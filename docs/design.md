@@ -268,41 +268,46 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   English page, `English` on a French one, with its `lang`), then the Control Panel's button (see Icons). All are 44px targets; the switch
   is inverse video while pressed.
 - The home page: `Jellycat Studio` as the `h1` (40px), the studio Readme's lead as one paragraph (its name and its contact line left
-  out), and `contact.txt`'s three rows (Email, GitHub, LinkedIn) as a dim label and an underlined link. Then the folders and the
-  Readme as tabs that jump to each, in a navigation labelled `On this page` (`Web 4`, `Addons 11`, `Engines 1`, `Tools 3`, `Readme`: a
-  36px framed link, a folder's count dim; `Link to="#<folder>"`, so back after a tab works as after any move). Each folder is a section with an
-  `h2` title bar in inverse video (the folder icon inverted, its name, `11 items` as the folder window's info line says it), 32px
+  out), and `contact.txt`'s three rows (Email, GitHub, LinkedIn; `E-mail` on a French page) as a dim label and an underlined link. Then
+  the folders and the Readme as tabs that jump to each, in a navigation labelled `On this page` (`Sur cette page`; `Web 4`, `Addons 11`,
+  `Engines 1`, `Tools 3`, `Readme`, in French `Moteurs 1`, `Outils 3`, `Lisez-moi`: a 36px framed link, a folder's count dim, the tabs
+  wrapping onto a second row in either language; `Link to="#<folder>"`, so back after a tab works as after any move). Each folder is a section with an
+  `h2` title bar in inverse video (the folder icon inverted, its name, `11 items` or `11 éléments` as the folder window's info line says it), 32px
   tall and sticky under the header while its projects scroll by, then the projects as cards in the data's order. After the folders, the
-  studio Readme's rest (`app/content/studio.md`) under a title bar of its own drawn as a folder's (the document icon inverted, `Readme`,
-  no count), the text as a project's page draws its README, without the pane: its headings `h3`s under the bar's `h2`. Below it come
+  studio Readme's rest (`app/content/studio.md`) under a title bar of its own drawn as a folder's (the document icon inverted, `Readme`
+  or `Lisez-moi`, no count), the text as a project's page draws its README, without the pane: its headings `h3`s under the bar's `h2`. Below it come
   the sections of `app/os/phone/home-sections.ts`, drawn the same way (a title bar in inverse video with its icon, then cards, without
-  an item count): the Lab's is `Lab` (the flask inverted) with one card, `Gero Lab`, its kind line `gero-lab.vercel.app` (dim) and its
-  line `Browser playground for the Gero VM.`, the first line of gero-lab's README. The card's name links to `https://gero-lab.vercel.app`
+  an item count): the Lab's is `Lab` (`Labo`; the flask inverted) with one card, `Gero Lab`, its kind line `gero-lab.vercel.app` (dim)
+  and its line `Browser playground for the Gero VM.` (`Bac à sable dans le navigateur pour la VM Gero.`), the first line of gero-lab's
+  README. The card's name links to `https://gero-lab.vercel.app`
   in a new tab, as every https link does, its hit area the whole card. The Lab itself is the desktop's only. The section's icon is
   drawn at 32px as the folders' are; the phase 2 mockup draws the three at 16px, where `mockups/phosphor-phone.html` and the shipped
   folder bars have 32px.
 - A card has a 1px frame and the hard 3px shadow in the dim tone (the phone keeps the tube's frame, not the desktop's paper): the
   name (24px) with a pixel arrow, the kind (dim), the
-  description, and `3 pictures` (dim) when it has some. The name is the card's one link, its hit area the whole card; the description
+  description, and `3 pictures` (`3 images`, dim) when it has some. The kind and the description are the page's language's (`projectIn`). The name is the card's one link, its hit area the whole card; the description
   is text outside it. Pressed, the card is inverse video; keyboard focus draws the dashed ring around the card.
 - A project's page: `< Web`, a 40px-tall link back to the home page at that folder (`/#web`); the name as the `h1`, the kind (dim),
-  the description. Stack, Link and Source as the Info window lists them, between two 1px rules; an unknown Link or Source is `-`.
-  Screenshots, when it has some: an `h2` with the count at the right, then the pictures stacked, each in its own colours in a 1px frame
+  the description. Stack, Link and Source (`Technologies`, `Lien`, `Source`) as the Info window lists them, between two 1px rules; an
+  unknown Link or Source is `-`. The labels' column is 8 characters, or the longest label's where a language's runs longer
+  (`Technologies`); the contact rows' share the rule. Screenshots (`Captures`), when it has some: an `h2` with the count at the right, then the pictures stacked, each in its own colours in a 1px frame
   with its alt text as the caption (three lines at most, hidden from screen readers, since the picture's button carries it). A
   desktop picture takes the column's width, a phone picture half of it, centred. Pressing one opens the viewer (see Viewer). The
   first picture loads eagerly, the rest when they are near.
 - The README in the shell's double-bordered pane (`border: 4px double`), its path (`~/projects/web/hundo/README`) set in the top
   border and hidden from screen readers, the pane a section labelled README. It is drawn as everywhere (see Readme); a link to
   another project moves to its page in the browser. When the README's chunk could not be loaded the pane says `README: could not
-  be loaded`.
-- Previous and Next: the neighbouring projects in the data's order, two framed buttons (1px, the hard 3px shadow, 56px tall at
+  be loaded` (`README : chargement impossible`).
+- Previous and Next (`Précédent`, `Suivant`: a project), in a navigation labelled `Projects` (`Projets`): the neighbouring projects in the data's order, two framed buttons (1px, the hard 3px shadow, 56px tall at
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
-- The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and `Mentions légales` on the right, an underlined link in
-  the dim tone to `/legal-notice`, under a 1px rule.
+- The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and the legal notice's name in the page's language on the
+  right (`Legal notice`, `Mentions légales`, with no `lang` of its own), an underlined link in the dim tone to `/legal-notice`, under a
+  1px rule.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
-  1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel`, and a close box: the desktop's glyph in a dark square, a 44×32
+  1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel` or `Panneau de configuration`, and a close box (`Close`, `Fermer`): the desktop's glyph in a dark square, a 44×32
   target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker), Sound (`On`) and Language (`English`, `Français`) in 44px rows;
-  the Dither pattern is left out, a phone has no desktop. It is a modal dialog: a 1-bit dither dims the page behind it, and a tap on
+  the Dither pattern is left out, a phone has no desktop. The labels' column is 8 characters, or the longest label's where a
+  language's runs longer (`Phosphore`); in French, Effects' third box (`Scintillement`) wraps to a row of its own under the first. It is a modal dialog: a 1-bit dither dims the page behind it, and a tap on
   that, Esc, Android's back gesture or the close box closes it; focus goes to the checked phosphor (a frame after it opens, once the
   radio group knows its radios, so the arrows move from the first press) and comes back to the header's button, iOS included,
   where a tap doesn't focus the button. It appears and goes at once, as a window does: no slide. The settings are the desktop's, so a choice holds on both.
@@ -365,10 +370,10 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   the window.
 - In the desktop's Terminal, `view <project>` opens the viewer's window and prints `opened <Name> Screenshots`.
 - The phone's viewer (`app/os/phone/viewer-dialog.tsx`) is a native modal `<dialog>` that fills the screen, labelled `<Name> screenshots`
-  and opened on the picture that was tapped. The pane is a 4px double border with the name set in its top edge on the left and the
+  (`Captures d'écran de <Name>`) and opened on the picture that was tapped. The pane is a 4px double border with the name set in its top edge on the left and the
   count (`2 of 3`, a polite status) on the right; the picture is shown whole inside it with its caption (the alt text, hidden from
-  screen readers, who have it on the picture) right under it. Under the pane, three 44px buttons in a row: Previous and Next with pixel
-  arrows, dim (`aria-disabled`, so the focus stays on the button pressed) at the ends, and Close, which has the focus when it opens.
+  screen readers, who have it on the picture) right under it. Under the pane, three 44px buttons in a row: Previous and Next
+  (`Précédente`, `Suivante`: a picture) with pixel arrows, dim (`aria-disabled`, so the focus stays on the button pressed) at the ends, and Close (`Fermer`), which has the focus when it opens.
   ← and → work from anywhere in the dialog; a swipe of 40px or more, further across than down, on the picture steps (the box is
   `touch-action: pan-y pinch-zoom`, so a vertical pan and a pinch stay the browser's). Esc, Android's back gesture and Close return to
   the page, with the focus back on the picture that opened it. Back in the browser leaves the page, and the viewer with it. It
@@ -505,20 +510,22 @@ The contact form (`app/os/contact/`): one component, two looks (`data-look`), fr
 Its words are the project's: the notice is `app/core/privacy.ts`'s, the user's approved text, rendered and never reworded; the
 rest is below.
 
+- Its words are `app/os/contact/text.ts`'s, in the page's language: `Nom`, `E-mail`, `Message`, `Envoyer`, `À` in French.
 - Fields: Name (up to 100), Email (`type="email"`, up to 254) and Message (up to 5,000), all required, each with a visible label, the
   limits from `app/core/contact.ts` (which the function checks again). The browser's own validation comes first.
 - A honeypot, `jc_trap`: an input off screen (`left: -10000px`), `tabindex="-1"`, `autocomplete="off"`, its wrapper
   `aria-hidden`. The form sends it as it is (empty from a visitor) with `elapsed`, the milliseconds since it opened.
 - The state is a polite `status` that exists from the first render, beside Send on the desktop and under it on the phone:
-  `Sending...` (Send is `aria-disabled`, a second press does nothing), `Message sent.` (the fields empty), `Could not send the message.
-  Try again.` (the form went under two seconds after it opened; the text stays) and `Could not send the message. Write to
-  max@jellycat.fr.` with the address a link, for every other failure: a function that isn't configured, a provider that refused,
+  `Sending...` (`Envoi en cours...`; Send is `aria-disabled`, a second press does nothing), `Message sent.` (`Message envoyé.`; the
+  fields empty), `Could not send the message. Try again.` (`Le message n'a pas pu être envoyé. Réessayez.`; the form went under two
+  seconds after it opened; the text stays) and `Could not send the message. Write to max@jellycat.fr.` (`… Écrivez à max@jellycat.fr.`)
+  with the address a link, for every other failure: a function that isn't configured, a provider that refused,
   a network that dropped, an answer the form doesn't know. A success needs both the 200 and `{ ok: true }`.
 - A field the function refuses (`400 invalid`, with `fields`) gets `aria-invalid`, a mark of its own (a second 1px frame inside
   its border: no other colour exists), and its message under it, linked with `aria-describedby`: `Enter a name.`, `Enter a valid
-  email address.`, `Enter a message.` The focus goes to the first, in the form's order; editing a field takes its mark away.
+  email address.`, `Enter a message.` (`Saisissez un nom.`, `Saisissez une adresse e-mail valide.`, `Saisissez un message.`) The focus goes to the first, in the form's order; editing a field takes its mark away.
 - The notice sits under the fields in the dim tone, each of its two lines a paragraph with 8px between, the address a link.
-  It is a `section` labelled `Privacy notice`.
+  It is a `section` labelled `Privacy notice` (`Confidentialité`). A French page shows `PRIVACY_NOTICE_FR`, the approved French.
 - The form needs script (it posts with `fetch`): Send is disabled until the first effect has run, so a native submit never puts a
   message in the address; without script the address is on the page as a link (the phone's rows, the Readme). While a send is on
   its way the fields are read-only.
@@ -538,10 +545,11 @@ Enter in Name or Email sends (in Message it adds a line).
 
 **Phone.** The `/contact` page: `Contact` as the `h1`, the Email and GitHub rows 14px under it as the home page lists them, then the
 form: each label above its field (a 14px step between), fields 44px tall at 20px with a 1px frame and 8px 10px of padding (iOS zooms
-into less than 16px), Message six lines (160px), the line `A message from this page goes by email to max@jellycat.fr.` (dim), the
+into less than 16px), Message six lines (160px), the line `A message from this page goes by email to max@jellycat.fr.` (dim; the
+  page's description in either language, `Un message depuis cette page part par e-mail à max@jellycat.fr.`), the
 notice, Send the column's width less its shadow (56px tall, 1px frame, the hard 3px shadow in the dim tone, inverse video while pressed)
 and the state under it (24px tall at least, so the page doesn't jump). The home page ends with a Contact section: a title bar like a
-folder's with the envelope inverted, one card (`Contact`, `Email`, the line) linking to `/contact`. `/contact` is prerendered, in the
+folder's with the envelope inverted, one card (`Contact`, `Email` or `E-mail`, the line) linking to `/contact`. `/contact` is prerendered, in the
 sitemap and has a preview image like every page.
 
 ## Mentions légales

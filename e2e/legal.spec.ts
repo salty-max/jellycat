@@ -71,7 +71,7 @@ test("the phone: the footer links to the page, which shows the notices in the pa
   test.skip(!isMobile, "the footer is the phone's");
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "phone");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Mentions légales" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Legal notice" }).click();
   await expect(page).toHaveURL(/\/legal-notice$/);
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Mentions légales");

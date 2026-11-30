@@ -4,7 +4,8 @@ import { CONTACT_LIMITS, ELAPSED_FIELD, HONEYPOT_FIELD } from "../../core/contac
 import { PRIVACY_NOTICE } from "../../core/privacy";
 import { CONTACT_EMAIL, plainText } from "../../core/studio";
 import { ContactForm } from "./contact-form";
-import { FIELD_ERRORS, type ContactLook } from "./state";
+import type { ContactLook } from "./state";
+import { contactText } from "./text";
 
 // The form in both looks, with `fetch` replaced: what it posts, what it shows for each answer, and how it is made for a screen reader.
 
@@ -140,9 +141,9 @@ for (const look of ["desktop", "phone"] as const satisfies readonly ContactLook[
       const message = screen.getByLabelText("Message");
       await waitFor(() => expect(email).toHaveFocus());
       expect(email).toHaveAttribute("aria-invalid", "true");
-      expect(email).toHaveAccessibleDescription(FIELD_ERRORS.email);
+      expect(email).toHaveAccessibleDescription(contactText.en.emailError);
       expect(message).toHaveAttribute("aria-invalid", "true");
-      expect(message).toHaveAccessibleDescription(FIELD_ERRORS.message);
+      expect(message).toHaveAccessibleDescription(contactText.en.messageError);
       expect(screen.getByLabelText("Name")).not.toHaveAttribute("aria-invalid");
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
@@ -151,7 +152,7 @@ for (const look of ["desktop", "phone"] as const satisfies readonly ContactLook[
       expect(email).toHaveFocus();
       expect(email).not.toHaveAttribute("aria-invalid");
       expect(email).not.toHaveAttribute("aria-describedby");
-      expect(screen.queryByText(FIELD_ERRORS.email)).toBeNull();
+      expect(screen.queryByText(contactText.en.emailError)).toBeNull();
       expect(message).toHaveAttribute("aria-invalid", "true");
     });
   });

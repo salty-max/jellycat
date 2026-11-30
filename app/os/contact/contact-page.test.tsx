@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { CONTACT_EMAIL, GITHUB_URL } from "../../core/studio";
-import { HOME_SECTIONS } from "../phone/home-sections";
+import { homeSections } from "../phone/home-sections";
 import { PhoneContact } from "./contact-page";
 
 test("the page: Contact as the h1, the Email and GitHub rows, then the form with its line and its notice", () => {
@@ -16,7 +16,7 @@ test("the page: Contact as the h1, the Email and GitHub rows, then the form with
 });
 
 test("the home page's Contact section: one card, linking to /contact", async () => {
-  const section = HOME_SECTIONS.find((each) => each.id === "contact")!;
+  const section = homeSections("en").find((each) => each.id === "contact")!;
   expect(section).toMatchObject({ title: "Contact", icon: "mail" });
   expect(section.cards).toEqual([{ name: "Contact", href: "/contact", kind: "Email", description: `A message from this page goes by email to ${CONTACT_EMAIL}.` }]);
   const { PhoneHome } = await import("../phone/home");

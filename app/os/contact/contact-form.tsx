@@ -1,28 +1,33 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { CONTACT_FIELDS, CONTACT_LIMITS, HONEYPOT_FIELD, type ContactField, type ContactMessage } from "../../core/contact";
 import { CONTACT_EMAIL } from "../../core/studio";
+import { useText, type Text } from "../../i18n/text";
 import { Notice } from "./notice";
 import { sendContact } from "./send";
-import { FIELD_ERRORS, LABELS, type ContactLook, type ContactState } from "./state";
+import type { ContactLook, ContactState } from "./state";
+import { contactText } from "./text";
 import "./contact.css";
 
 const never = () => () => {};
 
 const EMPTY: ContactMessage = { name: "", email: "", message: "" };
 
+type Words = Text<(typeof contactText)["en"]>;
+
 /** The state's words. A failure names the address, as a link, for the visitor to write to. */
-function Status({ state }: { state: ContactState }) {
+function Status({ state, t }: { state: ContactState; t: Words }) {
   switch (state.kind) {
     case "sending":
-      return "Sending...";
+      return t.sending;
     case "sent":
-      return "Message sent.";
+      return t.sent;
     case "fast":
-      return "Could not send the message. Try again.";
+      return t.fast;
     case "failed":
       return (
         <>
-          Could not send the message. Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          {t.failed}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </>
       );
     default:
@@ -33,13 +38,15 @@ function Status({ state }: { state: ContactState }) {
 /**
  * The contact form, one component in two looks (docs/design.md Contact): the desktop's window and the phone's page. Name, Email and
  * Message as the function's limits have them (app/core/contact.ts), a honeypot off screen, the privacy notice, Send and the state.
- * It posts with `fetch` (app/os/contact/send.ts); without script a visitor has the address on the page.
+ * It posts with `fetch` (app/os/contact/send.ts); without script a visitor has the address on the page. Its words are in the page's
+ * language (./text.ts).
  *
  * A field the function refuses gets `aria-invalid` and its message, linked with `aria-describedby`, and the focus goes to the first;
  * editing a field takes its mark away. The state is a polite status, there from the first render so the change is announced.
  */
 export function ContactForm({ look, autoFocus = false }: { look: ContactLook; autoFocus?: boolean }) {
   const id = useId();
+  const t = useText(contactText);
   const [values, setValues] = useState<ContactMessage>(EMPTY);
   const [trap, setTrap] = useState("");
   const [state, setState] = useState<ContactState>({ kind: "idle" });
@@ -90,12 +97,12 @@ export function ContactForm({ look, autoFocus = false }: { look: ContactLook; au
 
   const status = (
     <p role="status" className="ct-status">
-      <Status state={state} />
+      <Status state={state} t={t} />
     </p>
   );
   const send = (
     <button type="submit" className="ct-send" disabled={!ready} aria-disabled={state.kind === "sending" || undefined}>
-      Send
+      {t.send}
     </button>
   );
 
@@ -116,7 +123,7 @@ export function ContactForm({ look, autoFocus = false }: { look: ContactLook; au
     return (
       <div className="ct-field" key={name}>
         <label htmlFor={props.id} className={look === "desktop" ? "text-phosphor-dim" : undefined} data-field={name}>
-          {LABELS[name]}
+          {t[name]}
         </label>
         {name === "message" ? (
           <textarea {...props} ref={(node) => void (controls.current[name] = node)} rows={look === "phone" ? 6 : undefined} />
@@ -125,7 +132,7 @@ export function ContactForm({ look, autoFocus = false }: { look: ContactLook; au
         )}
         {invalid(name) && (
           <p id={`${id}-${name}-error`} className="ct-error">
-            {FIELD_ERRORS[name]}
+            {t[`${name}Error`]}
           </p>
         )}
       </div>
@@ -137,7 +144,7 @@ export function ContactForm({ look, autoFocus = false }: { look: ContactLook; au
       <div className="ct-fields">
         {look === "desktop" && (
           <div className="ct-field">
-            <span className="text-phosphor-dim">To</span>
+            <span className="text-phosphor-dim">{t.to}</span>
             <span>{CONTACT_EMAIL}</span>
           </div>
         )}
@@ -147,7 +154,7 @@ export function ContactForm({ look, autoFocus = false }: { look: ContactLook; au
       <div aria-hidden="true" className="ct-trap">
         <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.currentTarget.value)} />
       </div>
-      {look === "phone" && <p className="ct-line text-phosphor-dim">{`A message from this page goes by email to ${CONTACT_EMAIL}.`}</p>}
+      {look === "phone" && <p className="ct-line text-phosphor-dim">{t.line(CONTACT_EMAIL)}</p>}
       <Notice scrolls={look === "desktop"} />
       <div className="ct-actions">
         {look === "desktop" ? (

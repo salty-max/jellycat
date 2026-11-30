@@ -3,10 +3,13 @@ import { MemoryRouter } from "react-router";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { projectBySlug } from "../../core/projects";
 import { loadReadme } from "../../core/readme";
+import { commonText } from "../../i18n/common";
+import { storyLocale } from "../story-locale";
 import { PhoneHeader } from "./header";
 import { PhoneHome } from "./home";
 import { PhonePage } from "./page";
 import { PhoneProject } from "./project";
+import { phoneText } from "./text";
 
 // The phone's pages, unwired: each in the page that frames it, on the viewport's whole width (the mockup's frame is 412x839). The
 // router is a memory one, as the glue will be the real one. Every story runs under each phosphor, with axe.
@@ -33,15 +36,16 @@ export const Home: Story = {
       <PhoneHome />
     </PhonePage>
   ),
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement, args, globals }) => {
+    const locale = storyLocale(globals);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Jellycat Studio" })).toBeInTheDocument();
     await expect(canvas.getByRole("heading", { level: 2, name: /^Web/ })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Hundo" })).toHaveAttribute("href", "/projects/hundo");
     // The Lab section below the folders: the phone's one card to Gero Lab, which opens in a new tab.
-    await expect(canvas.getByRole("heading", { level: 2, name: "Lab" })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 2, name: phoneText[locale].lab })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Gero Lab" })).toHaveAttribute("target", "_blank");
-    await userEvent.click(canvas.getByRole("button", { name: "Control Panel" }));
+    await userEvent.click(canvas.getByRole("button", { name: commonText[locale].controlPanel }));
     await expect(args.onOpenPanel).toHaveBeenCalledOnce();
   },
 };
@@ -53,8 +57,8 @@ export const PanelOpen: Story = {
       <PhoneHome />
     </PhonePage>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("button", { name: "Control Panel" })).toHaveAttribute("aria-expanded", "true");
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(canvasElement).getByRole("button", { name: commonText[storyLocale(globals)].controlPanel })).toHaveAttribute("aria-expanded", "true");
   },
 };
 
@@ -68,11 +72,11 @@ export const Project: Story = {
       <PhoneProject project={hundo} blocks={loaded.blocks} onOpenPicture={fn()} />
     </PhonePage>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Hundo" })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "hundo.quest" })).toHaveAttribute("target", "_blank");
-    await expect(canvas.getByRole("heading", { level: 2, name: /^Screenshots/ })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 2, name: new RegExp(`^${commonText[storyLocale(globals)].screenshots}`) })).toBeInTheDocument();
     await expect(canvas.getByRole("region", { name: "README" })).toBeInTheDocument();
   },
 };
@@ -85,8 +89,8 @@ export const ProjectWithoutPictures: Story = {
       <PhoneProject project={projectBySlug("keyring")!} blocks={loaded.blocks} onOpenPicture={fn()} />
     </PhonePage>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByRole("heading", { name: /^Screenshots/ })).toBeNull();
+  play: async ({ canvasElement, globals }) => {
+    await expect(within(canvasElement).queryByRole("heading", { name: new RegExp(`^${commonText[storyLocale(globals)].screenshots}`) })).toBeNull();
   },
 };
 
@@ -97,8 +101,9 @@ export const ProjectReadmeFailed: Story = {
       <PhoneProject project={hundo} blocks={null} onOpenPicture={fn()} />
     </PhonePage>
   ),
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("README: could not be loaded")).toBeInTheDocument();
+  play: async ({ canvasElement, globals }) => {
+    const failed = phoneText[storyLocale(globals)].readmeFailed;
+    await expect(within(canvasElement).getByText((_, element) => element?.tagName === "P" && element.textContent === failed)).toBeInTheDocument();
   },
 };
 

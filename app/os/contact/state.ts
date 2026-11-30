@@ -11,13 +11,3 @@ export type ContactState =
   | { kind: "fast" }
   | { kind: "failed" }
   | { kind: "invalid"; fields: ContactField[] };
-
-/** The fields' labels. */
-export const LABELS: Record<ContactField, string> = { name: "Name", email: "Email", message: "Message" };
-
-/** What a field the function refused says under it. */
-export const FIELD_ERRORS: Record<ContactField, string> = {
-  name: "Enter a name.",
-  email: "Enter a valid email address.",
-  message: "Enter a message.",
-};
