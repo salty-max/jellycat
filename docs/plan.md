@@ -105,11 +105,21 @@ has read all the French on the preview ([its status](i18n-plan.md#status-1-dec-2
 
 ### Phase 3: extras
 
-A log fed from GitHub, gtx-16 carts if it gets a web build, a small original game, hidden things to find.
+[phase-3.md](phase-3.md) splits it into tasks, which land on a release branch, `phase-3`, and reach `main` in one fast-forward, as
+Phase 2's did. The user answered its questions on 1 Dec 2026, every one as recommended ([the answers](phase-3.md#the-users-answers)).
+
+- A log fed from GitHub: a line per project's repository per day with a `feat` or `fix` commit, and its releases with a version tag, read
+  at build and rebuilt daily; a Log window, `git log` in the Terminal, the latest lines on the phone's home.
+- A small original game, Sectors: write every free sector of a disk in one stroke, a Gero program on gero.wasm and a small device of
+  our own, in a desktop window.
+- Hidden things to find: `dmesg`, `uname -v`, `uptime`, About's credits, the phone's About, type-to-select.
+- gtx-16 carts are not in Phase 3: gtx-16 has no web build (read on 1 Dec 2026). They come back once gtx-16 is public, with the web
+  export its spec plans (§8.5) and a cart beyond its example.
 
 ## Still to decide
 
 The user answered phase-1.md's questions on 19 Nov 2026 ([the answers](phase-1.md#the-users-answers)). Nothing is left to decide
 for Phase 1. The user answered phase-2.md's on 22 and 26 Nov 2026 ([the answers](phase-2.md#the-users-answers)); nothing is left
-to decide for Phase 2. Hundo's Link is hundo.quest, which serves
+to decide for Phase 2. The user answered phase-3.md's on 1 Dec 2026 ([the answers](phase-3.md#the-users-answers)); nothing is left
+to decide for Phase 3. Hundo's Link is hundo.quest, which serves
 ([checked on 20 Nov 2026](phase-1.md#still-open)).
