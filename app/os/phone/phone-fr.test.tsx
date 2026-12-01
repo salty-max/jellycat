@@ -4,14 +4,13 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, expect, test } from "vitest";
 import { FOLDERS, PROJECTS, projectBySlug } from "../../core/projects";
 import { CONTACT_EMAIL } from "../../core/studio";
-import { folderName } from "../../i18n/common";
+import { commonText, folderName } from "../../i18n/common";
 import { LocaleContext } from "../../i18n/locale";
 import { ControlPanelSheet } from "./control-panel-sheet";
 import { PhoneHeader } from "./header";
 import { PhoneHome } from "./home";
 import { PhoneProject } from "./project";
 import { stubDialog } from "./test-dialog";
-import { phoneText } from "./text";
 import { PhoneViewer } from "./viewer-dialog";
 
 // The phone on a French page (docs/i18n-plan.md, "One language per page"): its own words in French, through the glossary. The English
@@ -83,10 +82,10 @@ test("the viewer: its name, the count and its buttons in French", () => {
 });
 
 test("the viewer's name elides `de` before a name that starts with a vowel", () => {
-  const { screenshotsOf } = phoneText.fr;
-  expect(screenshotsOf("Hundo")).toBe("Captures d'écran de Hundo");
-  expect(screenshotsOf("addon-kit")).toBe("Captures d'écran d'addon-kit");
-  expect(screenshotsOf("Écho")).toBe("Captures d'écran d'Écho");
+  const { screenshotsTitle } = commonText.fr;
+  expect(screenshotsTitle("Hundo")).toBe("Captures d'écran de Hundo");
+  expect(screenshotsTitle("addon-kit")).toBe("Captures d'écran d'addon-kit");
+  expect(screenshotsTitle("Écho")).toBe("Captures d'écran d'Écho");
 });
 
 test("the Control Panel's sheet: its title and its close box in French", () => {

@@ -4,7 +4,6 @@ import { useLocale } from "../../i18n/locale";
 import { EffectsSetting, LanguageSetting, PhosphorSetting, SoundSetting } from "../controls/settings-controls";
 import { Glyph } from "../icons/icon";
 import { Dialog } from "./dialog";
-import { phoneText } from "./text";
 
 /**
  * The Control Panel on a phone: a modal dialog showing a window docked at the bottom, its title bar in inverse video with a close box,
@@ -21,7 +20,7 @@ export function ControlPanelSheet({ onClose, returnFocus }: { onClose: () => voi
       <div className="dlg-window">
         <div className="dlg-tb inverse">
           <h2 id={titleId}>{commonText[locale].controlPanel}</h2>
-          <button type="button" className="dlg-x" aria-label={phoneText[locale].close} onClick={onClose}>
+          <button type="button" className="dlg-x" aria-label={commonText[locale].close} onClick={onClose}>
             <span>
               <Glyph name="x" scale={2} />
             </span>

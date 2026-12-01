@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
+import { DRAWN } from "../i18n/drawn";
 import { PROJECTS } from "./projects";
 import { loadReadme, parseReadme, README_SLUGS_FR, readmeText, slugOf, type Block, type Inline } from "./readme";
 
 // Each French README, `app/content/readme/fr/<slug>.md` (docs/i18n-plan.md, 3), is held to its English: the same blocks in the same
 // order, the same code spans and links, and a `.sha256` beside it naming the English it was translated from, so an English README
-// updated from its project's repository fails here until its French is read again. Whatever French files exist are checked: a project
-// with none is read in English (readme.ts).
+// updated from its project's repository fails here until its French is read again. Every README has its French: a page in French reads
+// no English (readme.ts has no fallback).
 const glob = (files: Record<string, string>) => new Map(Object.entries(files).map(([path, source]) => [slugOf(path), source]));
 const ENGLISH = glob(import.meta.glob<string>("../content/readme/*.md", { query: "?raw", import: "default", eager: true }));
 const FRENCH = glob(import.meta.glob<string>("../content/readme/fr/*.md", { query: "?raw", import: "default", eager: true }));
@@ -18,9 +19,6 @@ const HASHES = new Map(
 
 // The English README's two sections, in French, the same in every file.
 const SECTIONS = ["Comment c'est construit", "Comment c'est vérifié"];
-
-// What a VT323 line can draw (app/i18n/texts.test.ts holds the dictionaries to the same set).
-const DRAWN = /^[ -~\u00a0-\u00ff\u0152\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u20ac]*$/;
 
 // The site's words rule, as readme.test.ts holds the English to it: no em dash, nothing private.
 const BANNED = [/—/, /~\/|\/Users\//];
@@ -56,20 +54,18 @@ const prose = (blocks: readonly Block[]) =>
     return parts.filter((part) => part.kind !== "code").map((part) => part.text);
   });
 
-test("every French README has its source hash, every hash its French README, and each is a project's", () => {
+test("every README has its French, every French README its source hash, every hash its French README", () => {
+  expect([...FRENCH.keys()].sort()).toEqual([...ENGLISH.keys()].sort());
   expect([...HASHES.keys()].sort()).toEqual([...FRENCH.keys()].sort());
   expect([...README_SLUGS_FR].sort()).toEqual([...FRENCH.keys()].sort());
   for (const slug of FRENCH.keys()) expect(ENGLISH.has(slug), slug).toBe(true);
 });
 
-test("loadReadme gives a French page the French where it's written and the English elsewhere", async () => {
-  const french = [...FRENCH.keys()][0];
-  if (french) {
-    expect(await loadReadme(french, "fr")).toEqual(parseReadme(FRENCH.get(french)!, french));
-    expect(await loadReadme(french, "en")).toEqual(parseReadme(ENGLISH.get(french)!, french));
+test("loadReadme gives each language its own README, every project's", async () => {
+  for (const { slug } of PROJECTS) {
+    expect(await loadReadme(slug, "fr"), slug).toEqual(parseReadme(FRENCH.get(slug)!, slug));
+    expect(await loadReadme(slug, "en"), slug).toEqual(parseReadme(ENGLISH.get(slug)!, slug));
   }
-  const english = PROJECTS.map((p) => p.slug).find((slug) => !FRENCH.has(slug));
-  if (english) expect(await loadReadme(english, "fr")).toEqual(parseReadme(ENGLISH.get(english)!, english));
 });
 
 describe.each([...FRENCH.keys()].sort())("fr/%s.md", (slug) => {

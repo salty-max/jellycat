@@ -10,8 +10,6 @@ export const bootText = texts(
     processors: "Processors",
     screen: "Screen",
     clock: "Clock",
-    projects: "Projects",
-    lab: "Lab",
     /** The machine's floors: `at least 8 GB`, `at least 512 MB`, `at least 10` (processors). */
     atLeastGb: (count: string) => `at least ${count} GB`,
     atLeastMb: (count: string) => `at least ${count} MB`,
@@ -31,8 +29,6 @@ export const bootText = texts(
     processors: "Processeurs",
     screen: "Écran",
     clock: "Horloge",
-    projects: "Projets",
-    lab: "Labo",
     atLeastGb: (count) => `au moins ${count} Go`,
     atLeastMb: (count) => `au moins ${count} Mo`,
     atLeast: (count) => `au moins ${count}`,

@@ -4,9 +4,6 @@
 
 import { texts } from "../../i18n/text";
 
-/** `de Hundo`, `d'addon-kit`: French drops the vowel of `de` before a name that starts with one. */
-const of = (name: string) => (/^[aeiouàâäéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
-
 export const desktopText = texts(
   {
     /** The menu bar's menus. */
@@ -44,15 +41,10 @@ export const desktopText = texts(
     ok: "OK",
     /** The icons' listbox, and the Control Panel's row for the desktop's own setting. */
     desktop: "Desktop",
-    /** The desktop's icons, Jelly HD's items and the windows they open. */
-    projects: "Projects",
-    readme: "Readme",
+    /** The desktop's icons, Jelly HD's items and the windows they open, besides the ones common.ts names (Projects, Readme, Lab, Contact). */
     terminal: "Terminal",
-    lab: "Lab",
-    contact: "Contact",
     trash: "Trash",
-    /** A folder's info line: `4 items`, `by icon`. */
-    items: (count: number) => `${count} item${count === 1 ? "" : "s"}`,
+    /** A folder's view, in its info line after its count (common.ts `items`): `by icon`. */
     iconView: "by icon",
     nameView: "by name",
     noItems: "No items",
@@ -65,17 +57,10 @@ export const desktopText = texts(
     /** Info's button to the viewer, and its default button. */
     viewPictures: "View",
     openReadme: "Open Readme",
-    /** A project's windows, by its name. */
-    infoTitle: (name: string) => `${name} Info`,
-    readmeTitle: (name: string) => `${name} Readme`,
-    screenshotsTitle: (name: string) => `${name} Screenshots`,
-    /** A window's boxes, and its title bar as a screen reader names it. */
+    /** A window's boxes (its close box is common.ts's), and its title bar as a screen reader names it. */
     collapse: "Collapse",
     zoom: "Zoom",
-    close: "Close",
     titleBar: (title: string) => `${title}: arrows move, Shift and arrows resize`,
-    /** A project's Readme window whose README could not be fetched. */
-    readmeFailed: "README: could not be loaded",
   },
   {
     file: "Fichier",
@@ -106,14 +91,8 @@ export const desktopText = texts(
     cancel: "Annuler",
     ok: "OK",
     desktop: "Bureau",
-    projects: "Projets",
-    readme: "Lisez-moi",
     terminal: "Terminal",
-    lab: "Labo",
-    contact: "Contact",
     trash: "Corbeille",
-    // French counts 0 and 1 as singular.
-    items: (count) => `${count} élément${count > 1 ? "s" : ""}`,
     iconView: "par icône",
     nameView: "par nom",
     noItems: "Aucun élément",
@@ -124,13 +103,8 @@ export const desktopText = texts(
     application: "Application",
     viewPictures: "Voir",
     openReadme: "Ouvrir le Lisez-moi",
-    infoTitle: (name) => `Infos ${of(name)}`,
-    readmeTitle: (name) => `Lisez-moi ${of(name)}`,
-    screenshotsTitle: (name) => `Captures d'écran ${of(name)}`,
     collapse: "Réduire",
     zoom: "Agrandir",
-    close: "Fermer",
     titleBar: (title) => `${title}\u00a0: les flèches déplacent, Maj et les flèches redimensionnent`,
-    readmeFailed: "README\u00a0: chargement impossible",
   },
 );

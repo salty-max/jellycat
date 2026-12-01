@@ -49,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 
 export const ProjectsFolder: Story = {
   play: async ({ canvasElement, globals }) => {
-    const t = desktopText[storyLocale(globals)];
+    const t = commonText[storyLocale(globals)];
     const projects = within(canvasElement).getByRole("dialog", { name: t.projects });
     await expect(within(projects).getByText(t.items(4))).toBeInTheDocument();
   },
@@ -80,7 +80,7 @@ export const InfoWindow: Story = {
   args: { slug: "hundo" },
   play: async ({ canvasElement, globals }) => {
     const t = desktopText[storyLocale(globals)];
-    const info = within(canvasElement).getByRole("dialog", { name: t.infoTitle("Hundo") });
+    const info = within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].infoTitle("Hundo") });
     await expect(within(info).getByRole("button", { name: t.openReadme })).toBeInTheDocument();
   },
 };
@@ -91,7 +91,7 @@ export const ProjectReadme: Story = {
   play: async ({ canvasElement, globals }) => {
     const locale = storyLocale(globals);
     await loadReadme("hundo", locale);
-    const readme = within(canvasElement).getByRole("dialog", { name: desktopText[locale].readmeTitle("Hundo") });
+    const readme = within(canvasElement).getByRole("dialog", { name: commonText[locale].readmeTitle("Hundo") });
     await expect(await within(readme).findByRole("heading", { name: "Hundo" })).toBeInTheDocument();
   },
 };
@@ -99,7 +99,7 @@ export const ProjectReadme: Story = {
 export const StudioReadme: Story = {
   args: { open: () => void openStudioReadme() },
   play: async ({ canvasElement, globals }) => {
-    await expect(within(within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].readme })).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
+    await expect(within(within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].readme })).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
   },
 };
 

@@ -33,10 +33,10 @@ test("every project has a README, and every README is a project's", () => {
 });
 
 test("loadReadme gives a project's parsed README, the same promise each time, and nothing for an unknown slug", async () => {
-  const first = loadReadme("hundo");
-  expect(first).toBe(loadReadme("hundo"));
+  const first = loadReadme("hundo", "en");
+  expect(first).toBe(loadReadme("hundo", "en"));
   expect(await first).toEqual(READMES.get("hundo"));
-  expect(loadReadme("opus")).toBeUndefined();
+  expect(loadReadme("opus", "en")).toBeUndefined();
 });
 
 describe.each(PROJECTS.map((p) => [p.slug, p] as const))("%s's README", (slug, project) => {

@@ -179,7 +179,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   its kind (View menu), each row's icon the small one at 32px, the Kind column as wide as the folder's longest kind and 11 characters
   at least (`Outil de développement` is 22). An item's name wraps at its spaces; a word longer than the item (`Lorekeeper's`,
   `configuration`) runs a little past it. A selected
-  item turns to inverse video whole, its icon with it. Both scroll bars are always there, as the mockup draws them, the grip where they
+  item turns to inverse video whole, its icon with it, and a name running past the item keeps its inverse there, so no letter is lost. Both scroll bars are always there, as the mockup draws them, the grip where they
   meet (see Readme for the bar). When a folder opens, the focus goes to its first item, so the arrows and Enter work at once.
 - Buttons are square: a 2px frame of ink on the paper, 36px tall; pressed, inverse video; dim ink when disabled. The default button has a
   second 2px frame, 2px off its edge; focused, it turns dashed, as every focus ring is.
@@ -356,7 +356,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   bars' caps name the keys as a French keyboard does (`Entrée`, `Espace`, `Ret. arr.`); the keys are the same.
 - A switch of language redraws the log: the welcome in the new language, the session (its directory and history) kept; a page open in
   the pager closes, its lines having been read in the old one, and a first `gero` still waiting for the programs' names is dropped, as
-  after `clear`. The Terminal's lines when it opens a window name it as its title bar
+  after `clear`. `lang en` or `lang fr` ends its line when it changes the language: what follows would run in the old one. The
+  Terminal's lines when it opens a window name it as its title bar
   does (`opened Hundo Readme`, `Lisez-moi de Hundo ouvert`).
 - `browse` is full screen: two panes in double borders, titles set in the border, a key bar at the bottom. It opens in the
   directory the prompt was in, and the status bar shows the directory it is in (the slot's `setPath`) until it closes. Enter on a
@@ -373,8 +374,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 - Previous and next are buttons with pixel arrows; ← and → work too. At the first or last picture the control is dim. Esc closes
   the window.
 - In the desktop's Terminal, `view <project>` opens the viewer's window and prints `opened <Name> Screenshots`.
-- The phone's viewer (`app/os/phone/viewer-dialog.tsx`) is a native modal `<dialog>` that fills the screen, labelled `<Name> screenshots`
-  (`Captures d'écran de <Name>`) and opened on the picture that was tapped. The pane is a 4px double border with the name set in its top edge on the left and the
+- The phone's viewer (`app/os/phone/viewer-dialog.tsx`) is a native modal `<dialog>` that fills the screen, labelled `<Name> Screenshots`
+  (`Captures d'écran de <Name>`, the desktop viewer window's title) and opened on the picture that was tapped. The pane is a 4px double border with the name set in its top edge on the left and the
   count (`2 of 3`, a polite status) on the right; the picture is shown whole inside it with its caption (the alt text, hidden from
   screen readers, who have it on the picture) right under it. Under the pane, three 44px buttons in a row: Previous and Next
   (`Précédente`, `Suivante`: a picture) with pixel arrows, dim (`aria-disabled`, so the focus stays on the button pressed) at the ends, and Close (`Fermer`), which has the focus when it opens.
@@ -400,10 +401,11 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 
 - Every project has a README, 250 to 500 words: one `#` title, `##` headings, paragraphs, one-level lists, code spans and links.
   In the file system a project is a directory holding it, `~/projects/<folder>/<slug>/README`.
-- A README is read in the page's language: its French, `app/content/readme/fr/<slug>.md`, where it is written, else its English.
-  The French has the English's blocks, code spans and links in the same order, its sections are `Comment c'est construit` and
+- A README is read in the page's language: in French, `app/content/readme/fr/<slug>.md`. Every README has its French, and nothing
+  falls back to the English (a project with no French README fails `app/core/readme-fr.test.ts`). The French has the English's blocks, code spans and links in the same order, its sections are `Comment c'est construit` and
   `Comment c'est vérifié`, and `fr/<slug>.sha256` beside it is the hash of the English it was translated from
-  (`app/core/readme-fr.test.ts` holds all three). The path stays `README` in both languages.
+  (`app/core/readme-fr.test.ts` holds all three). The path stays `README` in both languages. When the language changes, an open Readme
+  window keeps the old language's text, scrolled where it was, until the new one's chunk is in; a chunk that failed is tried again.
 - The studio's own Readme, `~/README`, is a lead (`README` in `app/core/studio.ts`: lines of text, the address a link) and a rest
   (`app/content/studio.md`, in the same subset without the title, `STUDIO_REST`). `cat` prints the lead, a blank line, then the rest
   as a README is printed; its name in `ls` pages it, as a README's does. In `browse` the right pane shows both.
@@ -483,6 +485,7 @@ a chunk of the desktop's loaded when the window first opens; the module it runs,
   `  --> <file>:<line>:<column>`. What a program prints and the diagnostics are gero's words, in English on both pages, marked
   `lang="en"`; the Lab's own lines around them are the page's: `output cut to the last 64 KB` on a first line when the start was cut,
   `gero.wasm stopped: <why>` on a last one when it trapped (a trap's message is the browser's, in English, marked `lang="en"` too).
+  A run that failed for a reason of the module's own says it in the state line in the module's words, marked `lang="en"` as well.
   The run's state and these lines are kept as data and worded when drawn, so they follow the switch. A fetch that failed is tried
   again by the next Run. The window's own code, if its download fails, leaves one line in it, `could not load the Lab`, and the next
   window to open tries again.
@@ -509,6 +512,8 @@ the default screen, since a preview has no settings.
   lines, and the four folders as framed tabs with their counts, as the phone's home shows them, in place of a kind.
 - At the bottom, 40px from the edge and 40px type, dim: the address (`jellycat.fr/projects/hundo`) on the left and `Jelly-OS 1.0`
   on the right.
+- Each page has its French image too, under `/og/fr/` (`/og/fr/projects/hundo.png`), which the French page's `og:image` names: its
+  name, kind, description and folders in French. Most link fetchers send no French and get the English.
 - PNG with a 16-colour palette, under 60 KB each (the largest is about 38 KB): one phosphor and its glow need no more, and the
   text stays sharp. Words come from the data, never from the drawing code, and a character VT323 lacks stops the build.
 
@@ -604,9 +609,24 @@ The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decision
   other language, on the same address, its windows where they were. The menu bar's language menu and the Control Panel's Language
   row on the desktop; the header's button and the sheet's Language row on the phone; `lang`, `lang en` and `lang fr` in the shell.
   Each language is named in its own words, with its `lang`, wherever the switch shows it.
-- Words several surfaces say are `app/i18n/common.ts`'s; a surface's own words are a `text.ts` beside it, English and French with the
-  same keys. The shell's paths, commands and arguments are names and stay English, as the addresses do; what a command prints is
-  translated. VT323 has no narrow no-break space: French numbers group with a no-break space (`app/i18n/format.ts`).
+- **One language per page.** Everything a visitor reads is in the page's language: titles, menus, icon, window and folder names, what
+  the shell prints, labels a screen reader reads, alt text, the head, the READMEs. The other language shows in one place, the switch,
+  which names each language in its own words. What stays the same in both is a name, not a word: the addresses, the shell's paths,
+  commands and arguments, Jelly-OS, Jelly HD, Jellycat Studio, the projects' names. No element has a `lang` of its own but the
+  switch's languages and gero's own output in the Lab (its words, in English, marked `lang="en"`).
+- Words several surfaces say are `app/i18n/common.ts`'s (Projects, Readme, Lab, Contact, a folder's count, Close, a README that
+  didn't load, a project's three window titles, a project's facts' labels); a surface's own words are a `text.ts` beside it, English
+  and French with the same keys. A content file has its French beside it: a project's `fr` in `projects.ts`, `studio.fr.md`,
+  `readme/fr/<slug>.md`, one legal notice per language. French is required everywhere: the compiler refuses a dictionary, a project or
+  a picture without its French, and the tests a README without it. Code outside React takes the language as an argument, with no
+  English default; what reads only the file system's names (a listing, Tab's completion) reads `namesAt`, the names being the same in
+  both trees.
+- VT323 has no narrow no-break space: French numbers group with a no-break space (`app/i18n/format.ts`). `app/i18n/drawn.ts` is the
+  set of characters VT323 draws, which the dictionaries, the projects' prose and the French READMEs are held to.
+- The checks: `e2e/i18n-words.ts` holds every word the site says in each language (every dictionary, the kinds and folders, the
+  projects' prose, the studio's files, the notices, the pages' descriptions, the READMEs); `e2e/i18n-sweep.spec.ts` loads every
+  address in both languages on both layouts, and each surface's spec (`e2e/i18n-desktop`, `-shell`, `-phone`, `-projects`, `-legal`)
+  walks its windows, dialogs, commands and states, each finding nothing of the other language and no stray `lang`.
 
 ## Keyboard and motion
 

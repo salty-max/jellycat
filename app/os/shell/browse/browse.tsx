@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { homePath, nodeAt, sortedChildren, readmePath, type FsDir, type FsNode } from "../../../core/fs";
+import { homePath, namesAt, sortedChildren, readmePath, type FsDir, type FsNode } from "../../../core/fs";
 import { projectBySlug, projectIn } from "../../../core/projects";
 import { newSession, run, type PageSource } from "../../../core/shell";
 import { commonText } from "../../../i18n/common";
@@ -25,8 +25,8 @@ const kept = new WeakMap<FullScreenView, Position>();
 const PARENT = "..";
 
 const directory = (path: readonly string[]): FsDir => {
-  const node = nodeAt(path);
-  return node?.kind === "dir" ? node : (nodeAt([]) as FsDir);
+  const node = namesAt(path);
+  return node?.kind === "dir" ? node : (namesAt([]) as FsDir);
 };
 
 /** The entries of a directory as the left pane lists them: `..` first (but at `~`), then the directories, then the files. */

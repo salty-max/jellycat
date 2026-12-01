@@ -287,7 +287,7 @@ test.describe("the phone", () => {
     await open(page, "/projects/hundo", "phone");
     await page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first().tap();
     await expect(page.getByRole("dialog")).toMatchAriaSnapshot(`
-      - dialog "Hundo screenshots":
+      - dialog "Hundo Screenshots":
         - 'figure "Koholint, the Link''s Awakening guide: Tail Cave, chapter 1, the rest hidden"':
           - text: Hundo
           - status: 1 of 3

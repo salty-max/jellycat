@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { FOLDERS, FOLDER_NAMES, PROJECTS, projectBySlug } from "../app/core/projects";
 import { STUDIO_NAME } from "../app/core/studio";
-import { phoneText } from "../app/os/phone/text";
+import { commonText } from "../app/i18n/common";
 
 // The layout switch (app/os/layout.tsx): the phone's page on a phone, the desktop from 768x520, both prerendered and one picked by
 // CSS until hydration. Each test runs on both Playwright projects; "phone" is a Pixel 7, "desktop" a 1280x720 window.
@@ -138,7 +138,7 @@ test("the home page prerenders the studio, a heading per folder and a link to ev
   expect(tags(html, "h1")).toEqual([STUDIO_NAME, "Jelly-OS 1.0"]);
   // The folders' headings come first; the sections below them (app/os/phone/home-sections.ts) bring their own.
   expect(tags(html, "h2").slice(0, FOLDERS.length)).toEqual(
-    FOLDERS.map((folder) => `${FOLDER_NAMES[folder]}${phoneText.en.items(PROJECTS.filter((project) => project.folder === folder).length)}`),
+    FOLDERS.map((folder) => `${FOLDER_NAMES[folder]}${commonText.en.items(PROJECTS.filter((project) => project.folder === folder).length)}`),
   );
   for (const project of PROJECTS) expect(html, project.slug).toContain(`href="/projects/${project.slug}"`);
   // The studio Readme's rest follows the folders, its headings h3s under its own bar.

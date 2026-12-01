@@ -1,9 +1,9 @@
 import { HOME, sortedChildren, type FsNode } from "../../core/fs";
 import { FOLDERS, PROJECTS } from "../../core/projects";
 import { OS_NAME, OS_VERSION } from "../../core/site";
-import { folderName } from "../../i18n/common";
+import { commonText, folderName } from "../../i18n/common";
 import { formatDate, formatNumber } from "../../i18n/format";
-import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import type { Locale } from "../../i18n/locale";
 import { GERO_VERSION } from "../../lab/gero";
 import { bootText } from "./text";
 
@@ -42,8 +42,9 @@ export type Fact = { label: string; value: string | null };
 export const BANNER = `${OS_NAME} ${OS_VERSION} tty1`;
 
 /** The log's facts in a language: its labels, and its values with their units and numbers as the language writes them. */
-export function bootFacts(machine: Machine, locale: Locale = DEFAULT_LOCALE): Fact[] {
+export function bootFacts(machine: Machine, locale: Locale): Fact[] {
   const t = bootText[locale];
+  const common = commonText[locale];
   const number = (value: number) => formatNumber(value, locale);
   const { width, height, memory, processors } = machine;
   const count = (folder: (typeof FOLDERS)[number]) => PROJECTS.filter((p) => p.folder === folder).length;
@@ -56,10 +57,10 @@ export function bootFacts(machine: Machine, locale: Locale = DEFAULT_LOCALE): Fa
     { label: "Jelly HD", value: null },
     // The folders as the desktop names them, in lower case as the shell's directories are: `web 4, addons 11, moteurs 1, outils 3`.
     {
-      label: t.projects,
+      label: common.projects,
       value: t.projectsLine(number(PROJECTS.length), FOLDERS.map((folder) => `${folderName(folder, locale).toLowerCase()} ${number(count(folder))}`).join(", ")),
     },
-    { label: t.lab, value: `gero ${GERO_VERSION}` },
+    { label: common.lab, value: `gero ${GERO_VERSION}` },
   ];
 }
 
@@ -86,5 +87,5 @@ export function fsWalk(root: FsNode = HOME): [files: number, directories: number
 }
 
 /** The count as the log prints it. */
-export const walkText = ([files, directories]: readonly [number, number], locale: Locale = DEFAULT_LOCALE) =>
+export const walkText = ([files, directories]: readonly [number, number], locale: Locale) =>
   bootText[locale].walk(formatNumber(files, locale), formatNumber(directories, locale));

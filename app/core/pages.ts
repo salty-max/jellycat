@@ -1,5 +1,5 @@
 import { commonText } from "../i18n/common";
-import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+import type { Locale } from "../i18n/locale";
 import { PROJECTS, projectIn } from "./projects";
 import { CONTACT_EMAIL, STUDIO_NAME } from "./studio";
 
@@ -72,6 +72,6 @@ export const CONTACT_PAGE: Page = PAGES.find((page) => page.kind === "contact")!
 export const LEGAL_PAGE: Page = PAGES.find((page) => page.kind === "legal")!;
 
 /** The page at this address in a language, if the site has one. */
-export function pageByPath(path: string, locale: Locale = DEFAULT_LOCALE): Page | undefined {
+export function pageByPath(path: string, locale: Locale): Page | undefined {
   return BY_LOCALE[locale].find((page) => page.path === path);
 }

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { DEFAULT_SETTINGS, useSettings } from "../../core/settings";
 import { Crt } from "../crt";
+import { commonText } from "../../i18n/common";
 import { storyLocale } from "../story-locale";
-import { desktopText } from "../desktop/text";
 import { viewerText } from "./text";
 import { Desktop } from "../desktop/desktop";
 import { openViewer } from "../desktop/apps/launch";
@@ -43,7 +43,7 @@ export const Window: Story = {
   play: async ({ canvasElement, globals }) => {
     const locale = storyLocale(globals);
     const t = viewerText[locale];
-    const viewer = await within(canvasElement).findByRole("dialog", { name: desktopText[locale].screenshotsTitle("Hundo") });
+    const viewer = await within(canvasElement).findByRole("dialog", { name: commonText[locale].screenshotsTitle("Hundo") });
     await expect(within(viewer).getByText(t.count(1, 3))).toBeInTheDocument();
     await expect(within(viewer).getByRole("button", { name: t.previous })).toBeDisabled();
   },
@@ -54,7 +54,7 @@ export const WindowPhonePicture: Story = {
   play: async ({ canvasElement, globals }) => {
     const locale = storyLocale(globals);
     const t = viewerText[locale];
-    const viewer = await within(canvasElement).findByRole("dialog", { name: desktopText[locale].screenshotsTitle("Hundo") });
+    const viewer = await within(canvasElement).findByRole("dialog", { name: commonText[locale].screenshotsTitle("Hundo") });
     await userEvent.click(within(viewer).getByRole("button", { name: t.next }));
     await userEvent.click(within(viewer).getByRole("button", { name: t.next }));
     await expect(within(viewer).getByText(t.count(3, 3))).toBeInTheDocument();

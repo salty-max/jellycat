@@ -28,7 +28,7 @@ export const PREVIEW_IMAGE = { width: 1200, height: 630, type: "image/png" } as 
  * The image's path from the site's root: `/og/index.png` for the home page, `/og/projects/hundo.png` for `/projects/hundo`, and the
  * French under `/og/fr/` (`/og/fr/projects/hundo.png`).
  */
-export function pageImagePath(path: string, locale: Locale = "en"): string {
+export function pageImagePath(path: string, locale: Locale): string {
   return `/og${locale === "fr" ? "/fr" : ""}${path === "/" ? "/index" : path}.png`;
 }
 
@@ -40,7 +40,7 @@ const OG_LOCALES: Readonly<Record<Locale, string>> = { en: "en_US", fr: "fr_FR" 
  * preview image, and the card X draws it with. `path` is the page's own address ("/", "/projects/hundo"), the same in both languages,
  * so the canonical is too; the image is the language's. The image's alt is the page's title.
  */
-export function pageMeta({ title, description, path, locale = "en" }: { title: string; description: string; path: string; locale?: Locale }) {
+export function pageMeta({ title, description, path, locale }: { title: string; description: string; path: string; locale: Locale }) {
   const url = pageUrl(path);
   return [
     { title },

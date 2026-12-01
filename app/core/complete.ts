@@ -1,6 +1,6 @@
 // Tab completion and history, as pure functions over the line, ported from `mockups/phosphor-shell.html`.
 
-import { nodeAt, resolve, sortedChildren } from "./fs";
+import { namesAt, resolve, sortedChildren } from "./fs";
 import { COMMAND_NAMES } from "./shell";
 
 export interface Completion {
@@ -29,7 +29,7 @@ export function complete(line: string, cwd: readonly string[], programs: readonl
     const slash = last.lastIndexOf("/");
     const dir = slash >= 0 ? last.slice(0, slash + 1) : "";
     const start = last.slice(slash + 1);
-    const node = nodeAt(resolve(cwd, dir || "."));
+    const node = namesAt(resolve(cwd, dir || "."));
     matches = node?.kind === "dir" ? sortedChildren(node).filter((child) => child.name.startsWith(start)).map((child) => dir + child.name + (child.kind === "dir" ? "/" : "")) : [];
   }
   if (!matches.length) return { line, options: [] };

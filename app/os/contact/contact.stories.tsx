@@ -8,6 +8,7 @@ import { Desktop } from "../desktop/desktop";
 import { openContact } from "../desktop/apps/launch";
 import { useWindows } from "../desktop/windows/store";
 import { PhonePage } from "../phone/page";
+import { commonText } from "../../i18n/common";
 import { storyLocale } from "../story-locale";
 import { PhoneContact } from "./contact-page";
 import { contactText } from "./text";
@@ -45,7 +46,7 @@ export const Window: Story = {
   decorators: [onDesktop],
   play: async ({ canvasElement, globals }) => {
     const t = contactText[storyLocale(globals)];
-    const contact = within(canvasElement).getByRole("dialog", { name: t.contact });
+    const contact = within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].contact });
     await expect(within(contact).getByLabelText(t.name)).toBeInTheDocument();
     await expect(within(contact).getByRole("region", { name: t.notice })).toBeInTheDocument();
     await expect(within(contact).getByRole("button", { name: t.send })).toBeInTheDocument();
@@ -57,7 +58,7 @@ export const WindowFilled: Story = {
   decorators: [onDesktop],
   play: async ({ canvasElement, globals }) => {
     const t = contactText[storyLocale(globals)];
-    const contact = within(canvasElement).getByRole("dialog", { name: t.contact });
+    const contact = within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].contact });
     await userEvent.type(within(contact).getByLabelText(t.name), "Ada");
     await userEvent.type(within(contact).getByLabelText(t.email), "ada@example.com");
     await userEvent.type(within(contact).getByLabelText(t.message), "Hello.");
@@ -83,7 +84,7 @@ export const Page: Story = {
   play: async ({ canvasElement, globals }) => {
     const t = contactText[storyLocale(globals)];
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 1, name: t.contact })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 1, name: commonText[storyLocale(globals)].contact })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: t.send })).toBeInTheDocument();
   },
 };

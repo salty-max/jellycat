@@ -161,7 +161,7 @@ export function readmeText(blocks: readonly Block[]): string {
 // visitor reads one at a time. readme.test.ts parses every file, so a README outside the subset fails the check.
 const FILES = import.meta.glob<string>("../content/readme/*.md", { query: "?raw", import: "default" });
 
-// The French READMEs, `app/content/readme/fr/<slug>.md` (docs/i18n-plan.md, 3): a project with none yet is read in English.
+// The French READMEs, `app/content/readme/fr/<slug>.md` (docs/i18n-plan.md, 3): every README's, as readme-fr.test.ts holds.
 const FILES_FR = import.meta.glob<string>("../content/readme/fr/*.md", { query: "?raw", import: "default" });
 
 /** A README's slug from its path, `…/readme/<slug>.md`. */
@@ -179,19 +179,17 @@ export const README_SLUGS: readonly string[] = [...LOADERS.keys()];
 const loaded = new Map<string, Promise<readonly Block[]>>();
 
 /**
- * The project's README in a language, loaded and parsed on first use, or `undefined` for a slug without one: the French where it is
- * written, else the English. The same slug and language always get the same promise, so React's `use()` can read it and a page's
- * loader can await it before the first render.
+ * The project's README in a language, loaded and parsed on first use, or `undefined` for a slug without one. The same slug and language
+ * always get the same promise, so React's `use()` can read it and a page's loader can await it before the first render.
  */
-export function loadReadme(slug: string, locale: Locale = "en"): Promise<readonly Block[]> | undefined {
-  const french = locale === "fr" && LOADERS_FR.get(slug);
-  const load = french || LOADERS.get(slug);
+export function loadReadme(slug: string, locale: Locale): Promise<readonly Block[]> | undefined {
+  const load = (locale === "fr" ? LOADERS_FR : LOADERS).get(slug);
   if (!load) return undefined;
-  const key = `${french ? "fr" : "en"}:${slug}`;
+  const key = `${locale}:${slug}`;
   let blocks = loaded.get(key);
   if (!blocks) {
     blocks = load()
-      .then((source) => parseReadme(source, `app/content/readme/${french ? "fr/" : ""}${slug}.md`))
+      .then((source) => parseReadme(source, `app/content/readme/${locale === "fr" ? "fr/" : ""}${slug}.md`))
       .catch((error: unknown) => {
         // A chunk that failed to load (the network, or a deploy that replaced it) is tried again on the next read.
         loaded.delete(key);

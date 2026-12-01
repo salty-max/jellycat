@@ -36,7 +36,6 @@ function Neighbour({ project, side }: { project: Project | undefined; side: "pre
 export function PhoneProject({ project, blocks, onOpenPicture }: { project: Project; blocks: readonly Block[] | null; onOpenPicture: (index: number, opener: HTMLElement) => void }) {
   const navigate = useNavigate();
   const locale = useLocale();
-  const t = phoneText[locale];
   const common = commonText[locale];
   const view = projectIn(project, locale);
   const at = PROJECTS.findIndex((each) => each.slug === project.slug);
@@ -68,9 +67,9 @@ export function PhoneProject({ project, blocks, onOpenPicture }: { project: Proj
         <span aria-hidden="true" className="ph-pt">
           {readmePath(project)}
         </span>
-        {blocks ? <ReadmeBlocks blocks={blocks} onOpenProject={(slug) => void navigate(`/projects/${slug}`)} linkClassName="ph-lk" /> : <p>{t.readmeFailed}</p>}
+        {blocks ? <ReadmeBlocks blocks={blocks} onOpenProject={(slug) => void navigate(`/projects/${slug}`)} linkClassName="ph-lk" /> : <p>{common.readmeFailed}</p>}
       </section>
-      <nav aria-label={t.projects} className="ph-pn">
+      <nav aria-label={common.projects} className="ph-pn">
         <Neighbour project={PROJECTS[at - 1]} side="previous" />
         <Neighbour project={PROJECTS[at + 1]} side="next" />
       </nav>

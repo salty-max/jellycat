@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
+import { commonText } from "../../../i18n/common";
 import { useText } from "../../../i18n/text";
 import { Glyph } from "../../icons/icon";
 import { useWindowTitle } from "../apps/titles";
@@ -28,6 +29,7 @@ const ARROWS: Record<string, [number, number]> = {
 export function Window({ window: win, active, layer, children }: WindowProps) {
   const { id } = win;
   const t = useText(desktopText);
+  const common = useText(commonText);
   // Derived when drawn, so the title follows the page's language (apps/titles.ts).
   const title = useWindowTitle(win);
   const titleId = useId();
@@ -130,7 +132,7 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
           <button type="button" aria-label={t.zoom} aria-pressed={win.restore !== null} onClick={() => toggleZoom(id)}>
             <Glyph name="max" scale={2} />
           </button>
-          <button type="button" aria-label={t.close} onClick={() => close(id)}>
+          <button type="button" aria-label={common.close} onClick={() => close(id)}>
             <Glyph name="x" scale={2} />
           </button>
         </span>

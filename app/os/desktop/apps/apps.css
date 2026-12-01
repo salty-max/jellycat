@@ -172,6 +172,11 @@
   background: var(--ink);
   color: var(--paper);
 }
+/* A name with a word longer than the item (`configuration`, `Lorekeeper's`) runs past its edges: selected, the name keeps its own ink
+   there, so the letters past the item stay readable on the paper. */
+.app-item[data-selected="true"] > span {
+  background: var(--ink);
+}
 .app-item:focus-visible,
 .app-row:focus-visible {
   outline: 1px dashed var(--ink);

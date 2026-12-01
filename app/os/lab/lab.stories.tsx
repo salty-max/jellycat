@@ -5,8 +5,8 @@ import { DEFAULT_SETTINGS, useSettings } from "../../core/settings";
 import type { Printed, Program } from "../../lab/run";
 import { describeOutcome } from "./describe";
 import { Crt } from "../crt";
+import { commonText } from "../../i18n/common";
 import { storyLocale } from "../story-locale";
-import { desktopText } from "../desktop/text";
 import { openLab } from "../desktop/apps/launch";
 import { Desktop } from "../desktop/desktop";
 import { REGISTRY } from "../desktop/registry";
@@ -97,7 +97,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const lab = (canvasElement: HTMLElement, globals: Record<string, unknown>) => within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].lab });
+const lab = (canvasElement: HTMLElement, globals: Record<string, unknown>) => within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].lab });
 const words = (globals: Record<string, unknown>) => labText[storyLocale(globals)];
 
 /** The programs are still being fetched: nothing to show, nothing to run. */

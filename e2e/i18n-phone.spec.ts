@@ -1,92 +1,16 @@
-import type { BrowserContext, Locator, Page, Route } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { contactText } from "../app/os/contact/text";
 import { phoneText } from "../app/os/phone/text";
 import { viewerText } from "../app/os/viewer/text";
-import { FOLDERS } from "../app/core/projects";
-import { commonText, folderName, KINDS, kindName } from "../app/i18n/common";
-import type { Message } from "../app/i18n/text";
+import { commonText, folderName } from "../app/i18n/common";
+import { leftovers, setLanguage, type Locale } from "./i18n-words";
 
 // The phone and the contact form in one language from end to end (docs/i18n-plan.md, "One language per page"): with the `jc-lang`
 // cookie set, the phone's pages (the home page, a project's page, the contact page), its two dialogs (the viewer and the Control Panel's
-// sheet) and the contact form in both looks, with each of its states, are opened, and no message of their dictionaries
-// (app/os/{phone,contact,viewer}/text.ts and app/i18n/common.ts), no project's kind and no folder's name shows in the other language, in the text or in an `aria-label`, a
-// `title`, an `alt` or a `placeholder`. What other waves translate is left out: the READMEs (the studio's and the projects'), a
-// project's description and its pictures' alts and captions, and what is marked with a `lang` of its own (the switch's language). The
-// desktop's own words are e2e/i18n-desktop.spec.ts's.
-
-type Locale = "en" | "fr";
-const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
-
-const OTHERS_WORDS = [
-  "[lang]:not(html)",
-  ".rd-md",
-  ".app-doc",
-  '[data-app="terminal"] .window-body',
-  '[data-app="legal"] .window-body',
-  // A project's card's description (its card links to its page); the sections' cards' lines are this surface's own.
-  '.ph-card:has(a[href^="/projects/"]) > p:not(.text-phosphor-dim)',
-  ".ph-pj > p:not(.text-phosphor-dim)",
-  "figcaption",
-  "img",
-].join(", ");
-
-/** A message as the page would show it: a string as it is (trimmed: a link may follow it), a message with values as a pattern. */
-function shapes(message: Message): (string | RegExp)[] {
-  if (typeof message === "string") return [message.trim()];
-  const say = message as (...args: unknown[]) => string;
-  // Once with 1 and once with 777, so a plural that writes its singular apart is caught both ways.
-  return [1, 777].map((value) => {
-    const sample = say(...Array.from({ length: say.length }, () => value));
-    const pattern = sample.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(String(value), "(.+?)");
-    return new RegExp(`^${pattern}$`);
-  });
-}
-
-/** Every message of the surface's dictionaries in `locale` whose words differ in the other language, the projects' kinds and the folders' names. */
-function wordsOnlyIn(locale: Locale): (string | RegExp)[] {
-  const dictionaries = [phoneText, contactText, viewerText, commonText] as unknown as Record<Locale, Record<string, Message>>[];
-  const words = dictionaries.flatMap((dictionary) =>
-    Object.keys(dictionary.en).flatMap((key) => {
-      const here = dictionary[locale][key]!;
-      const there = dictionary[OTHER[locale]][key]!;
-      const same = typeof here === "string" && here === there;
-      return same ? [] : shapes(here);
-    }),
-  );
-  const kinds = KINDS.map((kind) => kindName(kind, locale)).filter((name, index) => name !== kindName(KINDS[index]!, OTHER[locale]));
-  const folders = FOLDERS.map((folder) => folderName(folder, locale)).filter((name, index) => name !== folderName(FOLDERS[index]!, OTHER[locale]));
-  return [...words, ...kinds, ...folders];
-}
-
-/** Every piece of text the page shows now, line by line, and every label a screen reader reads, outside the other waves' words. */
-function shown(page: Page): Promise<string[]> {
-  return page.evaluate((others) => {
-    const found = new Set<string>();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!parent || parent.closest(others) || parent.closest("script, style")) continue;
-      for (const line of (node.textContent ?? "").split("\n")) if (line.trim()) found.add(line.trim());
-    }
-    for (const element of document.querySelectorAll("[aria-label], [title], [alt], [placeholder]")) {
-      if (element.closest(others)) continue;
-      for (const name of ["aria-label", "title", "alt", "placeholder"]) {
-        const value = element.getAttribute(name)?.trim();
-        if (value) found.add(value);
-      }
-    }
-    return [...found];
-  }, OTHERS_WORDS);
-}
-
-/** Says which of the page's words belong to the other language. */
-async function leftovers(page: Page, locale: Locale): Promise<string[]> {
-  const foreign = wordsOnlyIn(OTHER[locale]);
-  return (await shown(page)).filter((text) => foreign.some((word) => (typeof word === "string" ? text === word : word.test(text))));
-}
-
-const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
+// sheet) and the contact form in both looks, with each of its states, are opened, and nothing the site says in the other language shows
+// (e2e/i18n-words.ts: every dictionary, the kinds and folders, the projects' prose, the Readme, the READMEs, the notices), in the text,
+// a label or the head, and no element but the switch carries a `lang`.
 
 /**
  * Stubs the contact function (scripts/serve.mjs serves files only): each post waits for the test to answer it, so the form's
@@ -137,7 +61,7 @@ async function sendEach(page: Page, form: Locator, locale: Locale, look: () => P
  * states.
  */
 async function walkPhone(page: Page, locale: Locale): Promise<string[]> {
-  const t = phoneText[locale];
+  const t = { ...commonText[locale], ...phoneText[locale] };
   const common = commonText[locale];
   const found = new Set<string>();
   const look = async () => {
@@ -164,7 +88,7 @@ async function walkPhone(page: Page, locale: Locale): Promise<string[]> {
   await expect(page.getByRole("navigation", { name: t.projects })).toBeVisible();
   await look();
   await page.locator(".ph-shots button").first().click();
-  const viewer = page.getByRole("dialog", { name: t.screenshotsOf("Hundo") });
+  const viewer = page.getByRole("dialog", { name: t.screenshotsTitle("Hundo") });
   await expect(viewer.getByRole("status")).toHaveText(viewerText[locale].count(1, 3));
   await look();
   await viewer.getByRole("button", { name: t.nextPicture }).click();
@@ -196,7 +120,7 @@ async function walkDesktop(page: Page, locale: Locale): Promise<string[]> {
   await page.goto("/contact");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
-  const window = page.getByRole("dialog", { name: contactText[locale].contact, exact: true });
+  const window = page.getByRole("dialog", { name: commonText[locale].contact, exact: true });
   await expect(window.getByRole("region", { name: contactText[locale].notice })).toBeVisible();
   await look();
   await sendEach(page, window, locale, look);

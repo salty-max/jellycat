@@ -1,3 +1,4 @@
+import { DRAWN } from "../i18n/drawn";
 import { FOLDER_NAMES, FOLDERS, PROJECTS, projectBySlug, projectIn, type Project } from "./projects";
 
 // "-" or an https address: an unknown link is written "-", never left empty or on http.
@@ -58,9 +59,6 @@ test("screenshots have an extensionless path under the project's folder, a size,
     }
   }
 });
-
-// What VT323 draws, as app/i18n/texts.test.ts reads its character map: no U+202F, the narrow no-break space.
-const DRAWN = /^[ -~\u00a0-\u00ff\u0152\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u20ac]*$/;
 
 test("every description and alt has its French: written, not the English left there, drawn in VT323, spaced as French is", () => {
   const pairs = PROJECTS.flatMap((project) => [

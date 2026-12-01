@@ -37,13 +37,18 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
   const common = commonText[locale];
   const root = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
+  const collapsed = useWindows((state) => state.windows[windowId]?.collapsed ?? false);
+  // The language the sheet was last measured in.
+  const measured = useRef<string | null>(null);
 
-  // The window is as tall as the sheet: set when it opens, and again when the language changes its words.
+  // The window is as tall as the sheet: set when it opens, and again when the language changes its words. A folded window's sheet has
+  // no height: one folded across a switch is measured when it unfolds (and only then: an unfold alone keeps the size it had).
   useLayoutEffect(() => {
     const element = root.current;
     const { windows, desk, resizeTo, moveTo } = useWindows.getState();
     const win = windows[windowId];
-    if (!element || !win) return;
+    if (!element || !win || collapsed || measured.current === locale) return;
+    measured.current = locale;
     const height = element.offsetHeight + FRAME;
     resizeTo(windowId, win.w, height);
     if (win.y + height > desk.h - MARGIN) moveTo(windowId, win.x, Math.max(0, desk.h - height - MARGIN));
@@ -52,7 +57,7 @@ export function ProjectInfo({ windowId, slug }: { windowId: string; slug: string
     if (focused.current) return;
     focused.current = true;
     element.focus({ preventScroll: true });
-  }, [windowId, locale]);
+  }, [windowId, locale, collapsed]);
 
   if (!project) return null;
   const pictures = project.screenshots.length;

@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { commonText } from "../app/i18n/common";
 import { desktopText } from "../app/os/desktop/text";
 import { shellUiText } from "../app/os/shell/text";
 
@@ -231,7 +232,7 @@ for (const [locale, viewport] of [
     await context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
     await page.setViewportSize(viewport);
     await boot(page);
-    const d = desktopText[locale];
+    const d = { ...commonText[locale], terminal: desktopText[locale].terminal };
     const projects = window(page, d.projects);
     await expect(projects.getByRole("option", { name: "Web" })).toBeFocused();
     await expect(window(page, d.terminal).getByLabel(shellUiText[locale].input)).not.toBeFocused();

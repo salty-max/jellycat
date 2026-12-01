@@ -258,7 +258,7 @@ test.describe("the phone", () => {
     const picture = page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first();
     await tabTo(page, picture);
     await page.keyboard.press("Enter");
-    const viewer = page.getByRole("dialog", { name: "Gero screenshots" });
+    const viewer = page.getByRole("dialog", { name: "Gero Screenshots" });
     await expect(viewer.getByRole("button", { name: "Close" })).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(viewer.getByRole("status")).toHaveText("2 of 2");

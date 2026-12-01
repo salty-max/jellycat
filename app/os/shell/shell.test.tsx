@@ -10,7 +10,7 @@ import type { FullScreenSlot } from "./full-screen";
 import { Shell, type ShellProps } from "./shell";
 
 // The first load of a README chunk transforms it in jsdom: do it once, before the tests that read one.
-beforeAll(() => loadReadme("hundo"));
+beforeAll(() => loadReadme("hundo", "en"));
 
 const prompt = (path = "~") => `guest@jellycat:${path}$ `;
 

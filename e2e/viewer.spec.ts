@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 // The screenshot viewer: a window on the desktop (app/os/viewer), a modal dialog on the phone (app/os/phone/viewer-dialog.tsx).
-const shotCount = (page: Page) => page.getByRole("dialog", { name: "Hundo screenshots" }).getByRole("status");
+const shotCount = (page: Page) => page.getByRole("dialog", { name: "Hundo Screenshots" }).getByRole("status");
 
 test("viewer: a picture opens the phone's dialog at it; the buttons, the arrows and a swipe step; Esc and Close give the focus back", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "the phone's dialog");
@@ -14,7 +14,7 @@ test("viewer: a picture opens the phone's dialog at it; the buttons, the arrows 
   await expect(pictures).toHaveCount(3);
 
   await pictures.nth(1).tap();
-  const viewer = page.getByRole("dialog", { name: "Hundo screenshots" });
+  const viewer = page.getByRole("dialog", { name: "Hundo Screenshots" });
   await expect(shotCount(page)).toHaveText("2 of 3");
   await expect(viewer.getByRole("img")).toHaveJSProperty("complete", true);
   // The page behind is inert and doesn't scroll; the dialog carries its own CRT layer, and the page's is hidden under it.
@@ -62,7 +62,7 @@ test("viewer: Next shows the next picture at once: on the frame after the tap it
   await page.goto("/projects/hundo");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
   await page.getByRole("region", { name: /Screenshots/ }).getByRole("button").nth(1).tap();
-  const viewer = page.getByRole("dialog", { name: "Hundo screenshots" });
+  const viewer = page.getByRole("dialog", { name: "Hundo Screenshots" });
   // The neighbour is decoded ahead: the box says so.
   await expect(viewer.locator(".dlg-box")).toHaveAttribute("data-ahead", "2");
   // A slower CPU, so a decode still to do is long enough to tell from one that is done.
@@ -104,7 +104,7 @@ test("viewer: back in the browser with the viewer open leaves the page, and the 
   await page.getByRole("link", { name: "Hundo", exact: true }).tap();
   await expect(page).toHaveURL("/projects/hundo");
   await page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first().tap();
-  await expect(page.getByRole("dialog", { name: "Hundo screenshots" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Hundo Screenshots" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("dialog")).toHaveCount(0);

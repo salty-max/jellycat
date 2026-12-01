@@ -102,7 +102,7 @@ test("a picture opens the viewer at it, and Close takes the focus back to that p
   at(hundo.slug);
   const pictures = within(screen.getByRole("region", { name: /Screenshots/ })).getAllByRole("button");
   await user.click(pictures[1]);
-  const viewer = screen.getByRole("dialog", { name: `${hundo.name} screenshots` });
+  const viewer = screen.getByRole("dialog", { name: `${hundo.name} Screenshots` });
   expect(within(viewer).getByRole("status")).toHaveTextContent(`2 of ${hundo.screenshots.length}`);
   await user.click(within(viewer).getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

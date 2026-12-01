@@ -14,7 +14,7 @@ import {
   type FsText,
 } from "./fs";
 import { formatDate, formatLogin } from "../i18n/format";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "../i18n/locale";
+import { isLocale, type Locale } from "../i18n/locale";
 import type { Text } from "../i18n/text";
 import type { Block } from "./readme";
 import { help, shellText } from "./shell-text";
@@ -92,12 +92,12 @@ const command = (value: string, run: string): Segment => ({ kind: "command", tex
 const plain = (value: string): Line => [text(value)];
 
 /** `Last login: Fri Nov 20 2026 02:55 on tty1` and the blank line after it, as a login prints them. */
-export function lastLogin(now: Date = new Date(), locale: Locale = DEFAULT_LOCALE): Line[] {
+export function lastLogin(now: Date, locale: Locale): Line[] {
   return [plain(shellText[locale].lastLogin(formatLogin(now, locale))), []];
 }
 
 /** The two lines after a login or a page load. */
-export function welcome(locale: Locale = DEFAULT_LOCALE): Line[] {
+export function welcome(locale: Locale): Line[] {
   const t = shellText[locale];
   return [
     plain(t.welcome(STUDIO_NAME)),
@@ -117,8 +117,8 @@ const reads = (node: FsNode) => (node.kind === "readme" || (node.kind === "file"
 
 interface Env {
   now: Date;
-  /** The site's language: the commands print in it, and `lang` names it. English when unset. */
-  locale?: Locale;
+  /** The site's language: the commands print in it, and `lang` names it. */
+  locale: Locale;
 }
 
 interface Out {
@@ -129,7 +129,7 @@ interface Out {
   effects: Effect[];
   cwd: readonly string[];
   history: readonly string[];
-  /** The line ends here: a full-screen view or the logout took over. */
+  /** The line ends here: a full-screen view or the logout took over, or the language changed (the log is drawn again in it). */
   stop?: boolean;
 }
 
@@ -256,6 +256,9 @@ const COMMANDS: Record<string, Handler> = {
     if (args.length === 0) return say(out, plain(out.locale));
     if (!isLocale(args[0])) return say(out, plain(out.t.langUse));
     out.effects.push({ kind: "lang", locale: args[0] });
+    // A switch draws the log again in the new language: a command after it would print in the old one and be wiped, or page the old
+    // language's file on a page now in the new. Asking for the language already shown changes nothing, and the line goes on.
+    if (args[0] !== out.locale) out.stop = true;
   },
   crt: (args, out) => {
     if (args[0] !== "on" && args[0] !== "off") return say(out, plain(out.t.crtUse));
@@ -285,9 +288,9 @@ export const COMMAND_NAMES: readonly string[] = Object.keys(COMMANDS);
  * blank. An unknown command is `jsh: <name>: command not found` and the rest still runs. `env.now` is the clock `date`
  * reads, `env.locale` the language the commands print in.
  */
-export function run(line: string, session: Session, env: Env = { now: new Date() }): Result {
+export function run(line: string, session: Session, env: Env): Result {
   const trimmed = line.trim();
-  const locale = env.locale ?? DEFAULT_LOCALE;
+  const { locale } = env;
   const out: Out = {
     locale,
     t: shellText[locale],

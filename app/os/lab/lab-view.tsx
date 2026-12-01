@@ -175,7 +175,8 @@ export function LabView({ version, programs, program, text, onText, onPick, stat
           </span>
           <span className="app-lab-state app-dim">
             {/* The state is announced once it has settled; while it changes (loading, running) it is only drawn. */}
-            <span role="status">{busy ? "" : line}</span>
+            {/* A run that failed for a reason of the module's own says it in the module's words, English on both pages. */}
+            <span role="status">{busy ? "" : state.kind === "error" ? <span lang="en">{line}</span> : line}</span>
             {busy ? <span aria-hidden="true">{line}</span> : null}
           </span>
         </div>

@@ -6,8 +6,6 @@ import { texts } from "../../i18n/text";
 
 export const contactText = texts(
   {
-    /** The page's `h1`, the home page's section and its card. */
-    contact: "Contact",
     /** The fields' labels, and the e-mail's row on the home page and the contact page. */
     name: "Name",
     email: "Email",
@@ -31,7 +29,6 @@ export const contactText = texts(
     notice: "Privacy notice",
   },
   {
-    contact: "Contact",
     name: "Nom",
     email: "E-mail",
     message: "Message",

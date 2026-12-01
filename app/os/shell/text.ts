@@ -29,8 +29,6 @@ export const shellUiText = texts(
     empty: "Empty",
     /** What stands where the host's `browse` goes until it plugs one in. */
     placeholder: "browse is a placeholder until the host plugs it in.",
-    /** A README whose chunk didn't arrive. */
-    readmeFailed: "README: could not be loaded",
     /** `gero` in a shell with no Lab, or when the programs don't load, or for a name the Lab hasn't. */
     noLab: "gero: the Lab is not available here",
     noPrograms: "gero: could not load the programs",
@@ -61,7 +59,6 @@ export const shellUiText = texts(
     parent: "Dossier parent",
     empty: "Vide",
     placeholder: "browse est un emplacement réservé, en attente de l'hôte.",
-    readmeFailed: "README\u00a0: chargement impossible",
     noLab: "gero: le Labo n'est pas disponible ici",
     noPrograms: "gero: impossible de charger les programmes",
     noProgram: (name) => `gero: aucun programme nommé ${name}`,

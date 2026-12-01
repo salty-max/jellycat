@@ -11,7 +11,7 @@ test("the home page comes first, at /", () => {
 
 test("every project has its page, at its address, named and described as in the data", () => {
   for (const project of PROJECTS) {
-    const page = pageByPath(`/projects/${project.slug}`);
+    const page = pageByPath(`/projects/${project.slug}`, "en");
     expect(page, project.slug).toEqual({
       kind: "project",
       slug: project.slug,
@@ -28,7 +28,7 @@ test("every project has its page, at its address, named and described as in the 
 
 test("the contact page comes after the projects, at /contact, described by the line the form carries", () => {
   expect(PAGES.at(-2)).toBe(CONTACT_PAGE);
-  expect(pageByPath("/contact")).toEqual({
+  expect(pageByPath("/contact", "en")).toEqual({
     kind: "contact",
     path: "/contact",
     title: `Contact · ${STUDIO_NAME}`,
@@ -39,7 +39,7 @@ test("the contact page comes after the projects, at /contact, described by the l
 
 test("the mentions légales come last, at /legal-notice, named in each language's own words", () => {
   expect(PAGES.at(-1)).toBe(LEGAL_PAGE);
-  expect(pageByPath("/legal-notice")).toEqual({
+  expect(pageByPath("/legal-notice", "en")).toEqual({
     kind: "legal",
     path: "/legal-notice",
     title: `Legal notice · ${STUDIO_NAME}`,
@@ -90,6 +90,6 @@ test("every page has a title and a description, neither empty nor padded", () =>
 });
 
 test("an address with no page has none", () => {
-  expect(pageByPath("/projects/no-such")).toBeUndefined();
-  expect(pageByPath("/projects")).toBeUndefined();
+  expect(pageByPath("/projects/no-such", "en")).toBeUndefined();
+  expect(pageByPath("/projects", "en")).toBeUndefined();
 });

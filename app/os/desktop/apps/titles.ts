@@ -13,7 +13,7 @@ type Named = Pick<WindowState, "app" | "props" | "title">;
  * language the moment the switch is used: `Hundo Info`, `Infos de Hundo`.
  */
 export function windowTitle({ app, props, title }: Named, locale: Locale): string {
-  const t = desktopText[locale];
+  const t = commonText[locale];
   const project = typeof props.slug === "string" ? projectBySlug(props.slug) : undefined;
   switch (app) {
     case "folder":
@@ -30,15 +30,15 @@ export function windowTitle({ app, props, title }: Named, locale: Locale): strin
     case "readme":
       return t.readme;
     case "terminal":
-      return t.terminal;
+      return desktopText[locale].terminal;
     case "lab":
       return t.lab;
     case "contact":
       return t.contact;
     case "panel":
-      return commonText[locale].controlPanel;
+      return t.controlPanel;
     case "legal":
-      return commonText[locale].legalTitle;
+      return t.legalTitle;
   }
   return title ?? app;
 }

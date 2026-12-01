@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import type { Locale } from "../../i18n/locale";
 import { BANNER, walkText, type Fact } from "./facts";
 import { bootText } from "./text";
 
@@ -29,7 +29,7 @@ const END_MS = 450;
 const LABEL_WIDTH = 12;
 
 /** The log's events, in the facts' language: the walk's count and the last line are said in it too. */
-export function logScript(facts: readonly Fact[], walk: readonly (readonly [number, number])[], locale: Locale = DEFAULT_LOCALE): LogScript {
+export function logScript(facts: readonly Fact[], walk: readonly (readonly [number, number])[], locale: Locale): LogScript {
   const events: LogEvent[] = [];
   let at = 0;
   const put = (text: string, dim = false) => events.push({ at: Math.round(at), text, dim });

@@ -14,6 +14,11 @@ test("date prints the shell's English line, and in French what GNU date prints u
   expect(formatDate(NOW, "fr")).toBe("lun. 30 nov. 2026 00:34:55");
 });
 
+test("every month is GNU's fr_FR abbreviation, April whole", () => {
+  const months = Array.from({ length: 12 }, (_, month) => formatDate(new Date(2026, month, 15, 12, 0, 0), "fr").split(" ")[2]);
+  expect(months).toEqual(["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]);
+});
+
 test("the last login is to the minute", () => {
   expect(formatLogin(NOW, "en")).toBe("Mon Nov 30 2026 00:34");
   expect(formatLogin(NOW, "fr")).toBe("lun. 30 nov. 2026 00:34");

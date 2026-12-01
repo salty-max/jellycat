@@ -12,7 +12,8 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page), `app.css` Tailwind and the phosphor tokens.
 - `app/i18n/`: the two languages ([docs/i18n-plan.md](docs/i18n-plan.md)). `locale.ts` is how a page gets one (the root loader's,
   from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
-  keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers.
+  keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers,
+  `drawn.ts` the characters VT323 draws, which the tests hold every word to.
 - `app/core/`: what both layouts read. `projects.ts` is the project data (every fact from the project's own repository, its
   README or its code where the README is stale, a link perhaps from its GitHub homepage field, an unknown fact `-`; each
   description and picture's alt with its French beside it, `fr`, which the compiler requires),
@@ -26,7 +27,7 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   ([Hosting](#hosting)). `scripts/serve.mjs` and `pnpm e2e` don't run it: `e2e/contact.spec.ts` stubs it.
 - `app/content/readme/`: one README per project, `<slug>.md`, in a small Markdown subset (one `#` title, `##` headings,
   one-line paragraphs, one-level `- ` lists, code spans, links to `https://` or `/projects/<slug>`); `readme.ts` refuses
-  anything else, naming the file and line. `fr/<slug>.md` is a README's French, in the same subset, with `fr/<slug>.sha256`, the
+  anything else, naming the file and line. Every README has its French, `fr/<slug>.md`, in the same subset, with `fr/<slug>.sha256`, the
   hash of the English it was translated from (`shasum -a 256 app/content/readme/<slug>.md`, the hex alone): an English README
   that changes fails `readme-fr.test.ts` until its French is read again and the hash written anew. `app/content/studio.md` is the
   studio Readme's rest, in the same subset without a title.
@@ -81,7 +82,8 @@ and `stories:fr`, every story once more in French on the green phosphor, with ax
 - `pnpm e2e`: builds, serves `build/client` on port 4173 (`scripts/serve.mjs`), and runs Playwright on a desktop and a phone
   viewport in the system Chrome. It serves on 127.0.0.1 and only tests that server, never whatever else answers on port 4173
   (another worktree's run, a `pnpm preview`, another project's `vite preview`): when it can't have the port, it fails once the
-  build is done.
+  build is done. The `i18n-*` specs open the site in each language and find nothing of the other: `e2e/i18n-words.ts` holds every
+  word the site says, `e2e/i18n-sweep.spec.ts` loads every address, and each surface's spec walks its windows and states.
 - `pnpm lighthouse`: Lighthouse CI on `build/client` (run `pnpm build` first) with the phone's preset, held to `lighthouserc.json`;
   `pnpm lighthouse:desktop` the same pages on Lighthouse's desktop preset, held to `lighthouserc.desktop.json`. Both want 100 in
   accessibility, best practices and SEO, 0.9 in performance and a layout shift of 0; CI runs both. The desktop preset's largest contentful

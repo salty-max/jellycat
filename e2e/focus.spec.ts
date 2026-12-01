@@ -79,7 +79,7 @@ test.describe("the phone", () => {
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
     await page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first().press("Enter");
     // Close takes the focus a frame after the dialog opens: the round starts from there.
-    await expect(page.getByRole("dialog", { name: "Hundo screenshots" }).getByRole("button", { name: "Close" })).toBeFocused();
+    await expect(page.getByRole("dialog", { name: "Hundo Screenshots" }).getByRole("button", { name: "Close" })).toBeFocused();
     await expectEveryStopShown(page, 3);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Control Panel" }).press("Enter");

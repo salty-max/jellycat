@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL } from "../../core/studio";
+import { commonText } from "../../i18n/common";
 import type { Locale } from "../../i18n/locale";
 import { contactText } from "../contact/text";
 import type { IconName } from "../icons/names";
@@ -31,18 +32,19 @@ export type HomeSection = {
 export function homeSections(locale: Locale): readonly HomeSection[] {
   const t = phoneText[locale];
   const contact = contactText[locale];
+  const common = commonText[locale];
   return [
     {
       id: "lab",
-      title: t.lab,
+      title: common.lab,
       icon: "lab",
       cards: [{ name: "Gero Lab", href: "https://gero-lab.vercel.app", kind: "gero-lab.vercel.app", description: t.labCard }],
     },
     {
       id: "contact",
-      title: contact.contact,
+      title: common.contact,
       icon: "mail",
-      cards: [{ name: contact.contact, href: "/contact", kind: contact.email, description: contact.line(CONTACT_EMAIL) }],
+      cards: [{ name: common.contact, href: "/contact", kind: contact.email, description: contact.line(CONTACT_EMAIL) }],
     },
   ];
 }

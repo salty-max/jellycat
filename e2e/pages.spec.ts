@@ -23,7 +23,7 @@ for (const listed of PAGES) {
     expect(html).toContain(`<meta property="og:url" content="${url}"/>`);
     expect(html).toContain(`<meta property="og:type" content="website"/>`);
     expect(html).toContain(`<meta property="og:site_name" content="${STUDIO_NAME}"/>`);
-    expect(html).toContain(`<meta property="og:image" content="${pageUrl(pageImagePath(listed.path))}"/>`);
+    expect(html).toContain(`<meta property="og:image" content="${pageUrl(pageImagePath(listed.path, "en"))}"/>`);
     expect(html).toContain(`<meta property="og:image:width" content="${PREVIEW_IMAGE.width}"/>`);
     expect(html).toContain(`<meta property="og:image:height" content="${PREVIEW_IMAGE.height}"/>`);
     expect(html).toContain(`<meta property="og:image:type" content="${PREVIEW_IMAGE.type}"/>`);
@@ -33,7 +33,7 @@ for (const listed of PAGES) {
 
   // The file the page's og:image names, found in the build: a 1200x630 PNG under 60 KB (scripts/og.ts draws it).
   test(`${listed.path}'s preview image is a ${PREVIEW_IMAGE.width}x${PREVIEW_IMAGE.height} PNG under 60 KB`, async ({ request }) => {
-    const res = await request.get(pageImagePath(listed.path));
+    const res = await request.get(pageImagePath(listed.path, "en"));
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toBe(PREVIEW_IMAGE.type);
     const png = await res.body();

@@ -1,92 +1,20 @@
-import type { BrowserContext, Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { controlsText } from "../app/os/controls/text";
 import { desktopText } from "../app/os/desktop/text";
 import { labText } from "../app/os/lab/text";
 import { viewerText } from "../app/os/viewer/text";
 import { FOLDERS } from "../app/core/projects";
-import { commonText, folderName, KINDS, kindName } from "../app/i18n/common";
-import type { Message } from "../app/i18n/text";
+import { commonText, folderName } from "../app/i18n/common";
+import { leftovers, setLanguage, type Locale } from "./i18n-words";
 
 // The desktop in one language from end to end (docs/i18n-plan.md, "One language per page"): with the `jc-lang` cookie set, every
-// window, menu and dialog of the desktop, the viewer, the Lab and the controls is opened, and no message of their dictionaries
-// (app/os/{desktop,controls,viewer,lab}/text.ts and app/i18n/common.ts) shows in the other language, in the text or in an
-// `aria-label`, a `title` or an `alt`. What other waves translate is left out: the text windows' documents, the Terminal's, Contact's
-// and the legal notice's bodies, a project's description and its pictures' alts, and what is marked with a `lang` of its own (the
-// switch's languages, gero's output); so is the Lab's editor, which holds gero's own sample files, code with its comments in English.
+// window, menu and dialog of the desktop, the viewer, the Lab and the controls is opened, and nothing the site says in the other
+// language shows (e2e/i18n-words.ts: every dictionary, the projects' prose, the studio's files, the notices, the READMEs), in the text,
+// a label or the head, and no element but the switch carries a `lang`.
 
 test.skip(({ isMobile }) => isMobile, "the desktop is for computers");
 
-type Locale = "en" | "fr";
-const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
-
-const OTHERS_WORDS = [
-  "[lang]:not(html)",
-  ".app-doc",
-  '[data-app="terminal"] .window-body',
-  '[data-app="contact"] .window-body',
-  '[data-app="legal"] .window-body',
-  ".app-sheet > p:not(.app-dim)",
-  ".vw-cap",
-  "img",
-  "textarea",
-].join(", ");
-
-/** A message as the page would show it: a string as it is, a message with values as a pattern, its values anything. */
-function shapes(message: Message): (string | RegExp)[] {
-  if (typeof message === "string") return [message];
-  const say = message as (...args: unknown[]) => string;
-  // Once with 1 and once with 777, so a plural that writes its singular apart is caught both ways.
-  return [1, 777].map((value) => {
-    const sample = say(...Array.from({ length: say.length }, () => value));
-    const pattern = sample.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(String(value), "(.+?)");
-    return new RegExp(`^${pattern}$`);
-  });
-}
-
-/** Every message of the surface's dictionaries in `locale` whose words differ in the other language, and the projects' kinds. */
-function wordsOnlyIn(locale: Locale): (string | RegExp)[] {
-  const dictionaries = [desktopText, controlsText, viewerText, labText, commonText] as unknown as Record<Locale, Record<string, Message>>[];
-  const words = dictionaries.flatMap((dictionary) =>
-    Object.keys(dictionary.en).flatMap((key) => {
-      const here = dictionary[locale][key]!;
-      const there = dictionary[OTHER[locale]][key]!;
-      const same = typeof here === "string" && here === there;
-      return same ? [] : shapes(here);
-    }),
-  );
-  const kinds = KINDS.map((kind) => kindName(kind, locale)).filter((name, index) => name !== kindName(KINDS[index]!, OTHER[locale]));
-  return [...words, ...kinds];
-}
-
-/** Every piece of text the page shows now, line by line, and every label a screen reader reads, outside the other waves' words. */
-function shown(page: Page): Promise<string[]> {
-  return page.evaluate((others) => {
-    const found = new Set<string>();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!parent || parent.closest(others) || parent.closest("script, style")) continue;
-      for (const line of (node.textContent ?? "").split("\n")) if (line.trim()) found.add(line.trim());
-    }
-    for (const element of document.querySelectorAll("[aria-label], [title], [alt], [placeholder]")) {
-      if (element.closest(others)) continue;
-      for (const name of ["aria-label", "title", "alt", "placeholder"]) {
-        const value = element.getAttribute(name)?.trim();
-        if (value) found.add(value);
-      }
-    }
-    return [...found];
-  }, OTHERS_WORDS);
-}
-
-/** Says which of the page's words belong to the other language. */
-async function leftovers(page: Page, locale: Locale): Promise<string[]> {
-  const foreign = wordsOnlyIn(OTHER[locale]);
-  return (await shown(page)).filter((text) => foreign.some((word) => (typeof word === "string" ? text === word : word.test(text))));
-}
-
-const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
 const window = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const menu = (page: Page, name: string) => page.getByRole("menubar").getByRole("menuitem", { name, exact: true });
 
@@ -97,7 +25,7 @@ const menu = (page: Page, name: string) => page.getByRole("menubar").getByRole("
  * the keyboard (its focus brings its window to the front) rather than clicked where another window may cover it.
  */
 async function walk(page: Page, locale: Locale): Promise<string[]> {
-  const t = desktopText[locale];
+  const t = { ...commonText[locale], ...desktopText[locale] };
   const common = commonText[locale];
   const found = new Set<string>();
   const look = async () => {
@@ -239,4 +167,16 @@ test("the Control Panel, folded while the language changes, holds its French row
   const panel = window(page, commonText.fr.controlPanel);
   await panel.getByRole("button", { name: desktopText.fr.collapse }).click();
   expect(await inside(panel.locator(".window-body"), panel.getByText(controlsText.fr.flicker, { exact: true }))).toBe(true);
+});
+
+test("a project's Info, folded while the language changes, unfolds whole in French", async ({ page, context }) => {
+  await setLanguage(context, "en");
+  await page.goto("/projects/hundo");
+  await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+  await window(page, "Hundo Info").getByRole("button", { name: "Collapse" }).click();
+  await page.getByRole("menuitem", { name: "Language: EN" }).click();
+  await page.getByRole("menuitemradio", { name: "Français" }).click();
+  const info = window(page, commonText.fr.infoTitle("Hundo"));
+  await info.getByRole("button", { name: desktopText.fr.collapse }).click();
+  expect(await inside(info.locator(".window-body"), info.getByRole("button", { name: desktopText.fr.openReadme }))).toBe(true);
 });

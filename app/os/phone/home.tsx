@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { FOLDERS, PROJECTS } from "../../core/projects";
 import { STUDIO_NAME } from "../../core/studio";
 import { studioRest } from "../../core/studio-readme";
-import { folderName } from "../../i18n/common";
+import { commonText, folderName } from "../../i18n/common";
 import { useLocale } from "../../i18n/locale";
 import { FOLDER_ICONS } from "../icons/names";
 import { Glyph, Icon } from "../icons/icon";
@@ -43,6 +43,7 @@ export function PhoneHome() {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = phoneText[locale];
+  const common = commonText[locale];
   return (
     <div className="ph-wrap">
       <section aria-labelledby="ph-studio">
@@ -58,7 +59,7 @@ export function PhoneHome() {
             {folderName(folder, locale)} <span className="text-phosphor-dim">{PROJECTS.filter((project) => project.folder === folder).length}</span>
           </Link>
         ))}
-        <Link to={{ hash: "#readme" }}>{t.readme}</Link>
+        <Link to={{ hash: "#readme" }}>{common.readme}</Link>
       </nav>
       {FOLDERS.map((folder) => {
         const projects = PROJECTS.filter((project) => project.folder === folder);
@@ -67,7 +68,7 @@ export function PhoneHome() {
             <h2 id={`${folder}-title`} className="ph-fh inverse">
               <Icon name={FOLDER_ICONS[folder]} inverted />
               <span>{folderName(folder, locale)}</span>
-              <span className="ph-fh-n">{t.items(projects.length)}</span>
+              <span className="ph-fh-n">{common.items(projects.length)}</span>
             </h2>
             <ul className="ph-cards">
               {projects.map((project) => (
@@ -80,7 +81,7 @@ export function PhoneHome() {
       <section id="readme" aria-labelledby="readme-title" className="ph-fold">
         <h2 id="readme-title" className="ph-fh inverse">
           <Icon name="doc" inverted />
-          <span>{t.readme}</span>
+          <span>{common.readme}</span>
         </h2>
         <div className="ph-readme">
           <ReadmeBlocks blocks={studioRest(locale)} onOpenProject={(slug) => void navigate(`/projects/${slug}`)} linkClassName="ph-lk" />

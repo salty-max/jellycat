@@ -19,23 +19,23 @@ describe("the log's words", () => {
   });
 
   test("a machine's values are floors, and a value it doesn't give is -", () => {
-    const facts = Object.fromEntries(bootFacts(machine).map((fact) => [fact.label, fact.value]));
+    const facts = Object.fromEntries(bootFacts(machine, "en").map((fact) => [fact.label, fact.value]));
     expect(facts).toMatchObject({ Memory: "at least 8 GB", Processors: "at least 10", Screen: "1512 x 982", Clock: "Thu Nov 26 2026 23:55:22" });
-    const nothing = Object.fromEntries(bootFacts({ now: NOW }).map((fact) => [fact.label, fact.value]));
+    const nothing = Object.fromEntries(bootFacts({ now: NOW }, "en").map((fact) => [fact.label, fact.value]));
     expect(nothing).toMatchObject({ Memory: "-", Processors: "-", Screen: "-" });
   });
 
   test("a memory under a gigabyte is in megabytes", () => {
-    expect(bootFacts({ ...machine, memory: 0.5 })[0]!.value).toBe("at least 512 MB");
-    expect(bootFacts({ ...machine, memory: 0.25 })[0]!.value).toBe("at least 256 MB");
+    expect(bootFacts({ ...machine, memory: 0.5 }, "en")[0]!.value).toBe("at least 512 MB");
+    expect(bootFacts({ ...machine, memory: 0.25 }, "en")[0]!.value).toBe("at least 256 MB");
   });
 
   test("the clock is the shell's date", () => {
-    expect(bootFacts(machine)[3]!.value).toBe(NOW.toString().slice(0, 24));
+    expect(bootFacts(machine, "en")[3]!.value).toBe(NOW.toString().slice(0, 24));
   });
 
   test("the OS's lines come from the data", () => {
-    const facts = Object.fromEntries(bootFacts(machine).map((fact) => [fact.label, fact.value]));
+    const facts = Object.fromEntries(bootFacts(machine, "en").map((fact) => [fact.label, fact.value]));
     expect(facts.Projects).toBe(`${PROJECTS.length}: ${FOLDERS.map((f) => `${f} ${PROJECTS.filter((p) => p.folder === f).length}`).join(", ")}`);
     expect(facts.Lab).toBe(`gero ${GERO_VERSION}`);
     expect(facts["Jelly HD"]).toBeNull();
@@ -46,13 +46,13 @@ describe("the log's words", () => {
     const walk = fsWalk();
     expect(walk).toHaveLength(all.length);
     expect(walk[0]).toEqual([0, 1]);
-    expect(walkText(walk.at(-1)!)).toBe(`files ${all.filter((n) => n.kind !== "dir").length}, directories ${all.filter((n) => n.kind === "dir").length}`);
+    expect(walkText(walk.at(-1)!, "en")).toBe(`files ${all.filter((n) => n.kind !== "dir").length}, directories ${all.filter((n) => n.kind === "dir").length}`);
     // Never going down.
     for (const [i, [files, dirs]] of walk.entries()) if (i) expect(files >= walk[i - 1]![0] && dirs >= walk[i - 1]![1]).toBe(true);
   });
 
   test("no line claims a result: nothing is tested", () => {
-    const script = logScript(bootFacts(machine), fsWalk());
+    const script = logScript(bootFacts(machine, "en"), fsWalk(), "en");
     const text = logSpans(script, script.duration).map((span) => span.text).join("");
     expect(text).not.toMatch(/\b(ok|pass(ed)?|done|fail(ed)?)\b/i);
     expect(text.split("\n").at(-1)).toBe("Starting up");
@@ -60,7 +60,7 @@ describe("the log's words", () => {
 });
 
 describe("the log's script", () => {
-  const script = logScript(bootFacts(machine), fsWalk());
+  const script = logScript(bootFacts(machine, "en"), fsWalk(), "en");
 
   test("it types the banner a character at a time, so the first text painted is one character", () => {
     expect(logSpans(script, 0).map((span) => span.text).join("")).toBe("J");
@@ -89,7 +89,7 @@ describe("the log's script", () => {
 });
 
 describe("the timeline", () => {
-  const log = logScript(bootFacts(machine), fsWalk());
+  const log = logScript(bootFacts(machine, "en"), fsWalk(), "en");
 
   test("a load goes dark, warms up and logs, and ends on the log: 3124 ms, no boot screen after it", () => {
     const load = buildTimeline("load", log);
@@ -108,7 +108,7 @@ describe("the timeline", () => {
 });
 
 describe("a frame", () => {
-  const log = logScript(bootFacts(machine), fsWalk());
+  const log = logScript(bootFacts(machine, "en"), fsWalk(), "en");
   const load = buildTimeline("load", log);
   const restart = buildTimeline("restart", log);
   const at = (timeline: typeof load, phase: string, share: number) => {

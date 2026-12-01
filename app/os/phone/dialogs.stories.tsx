@@ -50,10 +50,10 @@ export const Viewer: Story = {
     const count = viewerText[storyLocale(globals)].count;
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));
-    const viewer = await canvas.findByRole("dialog", { name: t.screenshotsOf("Hundo") });
+    const viewer = await canvas.findByRole("dialog", { name: commonText[storyLocale(globals)].screenshotsTitle("Hundo") });
     // Modal, in the top layer: the browser inerts the page behind it.
     expect(viewer.matches(":modal")).toBe(true);
-    await waitFor(() => expect(within(viewer).getByRole("button", { name: t.close })).toHaveFocus());
+    await waitFor(() => expect(within(viewer).getByRole("button", { name: commonText[storyLocale(globals)].close })).toHaveFocus());
     await expect(within(viewer).getByText(count(1, 3))).toBeInTheDocument();
     await expect(within(viewer).getByRole("button", { name: t.previousPicture })).toHaveAttribute("aria-disabled", "true");
 
@@ -71,7 +71,7 @@ export const ViewerPhonePicture: Story = {
   play: async ({ canvasElement, globals }) => {
     const t = phoneText[storyLocale(globals)];
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Open" }));
-    const viewer = await within(canvasElement).findByRole("dialog", { name: t.screenshotsOf("Hundo") });
+    const viewer = await within(canvasElement).findByRole("dialog", { name: commonText[storyLocale(globals)].screenshotsTitle("Hundo") });
     await expect(within(viewer).getByText(viewerText[storyLocale(globals)].count(3, 3))).toBeInTheDocument();
     await expect(within(viewer).getByRole("button", { name: t.nextPicture })).toHaveAttribute("aria-disabled", "true");
   },
@@ -86,7 +86,7 @@ export const ViewerCancel: Story = {
     // Whatever an earlier story left open holds the lock: this one gives back what it took.
     const before = document.documentElement.style.overflow;
     await userEvent.click(opener);
-    const viewer = await canvas.findByRole("dialog", { name: phoneText[storyLocale(globals)].screenshotsOf("Hundo") });
+    const viewer = await canvas.findByRole("dialog", { name: commonText[storyLocale(globals)].screenshotsTitle("Hundo") });
     expect(document.documentElement.style.overflow).toBe("hidden");
     requestClose(viewer);
     await gone(canvasElement);
@@ -133,7 +133,7 @@ export const SheetClose: Story = {
     const canvas = within(canvasElement);
     const opener = canvas.getByRole("button", { name: "Open" });
     await userEvent.click(opener);
-    await userEvent.click(await within(await canvas.findByRole("dialog", { name: panel })).findByRole("button", { name: phoneText[storyLocale(globals)].close }));
+    await userEvent.click(await within(await canvas.findByRole("dialog", { name: panel })).findByRole("button", { name: commonText[storyLocale(globals)].close }));
     await gone(canvasElement);
     await expect(opener).toHaveFocus();
 

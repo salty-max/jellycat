@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
 import { projectBySlug } from "../../../core/projects";
 import type { Line } from "../../../core/shell";
+import { commonText } from "../../../i18n/common";
 import { useText } from "../../../i18n/text";
 import { loadSamples } from "../../../lab/samples";
 import { fullScreenViews } from "../../full-screen-views";
 import { Shell, type ShellProps } from "../../shell/shell";
 import { shellUiText } from "../../shell/text";
-import { desktopText } from "../text";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
 import { openLab, openProjectReadme, openStudioReadme, openViewer } from "./launch";
@@ -22,7 +22,7 @@ export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string
   const { openProject } = useDesktop();
   // The line names the window it opened as its title bar does, in the page's language.
   const t = useText(shellUiText);
-  const names = useText(desktopText);
+  const names = useText(commonText);
   const pane = useRef<HTMLDivElement>(null);
   // A second open (the icon, Jelly HD) brings the window forward and its prompt takes the focus, as a first open's does.
   const entered = useWindows((state) => (state.entered?.id === windowId ? state.entered.n : 0));

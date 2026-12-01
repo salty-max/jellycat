@@ -6,19 +6,19 @@ test("home holds README, contact.txt, legal-notice.txt and projects", () => {
 });
 
 test("projects holds the four folders, sorted", () => {
-  const projects = nodeAt(["projects"]);
+  const projects = nodeAt(["projects"], "en");
   expect(projects?.kind === "dir" && sortedChildren(projects).map((n) => n.name)).toEqual(["addons", "engines", "tools", "web"]);
   expect([...FOLDERS].sort()).toEqual(["addons", "engines", "tools", "web"]);
 });
 
 test("every project is a directory holding its README, and nothing else", () => {
   for (const project of PROJECTS) {
-    const node = nodeAt(["projects", project.folder, project.slug]);
+    const node = nodeAt(["projects", project.folder, project.slug], "en");
     expect(node?.kind).toBe("dir");
     if (node?.kind !== "dir") continue;
     expect(node.project).toBe(project);
     expect(node.children).toEqual([{ kind: "readme", name: "README", project }]);
-    expect(nodeAt(["projects", project.folder, `${project.slug}.txt`])).toBeNull();
+    expect(nodeAt(["projects", project.folder, `${project.slug}.txt`], "en")).toBeNull();
     expect(readmePath(project)).toBe(`~/projects/${project.folder}/${project.slug}/README`);
   }
 });
@@ -38,11 +38,11 @@ test("resolve takes ~, a leading /, . and ..", () => {
 });
 
 test("nodeAt finds files and refuses a path through one", () => {
-  expect(nodeAt([])).toBe(HOME);
-  expect(nodeAt(["README"])?.kind).toBe("file");
-  expect(nodeAt(["README", "x"])).toBeNull();
-  expect(nodeAt(["nope"])).toBeNull();
-  expect(nodeAt(["constructor"])).toBeNull();
+  expect(nodeAt([], "en")).toBe(HOME);
+  expect(nodeAt(["README"], "en")?.kind).toBe("file");
+  expect(nodeAt(["README", "x"], "en")).toBeNull();
+  expect(nodeAt(["nope"], "en")).toBeNull();
+  expect(nodeAt(["constructor"], "en")).toBeNull();
 });
 
 test("paths print as ~ and /home/guest", () => {
@@ -53,9 +53,9 @@ test("paths print as ~ and /home/guest", () => {
 });
 
 test("fileText is the file as plain text, the studio Readme's rest after its lead", () => {
-  const node = nodeAt(["contact.txt"]);
+  const node = nodeAt(["contact.txt"], "en");
   expect(node?.kind === "file" && fileText(node)).toContain("max@jellycat.fr");
-  const readme = nodeAt(["README"]);
+  const readme = nodeAt(["README"], "en");
   expect(readme?.kind === "file" && fileText(readme)).toMatch(/Contact: max@jellycat\.fr\n\nMy own projects are in the projects folder[^]*\nLanguages\n\nFrench \(native\)/);
 });
 

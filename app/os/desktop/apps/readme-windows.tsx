@@ -1,12 +1,12 @@
-import { Component, Suspense, use, useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Component, Suspense, use, useDeferredValue, useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { loadReadme } from "../../../core/readme";
 import { studioReadme, type Span, type TextFile } from "../../../core/studio";
 import { studioRest } from "../../../core/studio-readme";
-import { useLocale } from "../../../i18n/locale";
+import { useLocale, type Locale } from "../../../i18n/locale";
+import { commonText } from "../../../i18n/common";
 import { useText } from "../../../i18n/text";
 import { ReadmeBlocks } from "../../readme/readme-blocks";
 import "../../shell/shell.css";
-import { desktopText } from "../text";
 import type { StudioType } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { useDesktop } from "./context";
@@ -79,18 +79,22 @@ export function StudioReadme({ windowId, type = "large", focusOnOpen = false }: 
 // A link's press keeps the focus on the text, so the keys stay the window's.
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
-/** The README in the page's language (its English where its French isn't written), which suspends until its chunk arrives. */
-function ReadmeLoaded({ slug, onOpenProject }: { slug: string; onOpenProject: (slug: string) => void }) {
-  const loading = loadReadme(slug, useLocale());
+/** The README in a language, which suspends until its chunk arrives. */
+function ReadmeLoaded({ slug, locale, onOpenProject }: { slug: string; locale: Locale; onOpenProject: (slug: string) => void }) {
+  const loading = loadReadme(slug, locale);
   const blocks = loading ? use(loading) : undefined;
   return blocks ? <ReadmeBlocks blocks={blocks} onOpenProject={onOpenProject} linkClassName="sh-lk" onLinkMouseDown={keepFocus} /> : <div>-</div>;
 }
 
-/** Says so in the window when the README's chunk could not be fetched. */
-class Failed extends Component<{ children: ReactNode; message: string }, { failed: boolean }> {
+/** Says so in the window when the README's chunk could not be fetched, until the language changes and the other chunk is tried. */
+class Failed extends Component<{ children: ReactNode; message: string; locale: Locale }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  override componentDidUpdate(previous: { locale: Locale }, before: { failed: boolean }) {
+    // Only a failure already shown in another language: one caught in the switch's own render is the new language's, and stays.
+    if (previous.locale !== this.props.locale && before.failed && this.state.failed) this.setState({ failed: false });
   }
   override render() {
     return this.state.failed ? <div>{this.props.message}</div> : this.props.children;
@@ -100,11 +104,12 @@ class Failed extends Component<{ children: ReactNode; message: string }, { faile
 /**
  * A project's README in a text window that scrolls, with the 1-bit scroll bar. It takes the focus, opened or opened again, so the
  * window's title bar shows it and the text has no ring of its own; Esc closes it. A link to another project opens that project's Info
- * window.
+ * window. When the language changes, the text in the old one stays, where it was scrolled, until the new one's chunk is in.
  */
 export function ProjectReadme({ windowId, slug }: { windowId: string; slug: string }) {
   const { openProject } = useDesktop();
-  const t = useText(desktopText);
+  const t = useText(commonText);
+  const locale = useDeferredValue(useLocale());
   const doc = useRef<HTMLDivElement>(null);
   useEffect(() => doc.current?.focus({ preventScroll: true }), []);
   useFocusWhenEntered(windowId, doc);
@@ -114,9 +119,9 @@ export function ProjectReadme({ windowId, slug }: { windowId: string; slug: stri
   return (
     <div className="app-pane">
       <div ref={doc} className="app-doc" tabIndex={0} onKeyDown={onKeyDown}>
-        <Failed message={t.readmeFailed}>
+        <Failed message={t.readmeFailed} locale={locale}>
           <Suspense fallback={null}>
-            <ReadmeLoaded slug={slug} onOpenProject={openProject} />
+            <ReadmeLoaded slug={slug} locale={locale} onOpenProject={openProject} />
           </Suspense>
         </Failed>
       </div>

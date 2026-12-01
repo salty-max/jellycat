@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, within } from "storybook/test";
 import { plainText, studioReadme } from "../../core/studio";
+import { commonText } from "../../i18n/common";
 import { useLocale } from "../../i18n/locale";
 import { Crt } from "../crt";
 import { storyLocale } from "../story-locale";
@@ -26,7 +27,7 @@ function Booted({ windows = [] }: { windows?: StoryWindow[] }) {
     useWindows.getState().setDesk({ w: 652, h: 456 });
     for (const { name, readme, ...window } of windows) {
       const props = readme ? { text: plainText(studioReadme(locale)) } : window.props;
-      useWindows.getState().open({ ...window, title: desktopText[locale][name], props });
+      useWindows.getState().open({ ...window, title: commonText[locale][name], props });
     }
   });
   return <Desktop registry={registry} />;
@@ -66,6 +67,6 @@ export const Windows: Story = {
     ],
   },
   play: async ({ canvasElement, globals }) => {
-    await expect(within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].readme })).toBeInTheDocument();
+    await expect(within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].readme })).toBeInTheDocument();
   },
 };

@@ -2,6 +2,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { useState } from "react";
 
 import { OS_NAME } from "../../../core/site";
+import { commonText } from "../../../i18n/common";
 import { useText } from "../../../i18n/text";
 import { Crt } from "../../crt";
 import { storyLocale } from "../../story-locale";
@@ -19,7 +20,7 @@ const registry = { text: Text };
 // Opens windows the way the desktop will, at the mockup's frame (652×456 under the 24px menu bar).
 // Each window is titled with one of the desktop's names, in the story's language.
 function Desk({ windows }: { windows: { name: "projects" | "readme"; id: string; w: number; h: number; text: string }[] }) {
-  const t = useText(desktopText);
+  const t = useText(commonText);
   // Once, before the first paint, so the windows are there when the play function runs.
   useState(() => {
     // Storybook's UI doesn't reset the store between stories as Vitest does.
@@ -79,7 +80,7 @@ export const Zoomed: Story = {
 
 export const MovedByKeyboard: Story = {
   play: async ({ canvasElement, globals }) => {
-    const front = within(canvasElement).getByRole("dialog", { name: desktopText[storyLocale(globals)].readme });
+    const front = within(canvasElement).getByRole("dialog", { name: commonText[storyLocale(globals)].readme });
     within(front).getByRole("group").focus();
     await userEvent.keyboard("{ArrowRight}{ArrowDown}{Shift>}{ArrowRight}{/Shift}");
     await expect(useWindows.getState().windows.front).toMatchObject({ x: 50, y: 42, w: 348 });

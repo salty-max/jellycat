@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { projectBySlug } from "../../core/projects";
+import { commonText } from "../../i18n/common";
 import { useLocale } from "../../i18n/locale";
 import { Glyph } from "../icons/icon";
 import { Picture } from "../viewer/picture";
@@ -25,6 +26,7 @@ export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: strin
   const project = projectBySlug(slug);
   const locale = useLocale();
   const t = phoneText[locale];
+  const common = commonText[locale];
   // Where a finger went down on the picture, until it comes up or the browser takes the gesture for a scroll.
   const swipe = useRef<{ x: number; y: number } | null>(null);
   if (!project || !shot) return null;
@@ -54,7 +56,7 @@ export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: strin
   };
 
   return (
-    <Dialog onClose={onClose} label={t.screenshotsOf(project.name)} initialFocus="[data-close]" returnFocus={returnFocus} onKeyDown={onKeyDown} className="dlg-viewer">
+    <Dialog onClose={onClose} label={common.screenshotsTitle(project.name)} initialFocus="[data-close]" returnFocus={returnFocus} onKeyDown={onKeyDown} className="dlg-viewer">
       <figure className="dlg-pane">
         <div className="dlg-pt">
           <span>{project.name}</span>
@@ -77,7 +79,7 @@ export function PhoneViewer({ slug, start, onClose, returnFocus }: { slug: strin
           <Glyph name="next" scale={2} />
         </button>
         <button type="button" className="dlg-btn" data-close="" onClick={onClose}>
-          {t.close}
+          {common.close}
         </button>
       </div>
     </Dialog>

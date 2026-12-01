@@ -59,6 +59,11 @@ The mockups that settled the look are in [`mockups/`](../mockups) (`pnpm` isn't 
   decisions; [design.md](design.md) the rules (Boot).
 - **Sound**: generated in the browser (oscillators, no audio files), a few system sounds, off by default, and no `AudioContext`
   before a click or a key.
+- **Languages**: English and French, the user's words of 30 Nov 2026 ("Do a proper full translation using i18n"). One address per
+  page, served in the visitor's language at Vercel's edge (the `jc-lang` cookie, else the browser's first language, else English), each
+  page in one language from top to bottom, a switch in the menu bar, the Control Panel, the phone's header and sheet and the shell.
+  Our own typed dictionaries, French required everywhere. The shell's paths and commands and the addresses stay English, as names.
+  [i18n-plan.md](i18n-plan.md) has the decisions and the waves; [design.md](design.md) the rules (Languages).
 
 ## Phases
 
@@ -91,6 +96,11 @@ fast-forward.
 - A contact form that relays to an inbox, with a privacy notice; nothing is stored on the site.
 - Link preview images.
 - Sound, generated in the browser, off by default.
+
+### i18n: the site in French
+
+[i18n-plan.md](i18n-plan.md) split it into waves, which landed on a release branch, `i18n`; `main` fast-forwards to it once the user
+has read all the French on the preview ([its status](i18n-plan.md#status-1-dec-2026)).
 
 ### Phase 3: extras
 

@@ -9,7 +9,6 @@ import { useText } from "../../i18n/text";
 import { plainClick } from "../readme/click";
 import { ReadmeBlocks } from "../readme/readme-blocks";
 import { useShell } from "./context";
-import { shellUiText } from "./text";
 
 // A name in the output keeps the prompt's focus: pressing it must not take the focus from the input.
 const keepFocus = (event: MouseEvent) => event.preventDefault();
@@ -119,11 +118,11 @@ class Failed extends Component<{ message: string; children: ReactNode }, { faile
   }
 }
 
-/** A project's README, in the page's language where it has one: the chunk, which suspends until it arrives. */
+/** A project's README, in the page's language: the chunk, which suspends until it arrives. */
 export function Readme({ slug }: { slug: string }) {
-  const t = useText(shellUiText);
+  const common = useText(commonText);
   return (
-    <Failed message={t.readmeFailed}>
+    <Failed message={common.readmeFailed}>
       <Suspense fallback={null}>
         <ReadmeLoaded slug={slug} />
       </Suspense>

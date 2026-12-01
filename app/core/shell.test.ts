@@ -4,7 +4,7 @@ import { PROJECTS } from "./projects";
 import { STUDIO_REST } from "./studio-readme";
 
 const NOW = new Date(2026, 10, 20, 2, 55, 0);
-const go = (line: string, session: Session = newSession()) => run(line, session, { now: NOW });
+const go = (line: string, session: Session = newSession()) => run(line, session, { now: NOW, locale: "en" });
 const words = (lines: readonly Line[]) => lines.map((l) => l.map((s) => ("text" in s ? s.text : s.kind)).join(""));
 const at = (...cwd: string[]): Session => ({ cwd, history: [] });
 
@@ -16,7 +16,7 @@ test("the prompt, the banner and the welcome", () => {
   expect(prompt([])).toBe("guest@jellycat:~$ ");
   expect(prompt(["projects", "web"])).toBe("guest@jellycat:~/projects/web$ ");
   expect(banner()).toBe(`${OS_NAME} ${OS_VERSION} tty1`);
-  expect(words(welcome())).toEqual(["Jellycat Studio. Type help for the commands, or click a name.", "Try: ls  tree  open hundo  browse", ""]);
+  expect(words(welcome("en"))).toEqual(["Jellycat Studio. Type help for the commands, or click a name.", "Try: ls  tree  open hundo  browse", ""]);
 });
 
 test("a blank line prints nothing and is not kept", () => {
@@ -225,7 +225,7 @@ test("history numbers the lines, the current one included", () => {
 });
 
 test("lastLogin prints the clock as the mockup does", () => {
-  expect(words(lastLogin(NOW))).toEqual(["Last login: Fri Nov 20 2026 02:55 on tty1", ""]);
+  expect(words(lastLogin(NOW, "en"))).toEqual(["Last login: Fri Nov 20 2026 02:55 on tty1", ""]);
 });
 
 test("whoami, date, uname, echo", () => {
@@ -267,6 +267,11 @@ test("lang prints the site's language and switches it to en or fr, and refuses a
   expect(go("lang en").effects).toEqual([{ kind: "lang", locale: "en" }]);
   expect(words(go("lang de").lines)).toEqual(["lang: use en or fr"]);
   expect(go("lang de").effects).toEqual([]);
+  // The line ends at the switch: what follows would run in the old language.
+  expect(go("lang fr && help").lines).toEqual([]);
+  expect(go("lang fr && less contact.txt").effects).toEqual([{ kind: "lang", locale: "fr" }]);
+  // The language already shown: nothing is drawn again, so the line goes on.
+  expect(words(go("lang en && whoami").lines)).toEqual(["guest"]);
 });
 
 describe("in French", () => {

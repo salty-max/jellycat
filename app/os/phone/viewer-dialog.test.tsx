@@ -12,7 +12,7 @@ beforeEach(() => void stubDialog());
 // jsdom has no `decode`: a test that defines one lets it go here, even when it fails.
 afterEach(() => void Reflect.deleteProperty(HTMLImageElement.prototype, "decode"));
 
-const dialog = () => screen.getByRole("dialog", { name: "Hundo screenshots" });
+const dialog = () => screen.getByRole("dialog", { name: "Hundo Screenshots" });
 const previous = () => screen.getByRole("button", { name: "Previous" });
 const next = () => screen.getByRole("button", { name: "Next" });
 

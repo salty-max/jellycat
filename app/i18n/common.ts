@@ -34,8 +34,29 @@ export const folderName = (folder: Folder, locale: Locale): string => FOLDER_NAM
 /** Each language's name, in that language: the switch shows them as they are, whatever the page's language. */
 export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = { en: "English", fr: "Français" };
 
+/** `de Hundo`, `d'addon-kit`: French drops the vowel of `de` before a name that starts with one. */
+const of = (name: string) => (/^[aeiouàâäéèêëîïôöùûü]/i.test(name) ? `d'${name}` : `de ${name}`);
+
 export const commonText = texts(
   {
+    /**
+     * The desktop's icons and Jelly HD's items, the windows they open, the phone's sections and the boot's lines: Projects is also the
+     * phone's row of a project's neighbours, as a screen reader names it.
+     */
+    projects: "Projects",
+    readme: "Readme",
+    lab: "Lab",
+    contact: "Contact",
+    /** A folder's count, on the desktop and on the phone: `4 items`, or `1 item`. */
+    items: (count: number) => `${count} item${count === 1 ? "" : "s"}`,
+    /** A window's close box, the phone's viewer and sheet. */
+    close: "Close",
+    /** A project's README whose chunk didn't arrive: the desktop's Readme window, the phone's project page, the shell's `cat`. */
+    readmeFailed: "README: could not be loaded",
+    /** A project's windows, by its name, as the title bars, the Terminal's lines and the phone's viewer name them. */
+    infoTitle: (name: string) => `${name} Info`,
+    readmeTitle: (name: string) => `${name} Readme`,
+    screenshotsTitle: (name: string) => `${name} Screenshots`,
     /** A project's facts, as Info, the shell's card and the phone's page label them. */
     stack: "Stack",
     link: "Link",
@@ -52,6 +73,17 @@ export const commonText = texts(
     languageMenu: (code: string) => `Language: ${code}`,
   },
   {
+    projects: "Projets",
+    readme: "Lisez-moi",
+    lab: "Labo",
+    contact: "Contact",
+    // French counts 0 and 1 as singular.
+    items: (count) => `${count} élément${count > 1 ? "s" : ""}`,
+    close: "Fermer",
+    readmeFailed: "README\u00a0: chargement impossible",
+    infoTitle: (name) => `Infos ${of(name)}`,
+    readmeTitle: (name) => `Lisez-moi ${of(name)}`,
+    screenshotsTitle: (name) => `Captures d'écran ${of(name)}`,
     stack: "Technologies",
     link: "Lien",
     source: "Source",

@@ -1,80 +1,20 @@
-import type { BrowserContext, Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { help, shellText } from "../app/core/shell-text";
+import { help } from "../app/core/shell-text";
 import { commonText } from "../app/i18n/common";
-import type { Message } from "../app/i18n/text";
 import { bootText } from "../app/os/boot/text";
 import { desktopText } from "../app/os/desktop/text";
 import { shellUiText } from "../app/os/shell/text";
+import { leftovers, OTHER, saysIn, setLanguage, type Locale } from "./i18n-words";
 
 // The shell and the boot in one language from end to end (docs/i18n-plan.md, "One language per page"): with the `jc-lang` cookie set,
 // the Terminal runs every command and every error, `browse` and its pager, the lines it prints when it opens a window, and the
-// desktop shuts down and restarts, so the shut-down screen and the boot's log show. No message of the shell's and the boot's
-// dictionaries (app/core/shell-text.ts, app/os/shell/text.ts, app/os/boot/text.ts, and app/i18n/common.ts) shows in the other language,
-// in the text or in a label. What other waves translate is left out: the text windows' documents, the files' and the READMEs' text, and
-// what is marked with a `lang` of its own.
+// desktop shuts down and restarts, so the shut-down screen and the boot's log show. Nothing the site says in the other language shows
+// (e2e/i18n-words.ts: every dictionary, the files' and the READMEs' text included), in the text or a label, and no element but the switch
+// carries a `lang`.
 
 test.skip(({ isMobile }) => isMobile, "the Terminal and the boot are the desktop's");
 
-type Locale = "en" | "fr";
-const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
-
-const OTHERS_WORDS = ["[lang]:not(html)", ".app-doc", "img", "textarea"].join(", ");
-
-/**
- * A message as the page shows it, trimmed as a line of text is: a string as it is, a message with values as a pattern, its values
- * anything. A message that says nothing but its values and punctuation (`19: …`, `42%`) would match any line: the unit tests hold those.
- */
-function shapes(message: Message): (string | RegExp)[] {
-  if (typeof message === "string") return [message.trim()];
-  const say = message as (...args: unknown[]) => string;
-  return [1, 777].flatMap((value) => {
-    const sample = say(...Array.from({ length: say.length }, () => value)).trim();
-    if (!/\p{L}/u.test(sample.replaceAll(String(value), ""))) return [];
-    const pattern = sample.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(String(value), "(.+?)");
-    return [new RegExp(`^${pattern}$`)];
-  });
-}
-
-/** Every message of the shell's and the boot's dictionaries in `locale` whose words differ in the other language. */
-function wordsOnlyIn(locale: Locale): (string | RegExp)[] {
-  const dictionaries = [shellText, shellUiText, bootText, commonText] as unknown as Record<Locale, Record<string, Message>>[];
-  return dictionaries.flatMap((dictionary) =>
-    Object.keys(dictionary.en).flatMap((key) => {
-      const here = dictionary[locale][key]!;
-      const there = dictionary[OTHER[locale]][key]!;
-      return typeof here === "string" && here === there ? [] : shapes(here);
-    }),
-  );
-}
-
-/** Every line of text the page holds now (the boot's log and the boot screen's hidden text included), and every label. */
-function shown(page: Page): Promise<string[]> {
-  return page.evaluate((others) => {
-    const found = new Set<string>();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!parent || parent.closest(others) || parent.closest("script, style")) continue;
-      for (const line of (node.textContent ?? "").split("\n")) if (line.trim()) found.add(line.trim());
-    }
-    for (const element of document.querySelectorAll("[aria-label], [title], [alt], [placeholder]")) {
-      if (element.closest(others)) continue;
-      for (const name of ["aria-label", "title", "alt", "placeholder"]) {
-        const value = element.getAttribute(name)?.trim();
-        if (value) found.add(value);
-      }
-    }
-    return [...found];
-  }, OTHERS_WORDS);
-}
-
-async function leftovers(page: Page, locale: Locale): Promise<string[]> {
-  const foreign = wordsOnlyIn(OTHER[locale]);
-  return (await shown(page)).filter((text) => foreign.some((word) => (typeof word === "string" ? text === word : word.test(text))));
-}
-
-const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
 const window = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const menu = (page: Page, name: string) => page.getByRole("menubar").getByRole("menuitem", { name, exact: true });
 
@@ -113,7 +53,7 @@ const LINES = [
  */
 async function walk(page: Page, locale: Locale): Promise<string[]> {
   const t = shellUiText[locale];
-  const d = desktopText[locale];
+  const d = { ...commonText[locale], ...desktopText[locale] };
   const found = new Set<string>();
   const look = async () => {
     for (const text of await leftovers(page, locale)) found.add(text);
@@ -194,11 +134,10 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
     const text = document.querySelector(".boot-log")?.textContent ?? "";
     return text.includes(last) ? text : false;
   }, bootText[locale].startingUp);
-  const foreign = wordsOnlyIn(OTHER[locale]);
   // A line is a label padded to 12 characters and its value (app/os/boot/script.ts), or one run of words.
   for (const line of ((await bootLog.jsonValue()) as string).split("\n").flatMap((each) => [each.slice(0, 12), each.slice(12)])) {
     const text = line.trim();
-    if (text && foreign.some((word) => (typeof word === "string" ? text === word : word.test(text)))) found.add(text);
+    if (text && saysIn(text, OTHER[locale])) found.add(text);
   }
   await look();
   return [...found];

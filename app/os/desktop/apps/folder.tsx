@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { commonText } from "../../../i18n/common";
 import { useLocale } from "../../../i18n/locale";
 import { LARGE_ICON_GRIDS } from "../../icons/grids";
 import { Icon, LargeIcon } from "../../icons/icon";
@@ -91,7 +92,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
   return (
     <div className="app-pane" style={{ "--kind": `${kindWidth}ch` } as CSSProperties}>
       <div className="app-info">
-        <span>{t.items(items.length)}</span>
+        <span>{commonText[locale].items(items.length)}</span>
         <span>{view === "icon" ? t.iconView : t.nameView}</span>
       </div>
       <div className="app-scroll" onClick={(event) => event.target === event.currentTarget && setSelected(null)}>

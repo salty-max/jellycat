@@ -21,7 +21,9 @@ function frenchParts(date: Date, withSeconds: boolean): Record<string, string> {
     second: withSeconds ? "2-digit" : undefined,
     hourCycle: "h23",
   }).formatToParts(date);
-  return Object.fromEntries(parts.map((part) => [part.type, part.value.replace(NARROW_NO_BREAK, "\u00a0")]));
+  const named = Object.fromEntries(parts.map((part) => [part.type, part.value.replace(NARROW_NO_BREAK, "\u00a0")]));
+  // GNU's fr_FR writes April whole (`avril`), where Intl's French cuts it (`avr.`); its other months are the same as Intl's.
+  return { ...named, month: named.month === "avr." ? "avril" : named.month! };
 }
 
 /** `date`'s line and the boot's Clock: `Mon Nov 30 2026 00:34:55`, `lun. 30 nov. 2026 00:34:55`. */

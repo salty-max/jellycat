@@ -7,7 +7,7 @@ import { settle } from "../../../test-act";
 import { fullScreenViews } from "../../full-screen-views";
 
 // The first load of a README chunk transforms it in jsdom: do it once, before the tests that read one.
-beforeAll(() => loadReadme("hundo"));
+beforeAll(() => loadReadme("hundo", "en"));
 
 async function open() {
   const user = userEvent.setup();

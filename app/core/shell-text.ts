@@ -3,7 +3,7 @@
 // help (`<file>`) is a word and is translated. The French messages follow GNU's French: the program's name and its colon, then the
 // message, its own colons with a no-break space before them (`jsh: foo : commande introuvable`).
 
-import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+import type { Locale } from "../i18n/locale";
 import { texts } from "../i18n/text";
 
 export const shellText = texts(
@@ -96,7 +96,7 @@ export const shellText = texts(
 const HELP_COLUMN = 18;
 
 /** `help`'s lines: each command's synopsis (its placeholders in the language), padded to the column, and what it does. */
-export function help(locale: Locale = DEFAULT_LOCALE): string[] {
+export function help(locale: Locale): string[] {
   const t = shellText[locale];
   const rows: [string, string][] = [
     [`ls [${t.argDir}]`, t.helpLs],

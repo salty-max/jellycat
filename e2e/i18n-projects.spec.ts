@@ -1,42 +1,18 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { PROJECTS, projectBySlug, projectIn } from "../app/core/projects";
+import { commonText } from "../app/i18n/common";
 import { desktopText } from "../app/os/desktop/text";
 import { phoneText } from "../app/os/phone/text";
 import { shellUiText } from "../app/os/shell/text";
 import { viewerText } from "../app/os/viewer/text";
+import { leftovers, setLanguage } from "./i18n-words";
 
 // The projects' prose in one language (docs/i18n-plan.md, "One language per page"): with the `jc-lang` cookie set, what shows a
 // project's description or its pictures' alts is opened (the phone's home page, a project's page with its captions and its viewer;
-// the desktop's Info window, its viewer and the Terminal's card), and each shows the page's language's prose, and none of the other
-// language's is anywhere on the page: in its text, an attribute, or the head's meta description. Round 1's specs
-// (e2e/i18n-desktop.spec.ts, e2e/i18n-phone.spec.ts) leave this prose out of theirs.
+// the desktop's Info window, its viewer and the Terminal's card), each shows the page's language's prose, and nothing the site says in
+// the other language is anywhere on the page (e2e/i18n-words.ts): in its text, an attribute, or the head's meta description.
 
-type Locale = "en" | "fr";
-const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
-
-/** Every description and alt in a language. */
-const prose = (locale: Locale): string[] =>
-  PROJECTS.flatMap((project) => {
-    const view = projectIn(project, locale);
-    return [view.description, ...view.screenshots.map((shot) => shot.alt)];
-  });
-
-/** Says which of the other language's descriptions and alts the page holds now, in its text or in any attribute (the head's included). */
-async function leftovers(page: Page, locale: Locale): Promise<string[]> {
-  const held = await page.evaluate(() => {
-    const found: string[] = [];
-    const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!node.parentElement?.closest("script, style")) found.push(node.textContent ?? "");
-    }
-    for (const element of document.querySelectorAll("*")) for (const attribute of element.attributes) found.push(attribute.value);
-    return found;
-  });
-  return prose(OTHER[locale]).filter((words) => held.some((text) => text.includes(words)));
-}
-
-const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
 const window = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 
 for (const locale of ["fr", "en"] as const) {
@@ -52,7 +28,7 @@ for (const locale of ["fr", "en"] as const) {
     const wowLocker = projectIn(projectBySlug("wow-locker")!, locale);
 
     if (isMobile) {
-      const t = phoneText[locale];
+      const t = { ...commonText[locale], ...phoneText[locale] };
       // The home page: every project's card.
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -67,7 +43,7 @@ for (const locale of ["fr", "en"] as const) {
       for (const shot of hundo.screenshots) await expect(page.locator(".ph-shots").getByRole("img", { name: shot.alt, exact: true })).toBeAttached();
       await look();
       await page.locator(".ph-shots button").first().click();
-      const viewer = page.getByRole("dialog", { name: t.screenshotsOf("Hundo") });
+      const viewer = page.getByRole("dialog", { name: t.screenshotsTitle("Hundo") });
       await expect(viewer.getByRole("img", { name: hundo.screenshots[0]!.alt, exact: true })).toBeVisible();
       await look();
       await viewer.getByRole("button", { name: t.close }).click();
@@ -77,7 +53,7 @@ for (const locale of ["fr", "en"] as const) {
       await expect(page.getByRole("main").getByText(wowLocker.description, { exact: true })).toBeVisible();
       await look();
     } else {
-      const d = desktopText[locale];
+      const d = { ...commonText[locale], ...desktopText[locale] };
       // A project's address: its Info window, its meta and its viewer.
       await page.goto("/projects/hundo");
       await expect(page.locator("html")).toHaveAttribute("lang", locale);

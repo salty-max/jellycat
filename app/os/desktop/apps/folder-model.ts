@@ -1,4 +1,4 @@
-import { nodeAt, type FsDir } from "../../../core/fs";
+import { namesAt, type FsDir } from "../../../core/fs";
 import { FOLDERS, type Folder } from "../../../core/projects";
 import { commonText, folderName, kindName } from "../../../i18n/common";
 import { compareNames } from "../../../i18n/format";
@@ -12,7 +12,8 @@ export type FolderId = "hd" | "projects" | "trash" | Folder;
 /** A folder's title in a language: its window's, and its listbox's name. Jelly HD is the disk's name in both. */
 export function folderTitle(id: FolderId, locale: Locale): string {
   if (id === "hd") return "Jelly HD";
-  if (id === "projects" || id === "trash") return desktopText[locale][id];
+  if (id === "projects") return commonText[locale].projects;
+  if (id === "trash") return desktopText[locale].trash;
   return folderName(id, locale);
 }
 
@@ -25,14 +26,15 @@ export type FolderItem = { key: string; name: string; icon: PixelIconName; kind:
 /** Jelly HD's items, in the order the mockup lists them. */
 function hd(locale: Locale): readonly FolderItem[] {
   const t = desktopText[locale];
+  const common = commonText[locale];
   return [
-    { key: "projects", name: t.projects, icon: "folder", kind: t.folder, target: { type: "folder", id: "projects" } },
-    { key: "readme", name: t.readme, icon: "doc", kind: t.text, target: { type: "app", app: "readme" } },
-    { key: "legal", name: commonText[locale].legalTitle, icon: "doc", kind: t.text, target: { type: "app", app: "legal" } },
+    { key: "projects", name: common.projects, icon: "folder", kind: t.folder, target: { type: "folder", id: "projects" } },
+    { key: "readme", name: common.readme, icon: "doc", kind: t.text, target: { type: "app", app: "readme" } },
+    { key: "legal", name: common.legalTitle, icon: "doc", kind: t.text, target: { type: "app", app: "legal" } },
     { key: "terminal", name: t.terminal, icon: "term", kind: t.application, target: { type: "app", app: "terminal" } },
-    { key: "lab", name: t.lab, icon: "lab", kind: t.application, target: { type: "app", app: "lab" } },
-    { key: "contact", name: t.contact, icon: "mail", kind: t.application, target: { type: "app", app: "contact" } },
-    { key: "panel", name: commonText[locale].controlPanel, icon: "panel", kind: t.application, target: { type: "app", app: "panel" } },
+    { key: "lab", name: common.lab, icon: "lab", kind: t.application, target: { type: "app", app: "lab" } },
+    { key: "contact", name: common.contact, icon: "mail", kind: t.application, target: { type: "app", app: "contact" } },
+    { key: "panel", name: common.controlPanel, icon: "panel", kind: t.application, target: { type: "app", app: "panel" } },
   ];
 }
 
@@ -45,7 +47,7 @@ const isDir = (node: unknown): node is FsDir => (node as FsDir).kind === "dir";
 export function folderItems(id: FolderId, locale: Locale): readonly FolderItem[] {
   if (id === "hd") return hd(locale);
   if (id === "trash") return [];
-  const dir = nodeAt(id === "projects" ? ["projects"] : ["projects", id]);
+  const dir = namesAt(id === "projects" ? ["projects"] : ["projects", id]);
   if (!dir || !isDir(dir)) return [];
   if (id === "projects") {
     return FOLDERS.flatMap((folder) =>

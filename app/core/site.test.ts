@@ -3,14 +3,14 @@ import { pageImagePath, pageMeta } from "./site";
 
 describe("pageImagePath", () => {
   test("the home page's image is index.png, any other page's is its address under /og", () => {
-    expect(pageImagePath("/")).toBe("/og/index.png");
-    expect(pageImagePath("/projects/hundo")).toBe("/og/projects/hundo.png");
-    expect(pageImagePath("/contact")).toBe("/og/contact.png");
+    expect(pageImagePath("/", "en")).toBe("/og/index.png");
+    expect(pageImagePath("/projects/hundo", "en")).toBe("/og/projects/hundo.png");
+    expect(pageImagePath("/contact", "en")).toBe("/og/contact.png");
   });
 });
 
 describe("pageMeta", () => {
-  const tags = pageMeta({ title: "Hundo · Jellycat Studio", description: "A description.", path: "/projects/hundo" });
+  const tags = pageMeta({ title: "Hundo · Jellycat Studio", description: "A description.", path: "/projects/hundo", locale: "en" });
   const content = (key: "property" | "name", value: string) => tags.find((tag) => Object.entries(tag).some(([name, text]) => name === key && text === value));
 
   test("carries the preview image, absolute, with its size and type, and the title as its alt", () => {

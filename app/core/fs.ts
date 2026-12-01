@@ -2,7 +2,7 @@
 // `~/projects/<folder>/<slug>/README`, a directory per project holding its README (there is no `<slug>.txt`: the card comes from
 // `open`). A path is a list of names from the home directory, `[]` being `~`. Resolution and sorting are ported from the shell mockup.
 
-import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+import type { Locale } from "../i18n/locale";
 import { legalFile } from "./legal";
 import { FOLDERS, PROJECTS, type Project } from "./projects";
 import { readmeText, type Block } from "./readme";
@@ -31,9 +31,9 @@ export type FsNode = FsDir | FsText | FsReadme;
 
 const dir = (name: string, children: readonly FsNode[], project?: Project): FsDir => ({ kind: "dir", name, children, project });
 
-/** Dirs first, then by name, as `ls` lists them. */
+/** Dirs first, then by name, as `ls` lists them: the names are the same in both languages, so is their order. */
 export function sortedChildren(parent: FsDir): FsNode[] {
-  return [...parent.children].sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
+  return [...parent.children].sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "en"));
 }
 
 /** `~` in a language: the same names in each, the studio's files (`README`, `contact.txt`, `legal-notice.txt`) in that language. */
@@ -71,8 +71,8 @@ export function resolve(cwd: readonly string[], input: string): string[] {
   return parts;
 }
 
-/** The node at the path, or `null`; a file's content is in the language (English unless one is given). */
-export function nodeAt(path: readonly string[], locale: Locale = DEFAULT_LOCALE): FsNode | null {
+/** The node at the path, or `null`; a file's content is in the language. */
+export function nodeAt(path: readonly string[], locale: Locale): FsNode | null {
   let node: FsNode = HOMES[locale];
   for (const name of path) {
     if (node.kind !== "dir") return null;
@@ -82,6 +82,12 @@ export function nodeAt(path: readonly string[], locale: Locale = DEFAULT_LOCALE)
   }
   return node;
 }
+
+/**
+ * The node at the path for its names alone (a listing, a completion), or `null`: the names are the same in every language's tree
+ * (docs/i18n-plan.md, "One language per page"), so any one serves. Whatever reads a file's content asks `nodeAt` with the language.
+ */
+export const namesAt = (path: readonly string[]): FsNode | null => nodeAt(path, "en");
 
 /** `~`, `~/projects/web`: the path as the prompt and the status bar show it. */
 export const homePath = (path: readonly string[]) => "~" + (path.length ? "/" + path.join("/") : "");

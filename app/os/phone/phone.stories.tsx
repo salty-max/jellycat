@@ -9,7 +9,6 @@ import { PhoneHeader } from "./header";
 import { PhoneHome } from "./home";
 import { PhonePage } from "./page";
 import { PhoneProject } from "./project";
-import { phoneText } from "./text";
 
 // The phone's pages, unwired: each in the page that frames it, on the viewport's whole width (the mockup's frame is 412x839). The
 // router is a memory one, as the glue will be the real one. Every story runs under each phosphor, with axe.
@@ -43,7 +42,7 @@ export const Home: Story = {
     await expect(canvas.getByRole("heading", { level: 2, name: /^Web/ })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Hundo" })).toHaveAttribute("href", "/projects/hundo");
     // The Lab section below the folders: the phone's one card to Gero Lab, which opens in a new tab.
-    await expect(canvas.getByRole("heading", { level: 2, name: phoneText[locale].lab })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 2, name: commonText[locale].lab })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Gero Lab" })).toHaveAttribute("target", "_blank");
     await userEvent.click(canvas.getByRole("button", { name: commonText[locale].controlPanel }));
     await expect(args.onOpenPanel).toHaveBeenCalledOnce();
@@ -102,7 +101,7 @@ export const ProjectReadmeFailed: Story = {
     </PhonePage>
   ),
   play: async ({ canvasElement, globals }) => {
-    const failed = phoneText[storyLocale(globals)].readmeFailed;
+    const failed = commonText[storyLocale(globals)].readmeFailed;
     await expect(within(canvasElement).getByText((_, element) => element?.tagName === "P" && element.textContent === failed)).toBeInTheDocument();
   },
 };

@@ -27,6 +27,24 @@ Relayed by the dispatcher, 30 Nov 2026, quoted where the user's words were given
   typed dictionaries, the switch everywhere, the 404 in the visitor's language if the edge can serve it (else one file for both,
   [1d](#1d-the-head-the-sitemap-the-previews-the-404)), the shell's system names kept, and the `i18n` release branch, `main` moved once after the user has read all the French on the preview.
 
+## Status (1 Dec 2026)
+
+Every wave is on `i18n`, one commit each (wave 0's plan and S0's findings, then 1312e5d wave 1, 8b668a8 and 73da962 2a, 138cecd
+2b, fb06d0d 2c, 1801474 3a, 8709ec1 and d3e9235 3b, c0df194 4a, 7d118f8 4b), and wave 5 closes it:
+
+- The words several surfaces say are written once, in `app/i18n/common.ts`: Projects, Readme, Lab, Contact, a folder's count, Close,
+  a README that didn't load, and a project's three window titles. The phone's viewer is named as the desktop's window is (`Hundo
+  Screenshots`, `Captures d'écran de Hundo`). The key bars' `quit` stays the shell's: no other surface says it.
+- French is required everywhere: the compiler refuses a dictionary, a project or a picture without it, the tests a README without it
+  (`loadReadme` has no English fallback left), and no function defaults its language to English. VT323's characters are one set,
+  `app/i18n/drawn.ts`.
+- The no-mixing check covers every word the site says, everywhere: `e2e/i18n-words.ts` (every dictionary, the kinds and folders, the
+  projects' prose, the studio's files, the notices, the pages' descriptions, the 19 READMEs), read by `e2e/i18n-sweep.spec.ts` on
+  every address in both languages and layouts and by each surface's walk; and no `lang` but the switch's and gero's output.
+- Left: the user reads all the French on the preview, then `main` fast-forwards to `i18n` on their go. A follow-up the user asked for
+  after it: the opening composition's Terminal at 1280x720 (500x200) is too short for `browse`, in both languages (English keeps a
+  12px sliver of its panes, French none, its key bar on two rows).
+
 ## Where it stands (main df57a03)
 
 - **Everything is English** except the mentions légales (`app/core/legal.ts`, `/mentions-legales`): French first, the English
@@ -167,6 +185,22 @@ tested addresses had an English file to compare with), read with `curl` on 30 No
   takes the locale from a `.data` (the root doesn't revalidate; the store keeps the locale after hydration). Wave 1's first preview
   checks a French `.data` comes back French.
 
+### Wave 1's preview: what it showed
+
+Wave 1's build on the preview (1312e5d), read with `curl` through the protection bypass on 30 Nov 2026:
+
+- `/`, `/projects/hundo`, `/contact`, `/legal-notice`: no cookie and no `Accept-Language`, English; `fr-FR,fr;q=0.9,en;q=0.8`,
+  French; cookie `fr`, French; cookie `en` with a French header, English. `Content-Language` and `Vary: Cookie, Accept-Language` on each.
+- The cache: alternating English and French on `/projects/hundo`, every answer a `HIT` in the right language.
+- `.data`: `/projects/hundo.data` with the cookie came back with the French root data (`locale: fr`), and `/_.data` with a French
+  header too: the rewrite to an existing French `.data` works (S0 could only try a missing one).
+- `/mentions-legales`: 308 to `/legal-notice`.
+- `/_fr/index.html`, `/%5Ffr/index.html`, `/_f%72/index.html`: 404. `/x/../_fr/index.html` sent as is: 404 (Vercel resolves the dot
+  segments before its routes match, so the refusal catches it). `/x/%2e%2e/_fr/index.html` sent as is: 403 from Vercel itself. No
+  address reaches a French file but a page's own.
+- `/nope`: the English 404 without a cookie, the French 404 with the cookie or a French header. `/api/nope`: Vercel's own 404.
+- `/og/fr/projects/hundo.png`: 200.
+
 ### 1b. The rules, in `vercel.json`'s `routes`
 
 Before the file system, in this order (`serve.mjs` applies the same file, through `scripts/vercel-routes.mjs`):
@@ -276,8 +310,9 @@ through the cookie. If drawing again proves fragile somewhere (a store holding w
 - **Phone:** a button in the header naming the other language (`Français` on an English page), and the same Language row in the
   sheet (`settings-controls.tsx` serves both layouts). Without script there is no switch (it writes a cookie): the browser's
   language decides, through the edge.
-- **Shell:** `lang` prints the language, `lang fr` and `lang en` change it (with completion and a `help` line). What the log
-  already holds stays as it was typed; what follows is in the new language. The prompt and the paths don't change.
+- **Shell:** `lang` prints the language, `lang fr` and `lang en` change it (with completion and a `help` line). The log is drawn
+  again in the new language (the welcome, the directory and the history kept: a log holds lines already printed), and a `lang` that
+  changes the language ends its line. The prompt and the paths don't change.
 
 ## 5. The mentions page
 
@@ -319,7 +354,8 @@ which the settings never do). No line on the English notice says the French is a
   `fr_FR` (`lun. 30 nov. 2026 00:34:55`), from `Intl.DateTimeFormat`, the output fixed in a test so a browser's change shows.
 - **Numbers:** `Intl.NumberFormat(locale)`, with U+202F swapped for U+00A0 (VT323 lacks it); `5,000` and `5 000`. Units in French:
   `Go`, `Ko`.
-- **Sorting:** `localeCompare(…, locale)` where names are sorted for display (`fs.ts`, `folder-model.ts`).
+- **Sorting:** a folder window's labels by name in the page's language (`compareNames`, `folder-model.ts`); the shell's names in one
+  order (`sortedChildren`, `fs.ts`), since they are the same names in both languages.
 - One `app/i18n/format.ts` holds all of it, and a unit test checks every string both dictionaries can produce uses only
   characters VT323 draws.
 
@@ -394,7 +430,7 @@ file:
   and `studioRest` in the Readme window, window titles derived when drawn, `commonText.legalTitle` for the cat menu, Jelly HD and the
   window (their `lang="fr"` marks go).
 - **2b, shell and boot:** `projectIn` for the `open` card and `browse`'s, `studioReadme` and `studioRest` for `~/README`, `formatDate`
-  for `date` and the boot's Clock, `formatLogin` for the last login, `compareNames` for `ls`.
+  for `date` and the boot's Clock, `formatLogin` for the last login (`ls` sorts names, the same in both languages, in one order).
 - **2c, phone and contact:** `projectIn` and `folderName` for the cards, the project page, the pictures and the viewer, `studioRest` on
   the home page, `commonText.legalTitle` in the footer.
 - **3b, mentions:** the page and the window draw the visitor's notice alone, titled in its language.
