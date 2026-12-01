@@ -94,6 +94,10 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   const about = page.getByRole("alertdialog");
   await expect(about).toBeVisible();
   await look();
+  // Its credits, behind the cat.
+  await about.getByRole("button", { name: t.credits }).click();
+  await expect(about.getByText(t.builtWith)).toBeVisible();
+  await look();
   await about.getByRole("button", { name: t.ok }).click();
   await expect(about).toHaveCount(0);
   await menu(page, t.special).click();

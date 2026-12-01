@@ -125,6 +125,17 @@ describe("folder windows", () => {
     await waitFor(() => expect(within(web).getAllByRole("option")[0]).toHaveFocus());
   });
 
+  it("selects the item whose name starts with the letters typed", async () => {
+    render(<Desktop />);
+    const projects = await openProjects();
+    await waitFor(() => expect(within(projects).getByRole("option", { name: "Web" })).toHaveFocus());
+    await userEvent.keyboard("t");
+    expect(within(projects).getByRole("option", { name: "Tools" })).toHaveFocus();
+    expect(within(projects).getByRole("option", { name: "Tools" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(await win("Tools")).toBeInTheDocument();
+  });
+
   it("moves between items with the arrows and opens with Enter", async () => {
     render(<Desktop />);
     const projects = await openProjects();

@@ -5,6 +5,8 @@ import { useSettings } from "../../core/settings";
 import { setLocale, useLocale, useLocaleChoice, type Locale } from "../../i18n/locale";
 import { useText } from "../../i18n/text";
 import { banner, lastLogin, newSession, prompt, run, welcome, type Effect, type Line, type PageSource, type Session } from "../../core/shell";
+import { readMachine } from "../boot/facts";
+import { startedAt } from "../boot/started";
 import { ShellContext } from "./context";
 import type { FullScreenApi, FullScreenSlot, FullScreenView, KeyHandler } from "./full-screen";
 import { LineView } from "./output";
@@ -28,6 +30,10 @@ export interface ShellProps {
    * Lab is not here.
    */
   onOpenLab?: (program: string | null, run: boolean) => readonly Line[];
+  /** `sectors` ran (unlisted): the host opens the game and returns the lines to print. Without it the shell says the game is not here. */
+  onOpenSectors?: () => readonly Line[];
+  /** `bitmap` ran (unlisted): the host opens Bitmap and returns the lines to print. Without it the shell says Bitmap is not here. */
+  onOpenBitmap?: () => readonly Line[];
   /** The Lab's programs' names, asked the first time `gero` is typed: for `gero help`, the error for a name it hasn't, and Tab. */
   onLabPrograms?: () => Promise<readonly string[]>;
   /** The host's full-screen view, `browse`. Without one the shell shows a placeholder saying so. */
@@ -62,7 +68,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
  * The terminal over `app/core/shell.ts`: it fills its box, the desktop's Terminal window. The
  * runner is pure; this component prints what it returns, performs its effects and draws the prompt, the pager and the status bar.
  */
-export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms, fullScreen, autoFocus = false }: ShellProps) {
+export function Shell({ onOpenProject, onPage, onView, onOpenLab, onOpenSectors, onOpenBitmap, onLabPrograms, fullScreen, autoFocus = false }: ShellProps) {
   const locale = useLocale();
   const t = useText(shellUiText);
   const [first] = useState(() => firstPaint(locale));
@@ -196,6 +202,10 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
       }
       case "gero":
         return void gero(effect.action, effect.program);
+      case "sectors":
+        return print(onOpenSectors ? onOpenSectors() : [text(t.noSectors)]);
+      case "bitmap":
+        return print(onOpenBitmap ? onOpenBitmap() : [text(t.noBitmap)]);
       case "browse":
         return setFull({ view: { kind: "browse", cwd }, back: null });
       case "page": {
@@ -213,7 +223,9 @@ export function Shell({ onOpenProject, onPage, onView, onOpenLab, onLabPrograms,
   };
 
   const exec = (line: string) => {
-    const result = run(line, session, { now: new Date(), locale });
+    // `dmesg` reads the visitor's machine as the line runs, and `uptime` the desktop's start.
+    const { memory, processors, width, height } = readMachine();
+    const result = run(line, session, { now: new Date(), locale, machine: { memory, processors, width, height }, started: startedAt() });
     const cleared = result.effects.some((effect) => effect.kind === "clear");
     if (cleared) generation.current++;
     // `clear` empties the log first, the echo of its own line included.

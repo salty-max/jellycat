@@ -174,6 +174,16 @@ The version in the file names makes each one immutable (so a pin that changes a 
 (the Lab's tests run the real module), and `ci.yml` runs it before the check job's steps and caches `.cache/gero/` on the pin. Stories
 don't need it. So CI and Vercel need GitHub reachable at build.
 
+**The build's facts.** `uname -v` and both Abouts say what the site was built from, and `scripts/build-facts.ts` works it out when
+Vite loads its config, into one `define` (`__JELLY_BUILD__`, read by `app/core/build.ts`): the commit's short sha, from Vercel's
+`VERCEL_GIT_COMMIT_SHA`, else GitHub Actions' `GITHUB_SHA`, else `git rev-parse HEAD`, else `-` (Vercel's checkout has no `.git`); the
+time of the build, kept in the process's environment (`JELLY_BUILD_TIME`) so the client and the server bundles of one build agree; and
+the credits, what the visitor's browser runs, each version read from its package in `node_modules`: React (`react` and `react-dom`,
+which must be one version, or the build stops), React Router, Base UI and zustand with their licences, VT323 with
+`@fontsource/vt323`'s (OFL-1.1, named `SIL Open Font License 1.1`), and gero at the Lab's pin with its licence (MIT, gero's
+`LICENSE`). Not `isbot` nor `@react-router/node`, which run only at build. `vitest.config.ts` passes the same `define`, so the tests
+and the stories see the real facts. Only the desktop's chunk and the phone's sheets' read them, so no page carries them.
+
 To move to a new gero release: edit the pin (`GERO_TAG`, `GERO_VERSION`, and in `GERO_ASSETS` the two `sha256`s, which `shasum -a 256`
 gives for the release's `gero.wasm` and `samples.json`; the file names follow the version), update `app/lab/expected.json` if gero's
 `.expected` outputs changed, run `pnpm gero` (the older pin's files are removed from `public/gero/`) and `pnpm test`, and look at what

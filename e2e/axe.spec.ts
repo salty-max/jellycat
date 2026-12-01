@@ -76,6 +76,19 @@ test("the desktop with Bitmap open: a drawing, a corner waiting, and its Edit me
   await expectNoViolations(page);
 });
 
+test("About with its credits shown", async ({ page, isMobile }) => {
+  test.skip(isMobile, "About is the desktop's");
+  await page.goto("/");
+  await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Jelly-OS", exact: true }).click();
+  await page.getByRole("menuitem", { name: "About Jelly-OS" }).click();
+  const about = page.getByRole("alertdialog", { name: "Jelly-OS 1.0" });
+  await expectNoViolations(page);
+  await about.getByRole("button", { name: "Credits" }).click();
+  await expect(about.getByText("Built with")).toBeVisible();
+  await expectNoViolations(page);
+});
+
 test("the desktop with Sectors open: a move made, a disk written, and its picker", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sectors is a desktop window");
   await page.goto("/");
@@ -95,6 +108,7 @@ test("the desktop with Sectors open: a move made, a disk written, and its picker
 for (const [name, open] of [
   ["the viewer", (page: Page) => page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first().tap()],
   ["the Control Panel's sheet", (page: Page) => page.getByRole("button", { name: "Control Panel" }).tap()],
+  ["About sheet", (page: Page) => page.getByRole("button", { name: "Jelly-OS 1.0" }).tap()],
 ] as const) {
   test(`the phone's ${name}`, async ({ page, isMobile }) => {
     test.skip(!isMobile, "the phone's dialogs");

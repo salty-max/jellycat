@@ -9,11 +9,13 @@ import { desktopText } from "../text";
 import { byName, folderItems, folderTitle, type FolderId, type FolderItem } from "./folder-model";
 import { useFolderViews } from "./folder-view";
 import { openTarget } from "./launch";
+import { useTypeahead } from "../typeahead";
 import "./apps.css";
 
 /**
  * A folder window: the info line (the item count, the view) over its items, by icon or by name. One click selects, a second click or
- * a double click opens, Enter opens the focused one, the arrows move. A folder holding more than it shows scrolls. On the window's
+ * a double click opens, Enter opens the focused one, the arrows move, letters typed select the item whose name starts with them
+ * (typeahead.ts). A folder holding more than it shows scrolls. On the window's
  * paper an icon is drawn the other way round from the tube's (`inverted` unless selected, apps.css `.app-icon`).
  */
 export function FolderWindow({ windowId, folder }: { windowId: string; folder: FolderId }) {
@@ -33,6 +35,7 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
   const selectedByFirstClick = useRef(false);
   const refs = useRef(new Map<string, HTMLElement>());
   const tabStop = selected ?? shown[0]?.key;
+  const typeahead = useTypeahead(locale);
   // The focus goes to the items when the folder opens (the window leaves it there), so the arrows and Enter work at once; only while
   // its own window has it (a deep link opens Projects and an Info window together, and the Info window keeps it).
   useEffect(() => {
@@ -49,6 +52,12 @@ export function FolderWindow({ windowId, folder }: { windowId: string; folder: F
   };
 
   const onKeyDown = (event: KeyboardEvent, index: number) => {
+    // Every key goes by the typeahead, so one that isn't a letter ends its run; a letter goes no further.
+    const found = typeahead(event, shown.map((item) => item.name), index);
+    if (found !== null) {
+      if (found >= 0) select(shown[found].key, true);
+      return;
+    }
     if (event.key === "Enter") {
       event.preventDefault();
       if (!event.repeat) open(shown[index]);

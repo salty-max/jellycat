@@ -207,6 +207,40 @@
 .alert-icon {
   color: var(--paper);
 }
+/* About's cat as a button: drawn as the icon is, the dashed ring on keyboard focus only. */
+.alert-icon-button {
+  all: unset;
+  display: flex;
+  flex: none;
+  cursor: default;
+}
+.alert-icon-button:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+/* About's credits: under a dotted rule, the heading dim, then a row each, the name and version at the left, the licence dim at the right. */
+.alert-credits {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 2px dotted var(--ink-dim);
+}
+.alert-credits[hidden] {
+  display: none;
+}
+.alert-credits p,
+.alert-credits dl,
+.alert-credits dd {
+  margin: 0;
+}
+.alert-credits-head,
+.alert-credits dd {
+  color: var(--ink-dim);
+}
+.alert-credits dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
 .alert-actions {
   display: flex;
   justify-content: flex-end;

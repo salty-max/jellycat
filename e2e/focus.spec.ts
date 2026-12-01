@@ -89,6 +89,14 @@ test.describe("the phone", () => {
     // three effects; past the last, the browser's own controls, then the close box again.
     await sheet.getByRole("button", { name: "Close" }).focus();
     await expectEveryStopShown(page, 5);
+    await page.keyboard.press("Escape");
+    // The footer's Jelly-OS 1.0 shows its ring, and the About sheet's one stop, its close box.
+    const about = page.getByRole("contentinfo").getByRole("button", { name: "Jelly-OS 1.0" });
+    await about.focus();
+    await expectEveryStopShown(page, 1);
+    await about.press("Enter");
+    await expect(page.getByRole("dialog", { name: "Jelly-OS 1.0" }).getByRole("button", { name: "Close" })).toBeFocused();
+    await expectEveryStopShown(page, 1);
   });
 });
 
@@ -192,7 +200,8 @@ test.describe("the desktop", () => {
     await page.goto("/");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
     for (const [menu, item, name, buttons] of [
-      ["Jelly-OS", "About Jelly-OS", "Jelly-OS 1.0", ["OK"]],
+      // About's second stop is its cat (Credits): Tab from OK goes round to it.
+      ["Jelly-OS", "About Jelly-OS", "Jelly-OS 1.0", ["OK", "Credits"]],
       ["Special", "Shut Down...", "Shut down Jelly-OS?", ["Shut Down", "Cancel"]],
     ] as const) {
       await page.getByRole("menubar").getByRole("menuitem", { name: menu, exact: true }).press("Enter");

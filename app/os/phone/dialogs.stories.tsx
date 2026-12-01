@@ -7,6 +7,8 @@ import { controlsText } from "../controls/text";
 import { desktopText } from "../desktop/text";
 import { storyLocale } from "../story-locale";
 import { viewerText } from "../viewer/text";
+import { BUILD, creditName } from "../../core/build";
+import { AboutSheet } from "./about-sheet";
 import { ControlPanelSheet } from "./control-panel-sheet";
 import { phoneText } from "./text";
 import { PhoneViewer } from "./viewer-dialog";
@@ -140,6 +142,30 @@ export const SheetClose: Story = {
     await userEvent.click(opener);
     const sheet = await canvas.findByRole("dialog", { name: panel });
     await userEvent.click(sheet);
+    await gone(canvasElement);
+    await expect(opener).toHaveFocus();
+  },
+};
+
+/** The About sheet, from the footer's `Jelly-OS 1.0`: the studio, the build's commit and date, the credits; the close box focused. */
+export const About: Story = {
+  args: { dialog: (close) => <AboutSheet onClose={close} /> },
+  play: async ({ canvasElement, globals }) => {
+    const locale = storyLocale(globals);
+    const canvas = within(canvasElement);
+    const opener = canvas.getByRole("button", { name: "Open" });
+    await userEvent.click(opener);
+    const sheet = await canvas.findByRole("dialog", { name: "Jelly-OS 1.0" });
+    expect(sheet.matches(":modal")).toBe(true);
+    await expect(within(sheet).getByRole("heading", { name: "Jelly-OS 1.0" })).toBeVisible();
+    await expect(within(sheet).getByText("Jellycat Studio")).toBeVisible();
+    await expect(within(sheet).getByText(phoneText[locale].commit)).toBeVisible();
+    await expect(within(sheet).getByText(BUILD.commit)).toBeVisible();
+    await expect(within(sheet).getByText(commonText[locale].builtWith)).toBeVisible();
+    await expect(BUILD.credits.length).toBeGreaterThan(0);
+    for (const credit of BUILD.credits) await expect(within(sheet).getByText(creditName(credit))).toBeVisible();
+    await waitFor(() => expect(within(sheet).getByRole("button", { name: commonText[locale].close })).toHaveFocus());
+    await userEvent.click(within(sheet).getByRole("button", { name: commonText[locale].close }));
     await gone(canvasElement);
     await expect(opener).toHaveFocus();
   },

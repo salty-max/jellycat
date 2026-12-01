@@ -125,7 +125,8 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     | Bitmap | File, Edit, Special, Window | File: New, Save as PNG..., Close Window. Edit: Undo, Copy (the picture) |
     | Any other window (Info, Screenshots, Control Panel, Sectors) | File, Special, Window | File: Close Window |
 
-    The cat menu, in every case: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`,
+    The cat menu, in every case: About (a dialog naming the OS, its version and the studio, with its credits behind the cat: see
+    the alert below), the legal notice (`Legal notice`,
     `Mentions légales`: its window, see Mentions légales) and Control Panel. Special, in every case: the three phosphors, CRT effects
     (scanlines and glow on, or every effect off), Dither pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the
     open windows in the order they opened, the one in front checked (none while the desktop is). Open and Get Info act on the selection
@@ -231,10 +232,23 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - An alert (Base UI's AlertDialog) is modal, at least 480×200: the icon beside the message, centred in the space above the
     buttons, the first line naming it, further lines in the dim ink, buttons at the bottom right.
     Focus is on the default button; Enter presses it. A click outside doesn't close it. It sits in the same place as a dialog window.
+  - About's cat is a button, `Credits` (`Crédits`), drawn as the icon is (no frame: a hidden thing), with the dashed ring on keyboard
+    focus; a click, Enter or Space shows the credits under the OS and the studio (`aria-expanded`), and again hides them. The credits
+    are under a 2px dotted rule in the dim ink, 16px down: `Built with` (`Construit avec`, dim), then a row each, the name and its
+    installed version at the left and the licence dim at the right (React, React Router, Base UI, zustand, VT323, gero:
+    `app/core/build.ts`, read at build; README Build). The dialog grows down and keeps its 480px (the mockup's `#d-about` is 600px
+    wide: at 480 the longest row, `VT323` and `SIL Open Font License 1.1`, still fits, and the cat doesn't move sideways under the
+    pointer as it opens); OK stays the default button and the focus stays on the cat. About opens with them hidden every time.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
 - ↑ and ↓ move between icons and select, in the order a reader meets them as they stand (column by column from the right, each from
   the top), Home and End to the first and the last; Shift and the arrows move one (see the grid). A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
+- Type-to-select, as a list box does it, on the desktop's icons and in a folder's items (`app/os/desktop/typeahead.ts`): letters typed
+  in a run, each within a second of the last, select and focus the first name from the focused one on that starts with them, in the
+  page's language, case and accents aside; one letter, or the same letter again, steps to the next name starting with it, round to the
+  first. A run starts with a letter or a digit; inside one, a space or a mark counts too (`Jelly HD`, `Lisez-moi`). Never with Ctrl,
+  Cmd or Alt; any other key (an arrow, Home, Enter, a lone `?`) ends the run and keeps its own job. It lives on the items, so a text
+  field's keys never reach it.
 - Focus rings are a 1px dashed line in ink on paper and in the phosphor on the tube's black.
 - The boot screen is the dark tube: its name, `Jelly-OS 1.0` (the page's `h1`), and `Starting up` are in the page as visually hidden
   text (`sr-only`), for readers and crawlers, and nothing is painted. It is the page's first paint on a computer, and what shows until
@@ -353,7 +367,14 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
 - The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and the legal notice's name in the page's language on the
   right (`Legal notice`, `Mentions légales`, with no `lang` of its own), an underlined link in the dim tone to `/legal-notice`, under a
-  1px rule.
+  1px rule. `Jelly-OS 1.0` is a button (drawn as the text, a hidden thing; inverse video while pressed and while its sheet is open)
+  that opens the About sheet.
+- The About sheet: drawn as the Control Panel's (below), its title `Jelly-OS 1.0`, then `Jellycat Studio`, the build's `Commit` and
+  `Date` (the same words in both languages; a dim 8ch label column, the values as `uname -v` says them, the date in `date`'s format
+  and the page's language) and, 12px down, `Built with` (`Construit avec`, dim) and the credits as About's (a name and version at the
+  left, the licence dim at the right). A tap on the page behind, Esc, Android's back gesture and the close box close it; the focus
+  goes to the close box and comes back to the footer's button. Its code is in the Control Panel sheet's chunk (`app/os/phone/sheets.ts`),
+  fetched once the browser is idle: nothing of the desktop's loads for it.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
   1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel` or `Panneau de configuration`, and a close box (`Close`, `Fermer`): the desktop's glyph in a dark square, a 44×32
   target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker), Sound (`On`) and Language (`English`, `Français`) in 44px rows;
@@ -387,12 +408,23 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   in a listing and a command aren't. Hover is inverse video.
 - The output is `role="log"`. The first paint is the welcome and the prompt; the typed login (banner, `jellycat login: guest`, last
   login, welcome) plays on `logout` and `exit` only, and any key or click skips it, as does `prefers-reduced-motion`.
+- Unlisted, as `more` and `exit` are (left out of `help`, completed by Tab, so `d` and Tab shows `date  dmesg`): `dmesg` prints the
+  boot's log, which the boot keeps from screen readers: the banner `Jelly-OS 1.0 tty1`, then each label (dim, padded to 12) and value
+  as the boot prints them (`app/os/boot/facts.ts`), the machine read as the line runs (a value the browser doesn't give is `-`), Jelly
+  HD's count, Projects and Lab, no `Starting up`; `uname -v` prints the build, its commit and its time in `date`'s format
+  (`d74a2b3 Tue Dec 01 2026 19:21:13`; README Build), while `uname` and `uname -a` print what they did; `uptime` prints the time now
+  and how long since the desktop started in this tab (its first start, its last Restart; kept in memory only) as procps writes it,
+  less the load average a browser doesn't give (`19:41:07 up 4 min, 1 user`, `up 1:05`, `up 2 days, 1:05`; in French `en marche
+  depuis 4 min, 1 utilisateur`, procps having no French of its own for that line); `sectors` and `bitmap` open the game and Bitmap
+  (Bitmap's second door, as it has no desktop icon), print `opened Sectors`, `opened Bitmap` (`Secteurs ouvert`, `Bitmap ouvert`) and
+  end the line, as `gero` does;
+  a shell with nothing to open says `sectors: the game is not available here`, `bitmap: Bitmap is not available here`.
 - `gero` opens the Lab and prints `opened Lab`; `gero run <program>` opens it on that program and runs it (a run still going is
   ended first, as Run does); `gero help` lists the programs, each a name that runs it. A name the Lab doesn't have is
   `gero: no program named <name>`, and the programs' names (fetched the first time `gero` is typed) complete with Tab. A shell
   with no Lab to open (Storybook, the tests) says `gero: the Lab is not available here`.
 - The shell fills its box, the Terminal window on the desktop. The host plugs in through props: `onOpenProject`, `onPage`, `onView`,
-  `onOpenLab`, `onLabPrograms` and a full-screen slot for `browse`; without one it shows a placeholder that says so. A full-screen view gets every key typed, none reaching the prompt behind it.
+  `onOpenLab`, `onOpenSectors`, `onOpenBitmap`, `onLabPrograms` and a full-screen slot for `browse`; without one it shows a placeholder that says so. A full-screen view gets every key typed, none reaching the prompt behind it.
 - The status bar's clock is client-only: it is not in the markup the server renders.
 - Messages read like a Unix shell's (`jsh: foo: command not found`), never chatty.
 - In the page's language (`app/core/shell-text.ts` for what a command prints, `app/os/shell/text.ts` for the rest). The commands, their
@@ -785,8 +817,9 @@ The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decision
 
 - Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal, the Lab, Sectors and Bitmap included (the Lab's
   picker, Enter and Ctrl+Enter run; Sectors' screen is played with the arrows, Backspace and Enter; Bitmap's tools and patterns are
-  radio groups, and its drawing is drawn with the arrows, Space and Enter), and on the
-  phone a project, the viewer and the sheet do too, Esc closing a dialog (`e2e/keyboard.spec.ts`).
+  radio groups, and its drawing is drawn with the arrows, Space and Enter), About's credits (its cat, `Credits`, by Enter or Space) and
+  type-to-select on the icons and in a folder (see Desktop), and on the phone a project, the viewer and the two sheets do too, Esc
+  closing a dialog (`e2e/keyboard.spec.ts`, `e2e/hidden.spec.ts`).
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow
   when not (`e2e/focus.spec.ts`).

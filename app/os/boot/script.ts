@@ -1,5 +1,5 @@
 import type { Locale } from "../../i18n/locale";
-import { BANNER, walkText, type Fact } from "./facts";
+import { BANNER, LABEL_WIDTH, walkText, type Fact } from "./facts";
 import { bootText } from "./text";
 
 // The log as a script of events at times (ms from the log's start), so any frame is a pure function of the time (frame.ts).
@@ -26,7 +26,6 @@ const LABEL_MS = 80;
 const VALUE_MS = 70;
 const WALK_STEP_MS = 6;
 const END_MS = 450;
-const LABEL_WIDTH = 12;
 
 /** The log's events, in the facts' language: the walk's count and the last line are said in it too. */
 export function logScript(facts: readonly Fact[], walk: readonly (readonly [number, number])[], locale: Locale): LogScript {

@@ -35,6 +35,9 @@ export function readMachine(): Machine {
   };
 }
 
+/** The labels' column: each is padded to it (the boot's log and `dmesg`), and each fits in 11. */
+export const LABEL_WIDTH = 12;
+
 /** One line of the log under the banner: a label, and its value, or `null` for the file system's count, which ticks up as it is walked. */
 export type Fact = { label: string; value: string | null };
 

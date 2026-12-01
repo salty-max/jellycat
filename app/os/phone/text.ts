@@ -18,6 +18,9 @@ export const phoneText = texts(
     /** The viewer's buttons (pictures). */
     previousPicture: "Previous",
     nextPicture: "Next",
+    /** The About sheet's rows for the build (the footer's `Jelly-OS 1.0`): the same words in both languages. */
+    commit: "Commit",
+    date: "Date",
   },
   {
     onThisPage: "Sur cette page",
@@ -28,6 +31,8 @@ export const phoneText = texts(
     // A picture (une image): feminine.
     previousPicture: "Précédente",
     nextPicture: "Suivante",
+    commit: "Commit",
+    date: "Date",
   },
 );
 

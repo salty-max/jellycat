@@ -38,6 +38,8 @@ export const desktopText = texts(
     shutDownButton: "Shut Down",
     cancel: "Cancel",
     ok: "OK",
+    /** About's cat, a button (unmarked: a hidden thing) that shows the credits under the OS and the studio. */
+    credits: "Credits",
     /** The icons' listbox, and the Control Panel's row for the desktop's own setting. */
     desktop: "Desktop",
     /** The desktop's icons, Jelly HD's items and the windows they open, besides the ones common.ts names (Projects, Readme, Lab, Contact). */
@@ -87,6 +89,7 @@ export const desktopText = texts(
     shutDownButton: "Éteindre",
     cancel: "Annuler",
     ok: "OK",
+    credits: "Crédits",
     desktop: "Bureau",
     terminal: "Terminal",
     trash: "Corbeille",

@@ -13,6 +13,16 @@ test("several commands fill in what they share, then list", () => {
   expect(complete("lo", [])).toEqual({ line: "logout ", options: [] });
 });
 
+test("the unlisted commands complete too", () => {
+  expect(complete("d", [])).toEqual({ line: "d", options: ["date", "dmesg"] });
+  expect(complete("dm", [])).toEqual({ line: "dmesg ", options: [] });
+  expect(complete("up", [])).toEqual({ line: "uptime ", options: [] });
+  expect(complete("u", [])).toEqual({ line: "u", options: ["uname", "uptime"] });
+  expect(complete("se", [])).toEqual({ line: "sectors ", options: [] });
+  expect(complete("b", [])).toEqual({ line: "b", options: ["bitmap", "browse"] });
+  expect(complete("bi", [])).toEqual({ line: "bitmap ", options: [] });
+});
+
 test("nothing matches, nothing changes", () => {
   expect(complete("zzz", [])).toEqual({ line: "zzz", options: [] });
   expect(complete("cd nope", [])).toEqual({ line: "cd nope", options: [] });

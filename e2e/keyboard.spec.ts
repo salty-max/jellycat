@@ -263,9 +263,16 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(trash).toHaveCount(0);
 
-    // The menu bar's dialogs: About closes on Enter (OK), Shut Down... on Esc (Cancel), then shuts down on Enter.
+    // The menu bar's dialogs: About's cat (Credits) shows the credits on Enter, About closes on Enter (OK), Shut Down... on Esc (Cancel),
+    // then shuts down on Enter.
     await pick(page, "Jelly-OS", "About Jelly-OS");
     const about = page.getByRole("alertdialog", { name: "Jelly-OS 1.0" });
+    await expect(about.getByRole("button", { name: "OK" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(about.getByRole("button", { name: "Credits" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(about.getByText("Built with")).toBeVisible();
+    await page.keyboard.press("Tab");
     await expect(about.getByRole("button", { name: "OK" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(about).toHaveCount(0);
@@ -356,6 +363,16 @@ test.describe("the phone", () => {
     await page.keyboard.press("Enter");
     await expect(sheet).toHaveCount(0);
     await expect(button).toBeFocused();
+
+    // The footer's Jelly-OS 1.0 opens the About sheet with the focus on its close box; Esc closes it.
+    const os = page.getByRole("contentinfo").getByRole("button", { name: "Jelly-OS 1.0" });
+    await tabTo(page, os, { back: true });
+    await page.keyboard.press("Enter");
+    const about = page.getByRole("dialog", { name: "Jelly-OS 1.0" });
+    await expect(about.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(about).toHaveCount(0);
+    await expect(os).toBeFocused();
   });
 });
 
