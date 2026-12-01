@@ -488,7 +488,11 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
     can reach without skipping it; a skipped boot doesn't play it;
   - on the phone, the high click when the viewer or the sheet opens and the lower one when it goes (not when a turned phone swaps
     the layout under it);
-  - turning Sound on plays the high click.
+  - turning Sound on plays the high click;
+  - in Sectors, each from the game's cue register: `step`, a short tick (a square at 1568 Hz, 18 ms), for a move, a pointer's run,
+    and an Undo; `bump`, a low blip (a triangle falling from 196 to 147 Hz with a square an octave below, 90 ms), for a move, a
+    run, an Undo or an Enter the game refuses; `done`, two rising notes (a square at 784 Hz then 1047 Hz, each with a triangle an octave
+    below, 260 ms in all), when a disk's last free sector is written. Loading a disk plays nothing.
 - Never autoplaying. The `AudioContext` is made by a click or a key and by nothing else: by the click that turns sound on, or by the
   first click or key after a reload with sound saved on (a finger going down, which may be a scroll, and Esc don't count: they
   don't activate the page for the browser). Until then the page is silent, and nothing a page does by itself (a window

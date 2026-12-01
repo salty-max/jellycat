@@ -36,6 +36,11 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   SHA-256s), `module.ts` the typed binding over `gero.wasm` (ported from gero-lab, its MIT notice kept), `run.ts` the run (built,
   loaded into a VM, stepped in slices on the main thread, with a cap of steps and of output), `samples.ts` the twelve programs'
   manifest and its one fetch, `use-gero.ts` the hook the window uses.
+- `app/game/`: Sectors, a Gero program on the Lab's `gero.wasm` and a text device of our own. `sectors.gr` is the program and its
+  twelve disks, `device.ts` the device (a 40 by 14 screen at `$8000`, an attribute a character at `$8230`, the keys, the pointer,
+  the step counter, "screen ready", the cue and the load command at `$FE00` to `$FE07`, the state the window words from `$FE10`),
+  `run.ts` the game (built when it opens, a turn for each input, stepped until the screen is ready, with a cap), `solutions.ts` a
+  stroke for each disk and `player.ts` the headless player the tests drive.
 - `public/`: files served as they are: the favicon, and `screenshots/<slug>/`, each project's pictures as AVIF and WebP, which
   `projects.ts` lists with their alt text and size. `public/gero/` is not in git: the build puts gero's module and programs there
   ([Build](#build)).

@@ -66,7 +66,8 @@ export function formatDiagnostics(diagnostics: readonly Diagnostic[]): string {
     .join("\n\n");
 }
 
-function parseDiagnostics(json: string | null): Diagnostic[] {
+/** The module's diagnostics, from the JSON it gives them in; none when it gives none (or something that isn't JSON). */
+export function parseDiagnostics(json: string | null): Diagnostic[] {
   if (!json) return [];
   try {
     const parsed: unknown = JSON.parse(json);
