@@ -265,19 +265,49 @@ test.describe("on a tablet", () => {
     await boot(page);
     const bitmap = await openBitmap(page);
     const at = await pixel(surfaceOf(page));
+    // The pointer, touch and click events the page sees, so a tap that doesn't pick its tool or pattern says what did arrive.
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      for (const type of ["pointerdown", "pointerup", "pointercancel", "touchstart", "touchend", "touchcancel", "click"])
+        document.addEventListener(type, (event) => seen.push(`${type} on ${(event.target as Element).closest('[role="radio"], [role="application"]')?.getAttribute("aria-label") ?? (event.target as Element).textContent?.trim() ?? "?"}`), true);
+    });
+    const pick = async (name: string) => {
+      const radio = bitmap.getByRole("radio", { name, exact: true });
+      await radio.tap();
+      try {
+        await expect(radio).toBeChecked();
+      } catch (error) {
+        const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.slice(-8).join(", "));
+        throw new Error(`the tap on ${name} didn't pick it; the page last saw: ${seen}`, { cause: error });
+      }
+    };
+
     await page.touchscreen.tap(at(20, 10).x, at(20, 10).y);
     expect(await row(page, 10)).toBe("M20 10h1v1h-1z");
-    // A drag with a finger draws rather than scrolling (touch-action: none).
+    await pick("Fill");
+    await pick("Stripes");
+    await page.touchscreen.tap(at(100, 80).x, at(100, 80).y);
+    // Stripes lay ink on every fourth row from the top: row 80 is one, row 30 isn't.
+    expect(await row(page, 80)).toBe("M0 80h128v1h-128z");
+    expect(await row(page, 30)).toBe("");
+
+    // A drag with a finger draws rather than scrolling (touch-action: none). It comes last: on CI's Linux Chrome (run 46767036781) a
+    // tap on Fill right after it didn't select Fill (Pencil stayed checked, the next tap picked its pattern, and the surface then drew
+    // with the pencil, so the stroke had ended). Why is not known; macOS's Chrome never did it in 48 runs. That a drag ends as one
+    // step is checked with the keys instead: Undo does nothing while a stroke is still going.
+    await pick("Pencil");
+    await pick("Ink");
     const cdp = await page.context().newCDPSession(page);
     const touch = (type: "touchStart" | "touchMove" | "touchEnd", point?: { x: number; y: number }) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] });
     await touch("touchStart", at(10, 30));
     for (const x of [14, 22, 30, 38, 46, 50]) await touch("touchMove", at(x, 30));
     await touch("touchEnd");
     expect(await row(page, 30)).toBe("M10 30h41v1h-41z");
-    await bitmap.getByRole("radio", { name: "Fill" }).tap();
-    await bitmap.getByRole("radio", { name: "Checks" }).tap();
-    await page.touchscreen.tap(at(100, 80).x, at(100, 80).y);
-    expect(await row(page, 80)).toMatch(/^M0 80h1v1h-1zM2 80h1v1h-1z/);
+    await surfaceOf(page).focus();
+    await page.keyboard.press("Control+z");
+    expect(await row(page, 30)).toBe("");
+    expect(await row(page, 80)).toBe("M0 80h128v1h-128z");
   });
 });
 
