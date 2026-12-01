@@ -1,32 +1,18 @@
 import { expect, test } from "./fixtures";
 import type { Locator, Page } from "@playwright/test";
+import { SETTINGS_KEY } from "../app/core/settings";
+import { audioContexts as contexts, countAudioContexts as countContexts } from "./audio";
 
 // Sound (app/os/sound): on by default, a saved choice winning, saved with the other settings, and no AudioContext before a click or a
 // key, on both layouts.
 
-const KEY = "jelly-os:settings";
-
-/** Counts the AudioContexts the page makes, before any of its code runs. */
-async function countContexts(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { audioContexts: number; AudioContext: typeof AudioContext };
-    w.audioContexts = 0;
-    const Original = w.AudioContext;
-    w.AudioContext = class extends Original {
-      constructor(...args: ConstructorParameters<typeof AudioContext>) {
-        super(...args);
-        w.audioContexts++;
-      }
-    };
-  });
-}
+const KEY = SETTINGS_KEY;
 /** A click on the bare page: it must not be a link, or the test would be proving nothing on another page. */
 async function click(page: Page) {
   const url = page.url();
   await page.mouse.click(5, 300);
   expect(page.url()).toBe(url);
 }
-const contexts = (page: Page) => page.evaluate(() => (window as unknown as { audioContexts: number }).audioContexts);
 const saved = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null")?.state?.sound as boolean | undefined, KEY);
 
 async function boot(page: Page, isMobile: boolean) {

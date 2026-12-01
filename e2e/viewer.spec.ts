@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { audioContexts, countAudioContexts, saveSoundOff } from "./audio";
 
 // The screenshot viewer: a window on the desktop (app/os/viewer), a modal dialog on the phone (app/os/phone/viewer-dialog.tsx).
 const shotCount = (page: Page) => page.getByRole("dialog", { name: "Hundo Screenshots" }).getByRole("status");
@@ -59,6 +60,12 @@ test("viewer: a picture opens the phone's dialog at it; the buttons, the arrows 
 
 test("viewer: Next shows the next picture at once: on the frame after the tap it is complete and already decoded", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "the phone's dialog");
+  // Sound kept out of a timing test. On by default, it makes an audio context on the opening tap and plays the open cue: one note,
+  // about 5 ms of main thread at this throttle (16 ms at most), which lands in the timed frame when a runner's audio starts late (main's
+  // CI did so once, 1 Dec 2026: 16.9 ms against a 19 ms control). What this times is the decode ahead, not the sound. Saved off, as a
+  // visitor's choice is, and checked below: no context is made.
+  await saveSoundOff(page);
+  await countAudioContexts(page);
   await page.goto("/projects/hundo");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
   await page.getByRole("region", { name: /Screenshots/ }).getByRole("button").nth(1).tap();
@@ -96,6 +103,8 @@ test("viewer: Next shows the next picture at once: on the frame after the tap it
   expect(stepped.control).toBeGreaterThan(0);
   expect(stepped.decode).toBeLessThan(stepped.control / 2);
   await expect(shotCount(page)).toHaveText("3 of 3");
+  // Nothing of the sound ran: the taps made no audio context.
+  expect(await audioContexts(page)).toBe(0);
 });
 
 test("viewer: back in the browser with the viewer open leaves the page, and the next page scrolls", async ({ page }, info) => {
