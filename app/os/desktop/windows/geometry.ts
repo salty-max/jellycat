@@ -121,7 +121,7 @@ export function studioBody(type: StudioType, room: number): Size {
 
 /**
  * The desktop's opening, and the Readme's place whenever it opens: the studio's Readme alone, centred across the room left of the icons
- * (`iconColumns` of them: the columns their default layout takes, two where the desktop's rows don't hold all seven), as tall as the
+ * (`iconColumns` of them: the columns their default layout takes, two where the desktop's rows don't hold all eight), as tall as the
  * desktop less a margin above and below (the same margin, 8px on the smallest desktop and up to 96px on a tall one), so the rest of the
  * Readme shows under its lead and scrolls. Its large type where that room has the width for the lead's lines whole and the desktop the
  * height for the lead and the band under it; the compact type otherwise, its lines wrapped where even that is too wide.

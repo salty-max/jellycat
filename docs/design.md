@@ -81,6 +81,9 @@ changes this file in the same pull request.
   the same way (ink with paper counters), and turns with the bar's titles when its menu is open; it is never redrawn.
 - They are SVG components (`app/os/icons/`), one square path per pixel, never scaled to a fraction, and hidden from screen readers:
   the label next to an icon names it.
+- Sectors' icon is a disk's surface as a grid of sectors, four across and three down: written ones solid, free ones hollow (the mockup's
+  icon sheet, `mockups/phase-3.html`). Its large grid has a two-cell gap in the middle of the row, where the mockup's has one,
+  so the art stands centred on its 24 cells as the others do (an even width can't centre on 24 cells with an odd one); its small one is the mockup's.
 - All four project folders (web, addons, engines, tools) use the folder icon.
 - The Control Panel's icon is the one icon with no label beside it: in the phone's header it is a 44px button named Control Panel
   (`aria-label`), the 32px icon centred in it, and inverse video (its inside turned with it) while pressed and while its sheet is open.
@@ -116,7 +119,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     | Another folder with items (Jelly HD, Projects) | File, View, Special, Window | File: Open, Close Window. View: by Icon, by Name |
     | The empty Trash | File, Special, Window | File: Close Window |
     | A text window (the studio's Readme, a project's Readme, the legal notice) and Contact, the Lab, the Terminal | File, Edit, Special, Window | File: Close Window. Edit: Copy, Select All |
-    | Any other window (Info, Screenshots, Control Panel) | File, Special, Window | File: Close Window |
+    | Any other window (Info, Screenshots, Control Panel, Sectors) | File, Special, Window | File: Close Window |
 
     The cat menu, in every case: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`,
     `Mentions légales`: its window, see Mentions légales) and Control Panel. Special, in every case: the three phosphors, CRT effects
@@ -143,9 +146,10 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   stands on the foot of a box as tall as the tallest (51px), so the labels line up across a row; its label is 8px under it, on 30px
   lines, and 23px clear of the icon under it. A label sits on a patch of the tube's black and never wraps: a nine-letter one
   (`Corbeille`, `Lisez-moi`) is 109px, 9px clear of the cell's sides. Six rows fit a 1280x720 screen's desktop, seven a 1440x900 one,
-  four the smallest (768x520).
-  - The default layout is a desktop's: down the rightmost column from the top (Jelly HD, Projects, Readme, Terminal, Lab, Contact),
-    then down the next column to the left where the rows don't hold them all, and Trash apart in the rightmost column's bottom cell.
+  eight a desktop 896px tall (a 1280x942 screen), four the smallest (768x520).
+  - The default layout is a desktop's: down the rightmost column from the top (Jelly HD, Projects, Readme, Terminal, Lab, Contact,
+    Sectors), then down the next column to the left where the rows don't hold them all (two columns up to a desktop 895px tall, one
+    from 896px), and Trash apart in the rightmost column's bottom cell.
     Windows keep clear of the rightmost column's 128px (zoom, cascade); the Readme the desktop opens with keeps clear of every column
     the default layout takes.
   - A press and a move of 4px or more drags an icon, with a mouse or a finger (the icons take `touch-action: none`): a copy of it
@@ -156,13 +160,15 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     over taken ones, and stop at the grid's edge; that move doesn't look at the windows, so it can take an icon under one, as a
     window can be moved over one.
   - The layout is saved with the settings (`icons`: each icon's cell), the whole of it at each move, and drawn again on the next
-    visit. A desktop too small for one of its cells shows the default layout instead and keeps the saved one for a larger window;
+    visit. A desktop too small for one of its cells shows the default layout instead and keeps the saved one for a larger window; a save from
+    before an icon was added (Sectors, the eighth) keeps every cell it has, and the new icon takes its default cell, or the free cell
+    nearest it when a visitor's icon stands there (the same rule as a drop), so no visitor's layout jumps the day an icon arrives;
     View's Clean Up (on the desktop) forgets it. The icons are placed by their cell in CSS (`right`, `top`) and the grid's size is read
     before the first paint, so nothing moves once they show.
 - The desktop starts with the studio's Readme alone (`opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`), on a
   first load, on Restart and when a window first crosses into the desktop's size; Projects and the Terminal open from their icons.
   It stands centred across the room left of the icons (every column their default layout takes: two on a desktop whose rows don't
-  hold all seven, as at 1280x800), as tall as the desktop less the same margin above and below (8px on the smallest desktop, about
+  hold all eight, as at 1280x800, 1280x900 and 1440x900), as tall as the desktop less the same margin above and below (8px on the smallest desktop, about
   53px at 1280x800, 96px at most), as wide as the longest line of either language's lead (the French's 55 characters), in its large
   type where that room has the width for those lines and the desktop the height for the lead and the band under it, its compact type
   otherwise (a tablet held upright, 1024x768, 768x520), wrapped at the spaces where even that is too wide (768x520). It opens silent
@@ -537,6 +543,40 @@ a chunk of the desktop's loaded when the window first opens; the module it runs,
   output pane scrolls, where the mockup clips its overflow; before the programs arrive the picker and the info line say `-` and the
   editor is empty and read-only.
 
+## Sectors
+
+A puzzle on a disk's surface (`mockups/phase-3.html`, `#g-sectors`; the decisions are in `docs/phase-3.md`). A desktop window only: it has
+no address and no phone version. Its code is `app/os/game/`, a chunk of the desktop's loaded when the window opens; the engine is
+`app/game/` (a Gero program, `sectors.gr`, on gero.wasm and a small device), which loads then too. Nothing is stored: the window
+remembers its disk while it is open, and a page load starts at disk 1.
+
+- The icon is the sector grid (see Icons), in the icon column after Contact, and `Sectors` (`Secteurs`) in Jelly HD is an Application.
+  One window, titled `Sectors`, its body 504x588 (520 wide outside, like the mockup's, and 642 tall: the mockup draws a screen of
+  nine rows and no status, the window holds the device's whole 40 by 14 screen and the status line under it); opening it again brings
+  it to the front and the focus to its screen. It is any other window in the menu map: File's Close Window, Special, Window.
+- The info line holds the disk and the count, `Disk 3 of 12` and `13 of 35 written` (`Disque 3 sur 12`, `13 écrits sur 35`), `-` on both
+  sides until the program has run. The screen is the tube's black in a 2px frame of ink (the Terminal's body), 16px in on each side: 40
+  characters of the 28px type across and 14 rows of 28px down (the mockup's rows are 32px: they would not fit a 1280x720 desktop with
+  the status and the buttons), each row an element of DOM text, drawn again only when it changed, inverse video as the shell draws it
+  (the stroke), the dim tone for a bad sector, both together a block of the dim tone. The program centres the disk on it: the mockup's
+  "disk 3" is an 8x5 at the left; ours is 6x4 (its 8x5 is closer to disk 7). The screen is `aria-hidden` inside a group named `Screen`
+  (`Écran`), which is a tab stop with the dashed ring and the window's focus when it opens.
+- The status under it is a polite `status` two lines tall (a French line of four directions wraps): after each move `Row 1, column 5.
+  Free: right, down.` (`Ligne 1, colonne 5. Libres : droite, bas.`, rows and columns from 1), `Free: none.` (`Libres : aucune.`) when stuck,
+  `Disk written.` (`Disque écrit.`) when the disk is done, and the same after a picker's or Start over's load; nothing on open. A
+  move that says what the last did is said again (the text is set anew each turn). A game that could not load says `could not load
+  the game` (`impossible de charger le jeu`); one that stopped says why, plainly (`build failed`, `faulted at $0123`, `the program ended`,
+  `the program did not answer`, `gero.wasm stopped`), and Start over opens it again.
+- The row: the picker (a button with `Disk 3` and the pixel arrow, 150px wide at least, disabled until the program has run), which
+  opens a menu drawn as the menu bar's drops (the 12 disks, the open one marked with the 6px square; ↑ ↓ Enter Esc) and sends the
+  program's load command; Undo; and Start over, the default button, which loads the open disk again. A button pressed with the pointer
+  hands the keys back to the screen, as does a disk picked from the menu.
+- Keys, on the screen: the arrows move, Backspace undoes, Enter and Space act (on a written disk Enter opens the next, and after
+  disk 12 disk 1: the user's answer). A press with the pointer or a finger (pointer events: the desktop on a tablet is touch) on a
+  character sends its column and row, and the program does the hit test. Tab leaves the screen, Esc closes the window (a menu's Esc
+  closes the menu only), and the focus goes back to what opened it.
+- The cues (see Sound) play after the key or press that made them and never on open; the audio is made by a click or a key like any.
+
 ## Link previews
 
 What a chat or a feed shows when the site's address is shared: one image a page, 1200x630 (the size Open Graph and X's
@@ -675,8 +715,8 @@ The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decision
 
 ## Keyboard and motion
 
-- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal and the Lab included (the Lab's
-  picker, Enter and Ctrl+Enter run), and on the
+- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal, the Lab and Sectors included (the Lab's
+  picker, Enter and Ctrl+Enter run; Sectors' screen is played with the arrows, Backspace and Enter), and on the
   phone a project, the viewer and the sheet do too, Esc closing a dialog (`e2e/keyboard.spec.ts`).
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow

@@ -12,6 +12,7 @@ import { bootText } from "../app/os/boot/text";
 import { contactText } from "../app/os/contact/text";
 import { controlsText } from "../app/os/controls/text";
 import { desktopText } from "../app/os/desktop/text";
+import { gameText } from "../app/os/game/text";
 import { labText } from "../app/os/lab/text";
 import { phoneText, studioLead } from "../app/os/phone/text";
 import { screenText } from "../app/os/screen-text";
@@ -29,7 +30,7 @@ export const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
 export const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
 
 /** Every dictionary: e2e/i18n-sweep.spec.ts holds this list to every `text.ts` and `*-text.ts` in app/. */
-export const DICTIONARIES = { commonText, shellText, bootText, contactText, controlsText, desktopText, labText, phoneText, screenText, shellUiText, viewerText } as unknown as Record<
+export const DICTIONARIES = { commonText, shellText, bootText, contactText, controlsText, desktopText, gameText, labText, phoneText, screenText, shellUiText, viewerText } as unknown as Record<
   string,
   Record<Locale, Record<string, Message>>
 >;

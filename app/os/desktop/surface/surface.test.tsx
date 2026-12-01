@@ -101,7 +101,7 @@ describe("on the icon grid", () => {
     }
   }
 
-  test("lays the icons out down the right edge, Contact at the next column's top and Trash at the foot", () => {
+  test("lays the icons out down the right edge, Contact and Sectors at the next column's top and Trash at the foot", () => {
     render(<DesktopSurface onOpen={() => {}} />);
     expect(at("Jelly HD")).toEqual({ right: "0px", top: "0px" });
     expect(at("Lab")).toEqual({ right: "0px", top: "448px" });
@@ -137,9 +137,9 @@ describe("on the icon grid", () => {
 
   test("a drop on a taken cell goes to the nearest free one", () => {
     render(<DesktopSurface onOpen={() => {}} />);
-    // Lab (row 4) let go on Jelly HD (row 0): Contact holds the cell beside it, so the one under Contact.
+    // Lab (row 4) let go on Jelly HD (row 0): Contact and Sectors hold the cells beside it, so the next free one across.
     act(() => drag("Lab", 0, -448));
-    expect(at("Lab")).toEqual({ right: "128px", top: "112px" });
+    expect(at("Lab")).toEqual({ right: "256px", top: "0px" });
     expect(at("Jelly HD")).toEqual({ right: "0px", top: "0px" });
   });
 

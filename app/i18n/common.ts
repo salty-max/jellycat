@@ -47,6 +47,7 @@ export const commonText = texts(
     readme: "Readme",
     lab: "Lab",
     contact: "Contact",
+    sectors: "Sectors",
     /** A folder's count, on the desktop and on the phone: `4 items`, or `1 item`. */
     items: (count: number) => `${count} item${count === 1 ? "" : "s"}`,
     /** A window's close box, the phone's viewer and sheet. */
@@ -77,6 +78,7 @@ export const commonText = texts(
     readme: "Lisez-moi",
     lab: "Labo",
     contact: "Contact",
+    sectors: "Secteurs",
     // French counts 0 and 1 as singular.
     items: (count) => `${count} élément${count > 1 ? "s" : ""}`,
     close: "Fermer",

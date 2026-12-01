@@ -13,6 +13,7 @@ export const ids = {
   info: (slug: string) => `info:${slug}`,
   legal: "legal",
   readme: (slug: string) => `readme:${slug}`,
+  sectors: "sectors",
   viewer: (slug: string) => `viewer:${slug}`,
 };
 
@@ -60,6 +61,9 @@ export function openLab(request?: { program: string; run: boolean }) {
   return open({ app: "lab", size: framed(780, 600) });
 }
 
+/** The Sectors window: the game. One window, opened again it comes to the front. */
+export const openSectors = () => open({ id: ids.sectors, app: "sectors", size: framed(504, 588) });
+
 /** The Contact window: the form. `/contact` opens it too (page-windows.ts). */
 export const openContact = () => open({ id: ids.contact, app: "contact", size: framed(540, 440) });
 
@@ -77,6 +81,7 @@ export function openTarget(target: Target, openProject: (slug: string) => void) 
   else if (target.app === "terminal") openTerminal();
   else if (target.app === "lab") openLab();
   else if (target.app === "contact") openContact();
+  else if (target.app === "sectors") openSectors();
   else if (target.app === "legal") openLegal();
   else openControlPanel();
 }
@@ -89,5 +94,6 @@ export const ICON_TARGETS: Record<string, Target> = {
   terminal: { type: "app", app: "terminal" },
   lab: { type: "app", app: "lab" },
   contact: { type: "app", app: "contact" },
+  sectors: { type: "app", app: "sectors" },
   trash: { type: "folder", id: "trash" },
 };

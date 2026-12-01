@@ -35,6 +35,8 @@ export function windowTitle({ app, props, title }: Named, locale: Locale): strin
       return t.lab;
     case "contact":
       return t.contact;
+    case "sectors":
+      return t.sectors;
     case "panel":
       return t.controlPanel;
     case "legal":

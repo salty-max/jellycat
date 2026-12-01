@@ -59,7 +59,7 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
 
   // The folders: the disk, each of Projects' folders, the Trash, and Projects by name.
   await open(icon("Jelly HD"), "Jelly HD");
-  await expect(window(page, "Jelly HD").getByRole("option")).toHaveCount(7);
+  await expect(window(page, "Jelly HD").getByRole("option")).toHaveCount(8);
   await open(icon(t.projects), t.projects);
   for (const folder of FOLDERS) await open(window(page, t.projects).getByRole("option", { name: folderName(folder, locale), exact: true }), folderName(folder, locale));
   await open(icon(t.trash), t.trash);

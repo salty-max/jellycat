@@ -56,6 +56,22 @@ test("the desktop with the Lab's window open, and its picker", async ({ page, is
   await expectNoViolations(page);
 });
 
+test("the desktop with Sectors open: a move made, a disk written, and its picker", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Sectors is a desktop window");
+  await page.goto("/");
+  await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+  await page.getByRole("option", { name: "Sectors" }).dblclick();
+  const sectors = page.getByRole("dialog", { name: "Sectors" });
+  await expect(sectors.locator(".app-info")).toContainText("Disk 1 of 12");
+  await expectNoViolations(page);
+  await page.keyboard.press("ArrowDown");
+  await expect(sectors.getByRole("status")).toHaveText("Row 2, column 1. Free: down, right.");
+  await expectNoViolations(page);
+  await sectors.getByRole("button", { name: "Disk 1" }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(12);
+  await expectNoViolations(page);
+});
+
 for (const [name, open] of [
   ["the viewer", (page: Page) => page.getByRole("region", { name: /Screenshots/ }).getByRole("button").first().tap()],
   ["the Control Panel's sheet", (page: Page) => page.getByRole("button", { name: "Control Panel" }).tap()],

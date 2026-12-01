@@ -383,6 +383,29 @@ test.describe("the desktop", () => {
     `);
   });
 
+  test("Sectors' window", async ({ page }) => {
+    await open(page, "/", "desktop");
+    await page.getByRole("option", { name: "Sectors" }).dblclick();
+    const sectors = page.getByRole("dialog", { name: "Sectors" });
+    await expect(sectors.locator(".app-info")).toContainText("Disk 1 of 12");
+    await page.keyboard.press("ArrowDown");
+    await expect(sectors.getByRole("status")).toHaveText("Row 2, column 1. Free: down, right.");
+    // The screen's characters are hidden: the group is named, and the status says what they show.
+    await expect(sectors).toMatchAriaSnapshot(`
+      - dialog "Sectors":
+        - 'group "Sectors: arrows move, Shift and arrows resize"':
+          - button "Collapse"
+          - button "Zoom"
+          - button "Close"
+        - text: Disk 1 of 12 2 of 19 written
+        - group "Screen"
+        - status: "Row 2, column 1. Free: down, right."
+        - button "Disk 1"
+        - button "Undo"
+        - button "Start over"
+    `);
+  });
+
   test("a project's Info window", async ({ page }) => {
     await open(page, "/projects/hundo", "desktop");
     await expect(page.getByRole("dialog", { name: "Hundo Info" })).toMatchAriaSnapshot(`

@@ -262,7 +262,7 @@ for (const { width, height, rows, folder } of [
     await boot(page);
     const desk = (await page.locator(".window-layer").boundingBox())!;
     const items = page.locator(".desk-icon");
-    await expect(items).toHaveCount(7);
+    await expect(items).toHaveCount(8);
     const cells = new Set<string>();
     for (const item of await items.all()) {
       const box = (await item.boundingBox())!;
@@ -280,7 +280,7 @@ for (const { width, height, rows, folder } of [
       expect(label.x).toBeGreaterThanOrEqual(box.x);
       expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width);
     }
-    expect(cells.size).toBe(7);
+    expect(cells.size).toBe(8);
     const trash = (await page.getByRole("option", { name: "Trash" }).boundingBox())!;
     expect(trash.x + trash.width).toBe(desk.x + desk.width);
     expect(trash.y).toBe(desk.y + (rows - 1) * 112);

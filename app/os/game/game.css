@@ -1,0 +1,88 @@
+/* Sectors' window, from mockups/phase-3.html (#g-sectors: .scr, .status, .row, .pick; here every class is prefixed `game-`), on the
+   window's paper (docs/design.md Desktop, Sectors). The buttons and the info line are the apps' (app/os/desktop/apps/apps.css), the
+   menu the menu bar's. The screen is the tube's black in a 2px frame of ink, as the Terminal's body. */
+
+.game {
+  position: relative;
+  outline: none;
+}
+.game-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 10px 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 40 characters of VT323's 28px (11.2px each) across, 14 rows of 28px down (the mockup's 32px would not fit a 1280x720 desktop with
+   the status and the buttons), in the tube's colours. */
+.game-screen {
+  flex: none;
+  box-sizing: border-box;
+  padding: 6px 16px;
+  background: var(--phosphor-bg);
+  color: var(--phosphor-fg);
+  border: 2px solid var(--ink);
+  text-shadow: 0 0 2px var(--phosphor-dim);
+  font-size: 28px;
+  line-height: 28px;
+  white-space: pre;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+  touch-action: manipulation;
+  outline: none;
+}
+:root[data-glow="false"] .game-screen {
+  text-shadow: none;
+}
+.game-screen:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+.game-row {
+  height: 28px;
+}
+/* Inverse video is the stroke, the dim tone a bad sector; both together, the dim tone's block. */
+.game-inv {
+  background: var(--phosphor-fg);
+  color: var(--phosphor-bg);
+  text-shadow: none;
+}
+.game-dim {
+  color: var(--phosphor-dim);
+}
+.game-inv.game-dim {
+  background: var(--phosphor-dim);
+  color: var(--phosphor-bg);
+}
+
+/* Two lines kept for it, so a longer French status (`Ligne 3, colonne 2. Libres : haut, bas, gauche, droite.`) never moves the buttons. */
+.game-status {
+  flex: none;
+  height: 64px;
+  margin-top: 8px;
+  padding: 0 4px;
+  overflow: hidden;
+}
+.game-row-buttons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 4px 4px;
+}
+.game-gap {
+  flex: 1;
+}
+.game-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 150px;
+}
+.game-menu {
+  max-height: none;
+}

@@ -184,8 +184,20 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(contact).toHaveCount(0);
 
-    // The Control Panel: the arrows pick a phosphor.
+    // Sectors: the screen has the focus, the arrows play, Esc closes and the focus goes back to Jelly HD's item.
     await tabTo(page, hd.getByRole("option", { name: "Contact" }));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const sectors = win(page, "Sectors");
+    await expect(sectors.getByRole("group", { name: "Screen" })).toBeFocused();
+    await expect(sectors.locator(".app-info")).toContainText("Disk 1 of 12");
+    await page.keyboard.press("ArrowDown");
+    await expect(sectors.getByRole("status")).toHaveText("Row 2, column 1. Free: down, right.");
+    await page.keyboard.press("Escape");
+    await expect(sectors).toHaveCount(0);
+
+    // The Control Panel: the arrows pick a phosphor.
+    await tabTo(page, hd.getByRole("option", { name: "Sectors" }));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     const panel = win(page, "Control Panel");
@@ -210,10 +222,12 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(hd).toHaveCount(0);
 
-    // The Trash, at the foot of the right column: End reaches the last icon a reader meets (Contact, alone in the second column at
-    // 1280x720), ↑ the Trash.
+    // The Trash, at the foot of the right column: End reaches the last icon a reader meets (Sectors, under Contact in the second
+    // column at 1280x720), ↑ twice the Trash (Contact, then the Trash above it in reading order).
     await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
     await page.keyboard.press("End");
+    await expect(page.getByRole("option", { name: "Sectors" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("option", { name: "Contact" })).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("option", { name: "Trash" })).toBeFocused();
