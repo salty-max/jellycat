@@ -30,7 +30,41 @@ const played = () => audio.played.map((note) => note.freq);
 
 let audio: ReturnType<typeof installFakeAudio>;
 beforeEach(() => void (audio = installFakeAudio()));
-afterEach(() => audio.restore());
+// The sound chunk's fetches settle before the next test: with sound on by default, a test that draws the hook starts one and doesn't wait
+// for it, and one still in flight would land in the next test's module mock, which a count of the chunk's fetches would take for its own
+// (the first-commit test below saw it once, in a full check under load).
+afterEach(async () => {
+  await vi.dynamicImportSettled();
+  audio.restore();
+});
+
+/** Counts the sound chunk's fetches from here on, with every fetch already in flight settled first, so none of them is counted. */
+async function countChunkFetches() {
+  await vi.dynamicImportSettled();
+  vi.resetModules();
+  let fetched = 0;
+  vi.doMock("./synth", async (importOriginal) => {
+    fetched++;
+    return importOriginal();
+  });
+  return { fetched: () => fetched, done: () => vi.doUnmock("./synth") };
+}
+
+describe("a count of the sound chunk's fetches", () => {
+  // First in the file, so the fetch the hook begins is the chunk's first, and still in flight when the count starts.
+  test("starts once the fetches in flight have settled: one begun just before is not counted", async () => {
+    const { settings, Gesture } = await fresh();
+    settings.useSettings.setState({ sound: true });
+    render(<Gesture />);
+    const chunk = await countChunkFetches();
+    // The next import resolves the queued mock: a fetch still in flight would meet it from here, the likely way the first-commit
+    // test once counted 1. Then every fetch is waited for, so one that met the mock has been counted before the count is read.
+    await import("../../core/settings");
+    await vi.dynamicImportSettled();
+    chunk.done();
+    expect(chunk.fetched()).toBe(0);
+  });
+});
 
 describe("a page that never gets a click or a key", () => {
   test("makes no audio context at load, with sound on (the default) or saved off", async () => {
@@ -71,12 +105,7 @@ describe("with sound off", () => {
 
 describe("with sound saved off, though on by default", () => {
   test("the page's first commit fetches no sound chunk: the settings are read before the sound hook looks at them", async () => {
-    vi.resetModules();
-    let fetched = 0;
-    vi.doMock("./synth", async (importOriginal) => {
-      fetched++;
-      return importOriginal();
-    });
+    const chunk = await countChunkFetches();
     const settings = await import("../../core/settings");
     const sound = await import("./sound");
     localStorage.setItem(settings.SETTINGS_KEY, JSON.stringify({ state: { sound: false }, version: 2 }));
@@ -91,9 +120,9 @@ describe("with sound saved off, though on by default", () => {
     expect(settings.useSettings.getState().sound).toBe(false);
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
     await settle();
-    expect(fetched).toBe(0);
+    chunk.done();
+    expect(chunk.fetched()).toBe(0);
     expect(audio.contexts).toHaveLength(0);
-    vi.doUnmock("./synth");
     localStorage.clear();
   });
 
