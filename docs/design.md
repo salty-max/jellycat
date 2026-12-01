@@ -616,7 +616,8 @@ are `app/core/legal.ts`'s, from one set of facts:
   phone, the RNE and SIREN, the VAT number if any): the page then names the publication director and gives the host's phone, `-`
   as Vercel publishes none.
 - The personal data: the privacy notice from `app/core/privacy.ts` (the English approved, its French translated from the same
-  constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone.
+  constants), which names the controller by name alone, and one line on the browser storage, which names the settings alone (where
+  the visitor puts the desktop's icons among them, as the user approved on 1 Dec 2026).
 - One notice per language, from the same facts (`legalNotice(locale)`): `Mentions légales` in French, `Legal notice` in English, each
   with its own words alone; a page shows its language's, and nothing on it has a `lang` of its own. The page's name is the page's
   language's everywhere it shows (the cat menu's item, Jelly HD's item, the window's title, the phone's footer link and `h1`, the

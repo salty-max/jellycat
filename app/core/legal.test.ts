@@ -13,10 +13,11 @@ const outline = (notice: LegalNotice) => notice.sections.map((section) => [secti
 /** The French notice and the English one these facts make. */
 const both = (facts: LegalFacts) => [legalNotice("fr", facts), legalNotice("en", facts)].map(outline);
 
-// The user's approved words, 30 Nov 2026 (docs/i18n-plan.md, 5): the settings, and the language's cookie.
-const STORAGE_FR = `Ce site garde dans votre navigateur les réglages que vous choisissez${NBSP}: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang${NBSP}; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.`;
+// The user's approved words (docs/i18n-plan.md, 5): the settings and the language's cookie, 30 Nov 2026; the desktop's icons added as
+// approved 1 Dec 2026.
+const STORAGE_FR = `Ce site garde dans votre navigateur les réglages que vous choisissez${NBSP}: phosphore, effets, motif du bureau, son et emplacement des icônes du bureau. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang${NBSP}; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.`;
 const STORAGE_EN =
-  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
+  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern, sound and where you put the desktop's icons. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
 
 /** The day the EI is registered: the shape the facts take then, with made-up values. */
 const ei: BusinessFacts = { publisher: { kind: "ei", name: "A Name" }, register: { kind: "rne" }, address: "1 rue X", phone: "00", siren: "123", vat: null };

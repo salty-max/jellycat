@@ -348,6 +348,15 @@ before `:` and `;` in the French):
 It says what is kept, where, for how long and why, and that this one leaves the device (it goes to the host with each request,
 which the settings never do). No line on the English notice says the French is authoritative: the law asks for none.
 
+Since 1 Dec 2026 the settings also hold where the visitor put the desktop's icons, and the first sentence names them, as the user
+approved that day ("Approve as written (Recommended)"); the cookie's sentences are unchanged:
+
+> Ce site garde dans votre navigateur les réglages que vous choisissez : phosphore, effets, motif du bureau, son et emplacement des
+> icônes du bureau. Ils ne quittent pas votre appareil.
+>
+> This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern, sound and where you put the desktop's
+> icons. They don't leave your device.
+
 ## 6. Formats
 
 - **Clocks:** `HH:MM`, 24-hour, as now in both languages.

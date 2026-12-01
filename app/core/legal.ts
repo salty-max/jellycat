@@ -81,12 +81,12 @@ const PRIVATE_EN =
 /**
  * The browser storage the site uses: the visitor's own settings (app/core/settings.ts), which stay on the device, and the language they
  * choose (app/i18n/locale.ts), a cookie sent with each request so the edge answers in it. The CNIL exempts both from consent. The user's
- * words, approved 30 Nov 2026 (docs/i18n-plan.md, 5).
+ * words, approved 30 Nov 2026, the desktop's icons added as approved 1 Dec 2026 (docs/i18n-plan.md, 5, has both).
  */
 const STORAGE_FR =
-  "Ce site garde dans votre navigateur les réglages que vous choisissez\u00a0: phosphore, effets, motif du bureau et son. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang\u00a0; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.";
+  "Ce site garde dans votre navigateur les réglages que vous choisissez\u00a0: phosphore, effets, motif du bureau, son et emplacement des icônes du bureau. Ils ne quittent pas votre appareil. La langue que vous choisissez est gardée un an dans un cookie, jc-lang\u00a0; votre navigateur l'envoie avec chaque requête pour que le site vous réponde dans cette langue. Sans ce cookie, le site suit la langue de votre navigateur.";
 const STORAGE_EN =
-  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern and sound. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
+  "This site keeps the settings you choose in your browser: phosphor, effects, desktop pattern, sound and where you put the desktop's icons. They don't leave your device. The language you choose is kept for a year in a cookie, jc-lang; your browser sends it with each request so the site answers in that language. Without it, the site follows your browser's language.";
 
 function french(facts: LegalFacts): LegalNotice {
   const host: TextFile = [[HOST.name], [`${HOST.street}, États-Unis`]];
