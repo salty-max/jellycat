@@ -27,7 +27,7 @@ export type OpenOptions = {
   props?: Record<string, unknown>;
   /** Placed in the middle instead of cascaded, for a window that stands in for a dialog. */
   center?: boolean;
-  /** Placed here instead (the opening composition's places). */
+  /** Placed here instead (where the studio's Readme opens: geometry.ts `opening`). */
   at?: { x: number; y: number };
 };
 
@@ -40,13 +40,19 @@ type WindowsState = {
   opened: number;
   /** The last window opened again while already open: it takes the focus in (the window's own effect watches this). */
   entered: { id: string; n: number } | null;
+  /**
+   * The desktop itself is in front: its icons or its bare surface were clicked or took the focus since a window last did. No window
+   * is active then (none shows its stripes), and the menu bar shows the desktop's menus. A window that opens, or is clicked or focused,
+   * takes the front back.
+   */
+  onDesk: boolean;
 };
 
 type Actions = {
   setDesk: (desk: Size) => void;
+  /** The desktop came in front (a click or the focus on its icons or its bare surface). */
+  toDesk: () => void;
   open: (options: OpenOptions) => string;
-  /** Opens several windows in one change, back to front (the opening composition): the store's `opened` goes from 0 to their number at once. */
-  openMany: (options: readonly OpenOptions[]) => void;
   focus: (id: string) => void;
   close: (id: string) => void;
   toggleCollapse: (id: string) => void;
@@ -71,13 +77,13 @@ const DEFAULT_DESK: Size = { w: 652, h: 456 };
 
 // A window added to the stack, in front: where `at` says, in the middle for a dialog, or at the next free cascade step. It is no larger
 // than the desktop less an 8px margin all round (nor smaller than the minimum), so a small desktop still shows all of a window it opens.
-function added(state: Pick<WindowsState, "windows" | "order" | "opened"> & { desk?: Size }, options: OpenOptions, desk: Size = state.desk ?? DEFAULT_DESK) {
+function added(state: Pick<WindowsState, "windows" | "order" | "opened" | "onDesk"> & { desk?: Size }, options: OpenOptions, desk: Size = state.desk ?? DEFAULT_DESK) {
   const { id, app, title, props = {}, center = false, at } = options;
   const size = clampSize(Math.min(options.size.w, desk.w - 16), Math.min(options.size.h, desk.h - 16));
   const windowId = id ?? app;
   const place = at ?? (center ? centered(size, desk) : freeSlot({ windows: state.windows, desk }, size));
   const window: WindowState = { id: windowId, app, ...(title === undefined ? {} : { title }), props, ...place, ...size, collapsed: false, restore: null, seq: state.opened };
-  return { windows: { ...state.windows, [windowId]: window }, order: [...state.order, windowId], opened: state.opened + 1 };
+  return { windows: { ...state.windows, [windowId]: window }, order: [...state.order, windowId], opened: state.opened + 1, onDesk: false };
 }
 
 export const useWindows = create<WindowsState & Actions>()((set, get) => {
@@ -93,6 +99,7 @@ export const useWindows = create<WindowsState & Actions>()((set, get) => {
     windows: {},
     opened: 0,
     entered: null,
+    onDesk: false,
 
     // A smaller desktop pulls the windows back in, so none is left with its title bar out of reach.
     setDesk: (desk) =>
@@ -108,6 +115,8 @@ export const useWindows = create<WindowsState & Actions>()((set, get) => {
         return { desk, windows };
       }),
 
+    toDesk: () => set((state) => (state.onDesk ? state : { onDesk: true })),
+
     open: (options) => {
       const windowId = options.id ?? options.app;
       if (get().windows[windowId]) {
@@ -119,13 +128,11 @@ export const useWindows = create<WindowsState & Actions>()((set, get) => {
       return windowId;
     },
 
-    openMany: (list) =>
-      set((state) => list.reduce<Pick<WindowsState, "windows" | "order" | "opened">>((next, options) => (next.windows[options.id ?? options.app] ? next : added(next, options, state.desk)), state)),
-
     focus: (id) =>
       set((state) => {
-        if (!state.windows[id] || state.order[state.order.length - 1] === id) return state;
-        return { order: [...state.order.filter((other) => other !== id), id] };
+        if (!state.windows[id]) return state;
+        if (state.order[state.order.length - 1] === id) return state.onDesk ? { onDesk: false } : state;
+        return { order: [...state.order.filter((other) => other !== id), id], onDesk: false };
       }),
 
     // The window behind comes to the front.
@@ -154,5 +161,8 @@ export const useWindows = create<WindowsState & Actions>()((set, get) => {
   };
 });
 
-/** The id of the window in front, or null. */
+/** The id of the window on top of the stack, or null. */
 export const selectActive = (state: WindowsState) => state.order[state.order.length - 1] ?? null;
+
+/** The id of the window in front, or null when the desktop is (its icons or its surface were clicked last, or no window is open). */
+export const selectFront = (state: WindowsState) => (state.onDesk ? null : selectActive(state));

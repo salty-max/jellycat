@@ -17,13 +17,14 @@ export const desktopText = texts(
     open: "Open",
     getInfo: "Get Info",
     closeWindow: "Close Window",
-    undo: "Undo",
-    cut: "Cut",
+    /** Edit's two items, in a window with text to copy. */
     copy: "Copy",
-    paste: "Paste",
-    /** The View menu's two views. */
+    selectAll: "Select All",
+    /** The View menu's two views, in a folder window. */
     byIcon: "by Icon",
     byName: "by Name",
+    /** The View menu on the desktop: the icons back on their default layout. */
+    cleanUp: "Clean Up",
     greenPhosphor: "Green phosphor",
     amberPhosphor: "Amber phosphor",
     whitePhosphor: "White phosphor",
@@ -32,8 +33,6 @@ export const desktopText = texts(
     ditherPattern: "Dither pattern",
     restart: "Restart",
     shutDown: "Shut Down...",
-    /** The Window menu with no window open. */
-    noWindows: "No windows",
     /** Shut Down...'s question and its button. */
     shutDownQuestion: (os: string) => `Shut down ${os}?`,
     shutDownButton: "Shut Down",
@@ -72,12 +71,11 @@ export const desktopText = texts(
     open: "Ouvrir",
     getInfo: "Lire les infos",
     closeWindow: "Fermer la fenêtre",
-    undo: "Annuler",
-    cut: "Couper",
     copy: "Copier",
-    paste: "Coller",
+    selectAll: "Tout sélectionner",
     byIcon: "par icône",
     byName: "par nom",
+    cleanUp: "Ranger",
     greenPhosphor: "Phosphore vert",
     amberPhosphor: "Phosphore ambre",
     whitePhosphor: "Phosphore blanc",
@@ -85,7 +83,6 @@ export const desktopText = texts(
     ditherPattern: "Motif tramé",
     restart: "Redémarrer",
     shutDown: "Éteindre...",
-    noWindows: "Aucune fenêtre",
     shutDownQuestion: (os) => `Éteindre ${os}\u00a0?`,
     shutDownButton: "Éteindre",
     cancel: "Annuler",

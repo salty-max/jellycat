@@ -160,8 +160,12 @@ test.describe("the desktop", () => {
     const hd = page.getByRole("dialog", { name: "Jelly HD" });
     await hd.getByRole("option", { name: "Control Panel" }).press("Enter");
     await hd.getByRole("option", { name: "Terminal" }).press("Enter");
+    // Jelly HD brought in front by the Window menu, then View, a folder's menu, sets it by name.
+    await page.getByRole("menubar").getByRole("menuitem", { name: "Window", exact: true }).press("Enter");
+    await page.getByRole("menuitemradio", { name: "Jelly HD" }).press("Enter");
     await page.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).press("Enter");
     await page.getByRole("menuitemradio", { name: "by Name" }).press("Enter");
+    await expect(hd.getByText("by name")).toBeVisible();
     await expectEveryStopShown(page, 20);
   });
 

@@ -42,11 +42,9 @@ describe("the desktop's windows", () => {
     expect(cues()).toEqual(["open", "close"]);
   });
 
-  it("the desktop's opening composition, three windows in one change, is silent", () => {
-    act(() =>
-      useWindows.getState().openMany(["readme", "terminal", "projects"].map((id) => ({ id, app: "note", title: id, size: { w: 200, h: 100 } }))),
-    );
-    expect(Object.keys(useWindows.getState().windows)).toHaveLength(3);
+  it("the desktop's own start, the Readme opening from no window opened yet, is silent", () => {
+    act(() => void useWindows.getState().open({ id: "readme", app: "note", title: "readme", size: { w: 200, h: 100 } }));
+    expect(Object.keys(useWindows.getState().windows)).toHaveLength(1);
     expect(cues()).toEqual([]);
     open("a");
     expect(cues()).toEqual(["open"]);
@@ -144,13 +142,14 @@ describe("the menus", () => {
     render(<Bar />);
     await user.click(screen.getByRole("menuitem", { name: "Special" }));
     const item = await screen.findByRole("menuitemcheckbox", { name: "Sound" });
-    expect(item).not.toBeChecked();
+    // On by default.
+    expect(item).toBeChecked();
     await user.click(item);
-    expect(useSettings.getState().sound).toBe(true);
-    await user.click(screen.getByRole("menuitem", { name: "Special" }));
-    expect(await screen.findByRole("menuitemcheckbox", { name: "Sound" })).toBeChecked();
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Sound" }));
     expect(useSettings.getState().sound).toBe(false);
+    await user.click(screen.getByRole("menuitem", { name: "Special" }));
+    expect(await screen.findByRole("menuitemcheckbox", { name: "Sound" })).not.toBeChecked();
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Sound" }));
+    expect(useSettings.getState().sound).toBe(true);
   });
 });
 

@@ -29,63 +29,35 @@
   padding: 0;
 }
 
-/* The icon column: each icon over its label, a patch of the tube's black behind the label; selected, the icon inverted and the label
-   in inverse video. */
+/* The icons, each in a cell of the icon grid (surface/icon-grid.ts, 128x112 from the desktop's top-right corner; the surface sets each
+   one's right and top): the icon at 3x standing on the foot of a box as tall as the tallest (51px), so the labels line up across a row,
+   and its label 8px under it on a patch of the tube's black; selected, the icon inverted and the label in inverse video. The grid takes
+   no clicks of its own, so a click between the icons reaches the bare desktop. */
 .desk-icons {
   position: absolute;
-  top: 14px;
-  bottom: 12px;
-  right: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-/* A tall screen spaces them as the mockup does at its 992px, 24px apart. */
-@media (min-height: 900px) {
-  .desk-icons {
-    gap: 24px;
-  }
-}
-/* A short desktop (520px, the smallest) brings the icons closer, so Trash still stands clear at the foot. */
-@media (max-height: 700px) {
-  .desk-icons {
-    top: 4px;
-    bottom: 2px;
-    gap: 2px;
-  }
-  .desk-icon {
-    gap: 2px;
-  }
-  .desk-icon > span {
-    line-height: 28px;
-  }
+  inset: 0;
+  pointer-events: none;
 }
 .desk-icon {
-  width: 104px;
+  position: absolute;
+  box-sizing: border-box;
+  width: 128px;
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   outline: none;
-}
-.desk-icon[data-trash] {
-  margin-top: auto;
-}
-/* The large icons at 3x (72px across) on a screen 730px tall or more, where the desktop under the menu bar is 684px and the seven need
-   672px, and at 2x (48px) below that: the width set here, the height following the icon's view box, so a cell stays two whole pixels. */
-@media (max-height: 729px) {
-  .desk-icon > svg {
-    width: 48px;
-    height: auto;
-  }
+  pointer-events: auto;
+  /* A finger's drag moves the icon, not the page. */
+  touch-action: none;
 }
 .desk-icon > span {
   padding: 0 4px;
   line-height: 30px;
   text-align: center;
   background: var(--phosphor-bg);
-  /* A label never wraps: a nine-letter one (Corbeille, Lisez-moi) is a little wider than the icon's 104px, within the column's 120px. */
+  /* A label never wraps: a nine-letter one (Corbeille, Lisez-moi) is 109px, 9px clear of the cell's sides. */
   white-space: nowrap;
 }
 .desk-icon[data-selected="true"] > span {
@@ -95,7 +67,12 @@
 }
 .desk-icon:focus-visible {
   outline: 1px dashed var(--phosphor-fg);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+/* A dragged icon's copy follows the pointer over the windows; the icon stays in its cell until it is let go. */
+.desk-icon-ghost {
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* The tube's layer over the desktop: the scanlines a quarter as dark as the boot's and the phone's, a faint grain on the paper rather

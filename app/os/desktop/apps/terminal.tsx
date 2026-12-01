@@ -15,10 +15,9 @@ import "./apps.css";
 /**
  * The Terminal: the shell in a window. `open` opens the project's Info window, and `less` (or `more`) on a project's README opens its
  * Readme window, on `~/README` the studio's Readme window; any other file is printed, as `more` prints a file that fits. `view` on a project opens its Screenshots window. `gero` opens the Lab, `gero run <program>` opens it on that program and runs it. `browse` is full screen inside the window.
- * Opened, or opened again, it puts the focus at its prompt; the desktop's opening composition opens it with `focusOnOpen` false, so
- * Projects keeps the focus (and a tablet's keyboard doesn't come up).
+ * Opened, or opened again, it puts the focus at its prompt.
  */
-export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string; focusOnOpen?: boolean }) {
+export function TerminalApp({ windowId }: { windowId: string }) {
   const { openProject } = useDesktop();
   // The line names the window it opened as its title bar does, in the page's language.
   const t = useText(shellUiText);
@@ -53,7 +52,7 @@ export function TerminalApp({ windowId, focusOnOpen = true }: { windowId: string
   const onLabPrograms = useCallback(async () => (await loadSamples()).map((program) => program.name), []);
   return (
     <div ref={pane} className="app-pane">
-      <Shell onOpenProject={openProject} onPage={onPage} onView={onView} onOpenLab={onOpenLab} onLabPrograms={onLabPrograms} fullScreen={fullScreenViews} autoFocus={focusOnOpen} />
+      <Shell onOpenProject={openProject} onPage={onPage} onView={onView} onOpenLab={onOpenLab} onLabPrograms={onLabPrograms} fullScreen={fullScreenViews} autoFocus />
     </div>
   );
 }

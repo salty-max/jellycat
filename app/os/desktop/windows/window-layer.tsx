@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { playCue, recentGesture } from "../../sound/sound";
 import { REGISTRY, type AppComponent } from "../registry";
-import { selectActive, useWindows } from "./store";
+import { selectFront, useWindows } from "./store";
 import { Window } from "./window";
 import "./windows.css";
 
@@ -11,7 +11,8 @@ export function WindowLayer({ registry = REGISTRY }: { registry?: Record<string,
   const layer = useRef<HTMLDivElement>(null);
   const order = useWindows((state) => state.order);
   const windows = useWindows((state) => state.windows);
-  const active = useWindows(selectActive);
+  // The window in front shows its stripes; none does while the desktop itself is in front.
+  const active = useWindows(selectFront);
 
   useEffect(() => {
     const element = layer.current;
@@ -29,7 +30,7 @@ export function WindowLayer({ registry = REGISTRY }: { registry?: Record<string,
   // The windows' clicks: a high one when a window opens, a lower one when one closes. It lives here, in the desktop's chunk, so the
   // window store never reaches a phone; with sound off, or before the first click or key, `playCue` does nothing. Left silent:
   // - Restart and Shut Down clearing the store (`opened` goes back to 0, which a close never does): they have their own tone;
-  // - the windows the desktop opens by itself when it starts (its opening composition, all in one change from `opened` 0);
+  // - the window the desktop opens by itself when it starts (the studio's Readme, the first from `opened` 0);
   // - any change with no click or key a moment before it (the browser's Back between two projects).
   // One click that replaces a project's Info window with another's usually clicks twice, as two windows change (the second only if
   // the route's code and data came within the half second).

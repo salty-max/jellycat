@@ -10,7 +10,8 @@ import { windowTitle } from "../apps/titles";
 import { controlsText } from "../../controls/text";
 import { setSound } from "../../sound/sound";
 import { desktopText } from "../text";
-import { selectActive, useWindows } from "../windows/store";
+import { selectFront, useWindows } from "../windows/store";
+import { canCopy, copySelection, EDIT_APPS, selectAll, selectedText } from "./edit";
 import { useSelection, type Selected } from "./selection";
 
 /** One line of a drop-down. A dim item is `disabled`; a checked one is a check or a radio. */
@@ -31,27 +32,69 @@ export type MenuDef = { id: string; label: string; entries: readonly Entry[] };
 const PHOSPHOR_LABELS = { green: "greenPhosphor", amber: "amberPhosphor", white: "whitePhosphor" } as const satisfies Record<Phosphor, string>;
 const SEPARATOR: Entry = { type: "separator" };
 
-/** What the selected icon or item opens, or null when nothing is selected (or its window is gone). */
-export function selectedTarget(selected: Selected | null, windows: ReturnType<typeof useWindows.getState>["windows"]): Target | null {
-  if (!selected) return null;
+/** The menus between the cat and the language, in the bar's order; which of them show depends on what is in front (`menuIds`). */
+export const MENU_IDS = ["file", "edit", "view", "special", "window"] as const;
+export type MenuId = (typeof MENU_IDS)[number];
+
+/**
+ * What is in front, as the menus need it: "desktop" (its icons or its surface were clicked last, or no window is open), a folder
+ * window as `folder:<id>`, or another window's app. A string, so the bar redraws when it changes and not when a window moves.
+ */
+export function selectFrontKind(state: ReturnType<typeof useWindows.getState>): string {
+  const id = selectFront(state);
+  const win = id ? state.windows[id] : undefined;
+  if (!win) return "desktop";
+  return win.app === "folder" ? `folder:${String(win.props.folder)}` : win.app;
+}
+
+const folderOf = (kind: string) => (kind.startsWith("folder:") ? (kind.slice("folder:".length) as FolderId) : null);
+// Folders' contents are the same in either language: the English names are read only to count and sort them out.
+const holds = (folder: FolderId) => folderItems(folder, "en");
+
+/**
+ * The menus the bar shows for what is in front, each only where something in it can act (docs/design.md Desktop has the map): File
+ * always; Edit for a window with text to copy; View for the desktop (Clean Up) and a folder with something in it; Special always;
+ * Window while a window is open.
+ */
+export function menuIds(kind: string, windowCount: number): MenuId[] {
+  const folder = folderOf(kind);
+  return MENU_IDS.filter((id) => {
+    if (id === "edit") return EDIT_APPS.has(kind);
+    if (id === "view") return kind === "desktop" || (folder !== null && holds(folder).length > 0);
+    if (id === "window") return windowCount > 0;
+    return true;
+  });
+}
+
+/** The menus the bar shows now. */
+export function useMenuIds(): MenuId[] {
+  const kind = useWindows(selectFrontKind);
+  const count = useWindows((state) => Object.keys(state.windows).length);
+  return menuIds(kind, count);
+}
+
+/** What the selected icon or item in front opens, or null when nothing is selected there (or its window is gone). */
+export function selectedTarget(selected: Selected | null, windows: ReturnType<typeof useWindows.getState>["windows"], front: string | null): Target | null {
+  if (!selected || selected.owner !== (front ?? "desktop")) return null;
   if (selected.owner === "desktop") return ICON_TARGETS[selected.key] ?? null;
   const win = windows[selected.owner];
   if (!win || win.app !== "folder") return null;
-  // An item's target is the same in either language: the English names are read only to find it by its key.
-  return folderItems(win.props.folder as FolderId, "en").find((item) => item.key === selected.key)?.target ?? null;
+  return holds(win.props.folder as FolderId).find((item) => item.key === selected.key)?.target ?? null;
 }
 
-export type Host = { about: () => void; restart: () => void; shutDown: () => void };
+/** What the menus ask the bar to do: About and Shut Down open their dialogs, Restart restarts, `later` runs once the menu has closed. */
+export type Host = { about: () => void; restart: () => void; shutDown: () => void; later: (run: () => void) => void };
 
-/** The menus as data, read from the stores they act on. */
-export function useMenus({ about, restart, shutDown }: Host): {
+/** The menus as data, read from the stores they act on, for what is in front. */
+export function useMenus({ about, restart, shutDown, later }: Host): {
   cat: MenuDef;
   menus: MenuDef[];
 } {
   const { openProject } = useDesktop();
   const selected = useSelection((state) => state.selected);
   const windows = useWindows((state) => state.windows);
-  const active = useWindows(selectActive);
+  const front = useWindows(selectFront);
+  const kind = useWindows(selectFrontKind);
   const views = useFolderViews((state) => state.views);
   const setView = useFolderViews((state) => state.setView);
   const settings = useSettings();
@@ -59,9 +102,8 @@ export function useMenus({ about, restart, shutDown }: Host): {
   const t = desktopText[locale];
   const common = commonText[locale];
 
-  const target = selectedTarget(selected, windows);
-  const front = active ? windows[active] : undefined;
-  const folderFront = front?.app === "folder" ? front : undefined;
+  const target = selectedTarget(selected, windows, front);
+  const folder = folderOf(kind);
   const effects = settings.scanlines || settings.glow || settings.flicker;
 
   const cat: MenuDef = {
@@ -75,61 +117,64 @@ export function useMenus({ about, restart, shutDown }: Host): {
     ],
   };
 
+  // File: Open where something can be selected (the desktop's icons, a folder's items), Get Info where a folder holds projects, and
+  // Close Window in every window.
+  const openItem: Entry = { type: "item", label: t.open, disabled: !target, onSelect: () => target && openTarget(target, openProject) };
+  const closeItem: Entry = { type: "item", label: t.closeWindow, onSelect: () => front && useWindows.getState().close(front) };
   const file: MenuDef = {
     id: "file",
     label: t.file,
-    entries: [
-      {
-        type: "item",
-        label: t.open,
-        disabled: !target,
-        onSelect: () => target && openTarget(target, openProject),
-      },
-      {
-        type: "item",
-        label: t.getInfo,
-        disabled: target?.type !== "project",
-        onSelect: () => target?.type === "project" && openProject(target.slug),
-      },
-      SEPARATOR,
-      {
-        type: "item",
-        label: t.closeWindow,
-        disabled: !active,
-        onSelect: () => active && useWindows.getState().close(active),
-      },
-    ],
+    entries: !front
+      ? [openItem]
+      : folder
+        ? [
+            ...(holds(folder).length > 0 ? [openItem] : []),
+            ...(holds(folder).some((item) => item.target.type === "project")
+              ? [
+                  {
+                    type: "item",
+                    label: t.getInfo,
+                    disabled: target?.type !== "project",
+                    onSelect: () => target?.type === "project" && openProject(target.slug),
+                  } satisfies Entry,
+                ]
+              : []),
+            ...(holds(folder).length > 0 ? [SEPARATOR] : []),
+            closeItem,
+          ]
+        : [closeItem],
   };
 
+  // Edit: Copy what is selected in the window, Select All its text. Read when the menu opens: the press on the bar leaves the selection.
   const edit: MenuDef = {
     id: "edit",
     label: t.edit,
-    entries: [
-      { type: "item", label: t.undo, disabled: true, onSelect: () => {} },
-      SEPARATOR,
-      { type: "item", label: t.cut, disabled: true, onSelect: () => {} },
-      { type: "item", label: t.copy, disabled: true, onSelect: () => {} },
-      { type: "item", label: t.paste, disabled: true, onSelect: () => {} },
-    ],
+    entries: front
+      ? [
+          { type: "item", label: t.copy, disabled: !canCopy() || selectedText(front) === "", onSelect: () => copySelection(front) },
+          { type: "item", label: t.selectAll, onSelect: () => later(() => selectAll(front)) },
+        ]
+      : [],
   };
 
   const view: MenuDef = {
     id: "view",
     label: t.view,
-    entries: [
-      {
-        type: "radio",
-        value: folderFront ? (views[folderFront.id] ?? "icon") : "",
-        disabled: !folderFront,
-        options: [
-          { value: "icon", label: t.byIcon },
-          { value: "name", label: t.byName },
-        ],
-        onChange: (value) => folderFront && setView(folderFront.id, value as FolderView),
-      },
-    ],
+    entries: front
+      ? [
+          {
+            type: "radio",
+            value: views[front] ?? "icon",
+            options: [
+              { value: "icon", label: t.byIcon },
+              { value: "name", label: t.byName },
+            ],
+            onChange: (value) => setView(front, value as FolderView),
+          },
+        ]
+      : // The desktop's: the icons back on their default layout, and the saved one forgotten. Dim while there is none.
+        [{ type: "item", label: t.cleanUp, disabled: settings.icons === null, onSelect: () => settings.set("icons", null) }],
   };
-
   const special: MenuDef = {
     id: "special",
     label: t.special,
@@ -169,27 +214,19 @@ export function useMenus({ about, restart, shutDown }: Host): {
     ],
   };
 
+  // Window: the open windows in the order they opened, the one in front checked (none while the desktop is).
   const open = Object.values(windows).sort((a, b) => a.seq - b.seq);
   const windowMenu: MenuDef = {
     id: "window",
     label: t.window,
-    entries: open.length
-      ? [
-          {
-            type: "radio",
-            value: active ?? "",
-            options: open.map((win) => ({ value: win.id, label: windowTitle(win, locale) })),
-            onChange: (id) => useWindows.getState().focus(id),
-          },
-        ]
-      : [
-          {
-            type: "item",
-            label: t.noWindows,
-            disabled: true,
-            onSelect: () => {},
-          },
-        ],
+    entries: [
+      {
+        type: "radio",
+        value: front ?? "",
+        options: open.map((win) => ({ value: win.id, label: windowTitle(win, locale) })),
+        onChange: (id) => useWindows.getState().focus(id),
+      },
+    ],
   };
 
   // The language menu, at the bar's right: the two languages, each named in its own words. Picking one is the switch.
@@ -206,5 +243,6 @@ export function useMenus({ about, restart, shutDown }: Host): {
     ],
   };
 
-  return { cat, menus: [file, edit, view, special, windowMenu, language] };
+  const all: Record<MenuId, MenuDef> = { file, edit, view, special, window: windowMenu };
+  return { cat, menus: [...menuIds(kind, open.length).map((id) => all[id]), language] };
 }

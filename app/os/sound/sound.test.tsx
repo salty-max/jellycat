@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CUES, CUE_NAMES, type Cue } from "./cues";
@@ -32,12 +33,13 @@ beforeEach(() => void (audio = installFakeAudio()));
 afterEach(() => audio.restore());
 
 describe("a page that never gets a click or a key", () => {
-  test("makes no audio context at load, with sound off or saved on", async () => {
+  test("makes no audio context at load, with sound on (the default) or saved off", async () => {
     const { settings, Gesture } = await fresh();
+    expect(settings.useSettings.getState().sound).toBe(true);
     const view = render(<Gesture />);
     await settle();
     expect(audio.contexts).toHaveLength(0);
-    act(() => settings.useSettings.setState({ sound: true }));
+    act(() => settings.useSettings.setState({ sound: false }));
     await settle();
     expect(audio.contexts).toHaveLength(0);
     view.unmount();
@@ -56,13 +58,51 @@ describe("a page that never gets a click or a key", () => {
 
 describe("with sound off", () => {
   test("nothing is made and nothing plays, whatever is asked", async () => {
-    const { sound, Gesture } = await fresh();
+    const { settings, sound, Gesture } = await fresh();
+    settings.useSettings.setState({ sound: false });
     render(<Gesture />);
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
     for (const cue of CUE_NAMES) sound.playCue(cue);
     await settle();
     expect(audio.contexts).toHaveLength(0);
     expect(audio.played).toHaveLength(0);
+  });
+});
+
+describe("with sound saved off, though on by default", () => {
+  test("the page's first commit fetches no sound chunk: the settings are read before the sound hook looks at them", async () => {
+    vi.resetModules();
+    let fetched = 0;
+    vi.doMock("./synth", async (importOriginal) => {
+      fetched++;
+      return importOriginal();
+    });
+    const settings = await import("../../core/settings");
+    const sound = await import("./sound");
+    localStorage.setItem(settings.SETTINGS_KEY, JSON.stringify({ state: { sound: false }, version: 2 }));
+    // The root's order: the settings read, then the sound hook.
+    function Root() {
+      settings.useSettingsSync();
+      sound.useSoundGesture();
+      return null;
+    }
+    render(<Root />);
+    await settle();
+    expect(settings.useSettings.getState().sound).toBe(false);
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+    await settle();
+    expect(fetched).toBe(0);
+    expect(audio.contexts).toHaveLength(0);
+    vi.doUnmock("./synth");
+    localStorage.clear();
+  });
+
+  // The test above holds only while the root reads the settings before the sound hook runs its effect: the order is checked in the
+  // source, as settings.test.ts checks the root's <html>.
+  test("the root calls useSettingsSync before useSoundGesture", () => {
+    const root = readFileSync("app/root.tsx", "utf8");
+    expect(root.indexOf("useSettingsSync();")).toBeGreaterThan(-1);
+    expect(root.indexOf("useSettingsSync();")).toBeLessThan(root.indexOf("useSoundGesture();"));
   });
 });
 

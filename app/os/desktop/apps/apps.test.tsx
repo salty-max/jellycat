@@ -32,22 +32,28 @@ const contactPage: OsPage = { page: "contact", params: {}, data: undefined };
 const legalPage: OsPage = { page: "legal", params: {}, data: undefined };
 // The open windows' titles, as the English page draws them (apps/titles.ts).
 const titles = () => Object.values(useWindows.getState().windows).map((window) => windowTitle(window, "en"));
+/** Projects, opened from its icon (the desktop starts with the Readme alone). */
+async function openProjects(name = "Projects") {
+  await userEvent.dblClick(screen.getByRole("option", { name }));
+  return win(name);
+}
 
 describe("the desktop's first windows", () => {
-  it("opens the mockup's composition: the Readme, the Terminal, then Projects in front, which has the focus", async () => {
+  it("opens the studio's Readme alone, the focus on its window and not on its text, so no ring shows before the visitor does anything", async () => {
     render(<Desktop />);
-    const projects = await win("Projects");
-    expect(titles()).toEqual(["Readme", "Terminal", "Projects"]);
-    expect(useWindows.getState().order.at(-1)).toBe("folder:projects");
-    expect(within(await win("Readme")).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
-    // The Terminal is open but leaves the focus to Projects' first folder (its prompt doesn't take it).
-    await waitFor(() => expect(within(projects).getByRole("option", { name: "Web" })).toHaveFocus());
-    expect(within(await win("Terminal")).getByLabelText("Terminal input")).not.toHaveFocus();
+    const readme = await win("Readme");
+    expect(titles()).toEqual(["Readme"]);
+    expect(within(readme).getByRole("link", { name: "max@jellycat.fr" })).toBeInTheDocument();
+    await waitFor(() => expect(readme).toHaveFocus());
+    // Opened again from its icon, its text takes the focus.
+    await userEvent.dblClick(screen.getByRole("option", { name: "Readme" }));
+    await waitFor(() => expect(readme.querySelector(".app-doc")).toHaveFocus());
+    expect(titles()).toEqual(["Readme"]);
   });
 
-  it("opens Projects, with its four folders read from the file system", async () => {
+  it("opens Projects from its icon, with its four folders read from the file system", async () => {
     render(<Desktop />);
-    const projects = await win("Projects");
+    const projects = await openProjects();
     expect(within(projects).getByText("4 items")).toBeInTheDocument();
     expect(within(projects).getByText("by icon")).toBeInTheDocument();
     for (const name of ["Web", "Addons", "Engines", "Tools"]) expect(within(projects).getByRole("option", { name })).toBeInTheDocument();
@@ -85,7 +91,7 @@ describe("folder windows", () => {
   it("a folder opens the folder it names, and a project opens its Info window", async () => {
     const opened: string[] = [];
     render(<Desktop onOpenPage={(path) => opened.push(path)} />);
-    await userEvent.dblClick(await screen.findByRole("option", { name: "Web" }));
+    await userEvent.dblClick(within(await openProjects()).getByRole("option", { name: "Web" }));
     const web = await win("Web");
     expect(within(web).getByRole("option", { name: /Hundo/ })).toBeInTheDocument();
     await userEvent.dblClick(within(web).getByRole("option", { name: /Hundo/ }));
@@ -104,7 +110,7 @@ describe("folder windows", () => {
 
   it("shows its items by name when its view says so", async () => {
     render(<Desktop />);
-    const projects = await win("Projects");
+    const projects = await openProjects();
     act(() => useFolderViews.getState().setView(ids.folder("projects"), "name"));
     expect(within(projects).getByText("by name")).toBeInTheDocument();
     expect(within(projects).getAllByRole("option").map((option) => option.textContent)).toEqual(["AddonsFolder", "EnginesFolder", "ToolsFolder", "WebFolder"]);
@@ -112,7 +118,7 @@ describe("folder windows", () => {
 
   it("takes the focus to its first item when it opens, so the arrows and Enter work at once", async () => {
     render(<Desktop />);
-    const projects = await win("Projects");
+    const projects = await openProjects();
     await waitFor(() => expect(within(projects).getByRole("option", { name: "Web" })).toHaveFocus());
     await userEvent.keyboard("{Enter}");
     const web = await win("Web");
@@ -121,7 +127,7 @@ describe("folder windows", () => {
 
   it("moves between items with the arrows and opens with Enter", async () => {
     render(<Desktop />);
-    const projects = await win("Projects");
+    const projects = await openProjects();
     within(projects).getByRole("option", { name: "Web" }).focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(within(projects).getByRole("option", { name: "Addons" })).toHaveFocus();
@@ -215,16 +221,16 @@ describe("the Control Panel", () => {
     expect(useSettings.getState().flicker).toBe(true);
   });
 
-  it("has a Sound row with one checkbox, off, that the settings store keeps", async () => {
+  it("has a Sound row with one checkbox, on by default, that the settings store keeps", async () => {
     render(<Desktop />);
     act(() => void useWindows.getState().open({ app: "panel", title: "Control Panel", size: { w: 400, h: 196 } }));
     const panel = await win("Control Panel");
     expect(within(panel).getByRole("group", { name: "Sound" })).toBeInTheDocument();
     const on = within(panel).getByRole("checkbox", { name: "On" });
-    expect(on).not.toBeChecked();
-    await userEvent.click(on);
-    expect(useSettings.getState().sound).toBe(true);
     expect(on).toBeChecked();
+    await userEvent.click(on);
+    expect(useSettings.getState().sound).toBe(false);
+    expect(on).not.toBeChecked();
   });
 
   it("opens from Jelly HD", async () => {
@@ -293,12 +299,12 @@ describe("the Terminal", () => {
 });
 
 describe("the address", () => {
-  it("opens the Info window over Projects for a deep link", async () => {
+  it("opens the Info window over the Readme for a deep link", async () => {
     render(<Desktop route={projectPage("hundo")} />);
-    expect(await win("Projects")).toBeInTheDocument();
+    expect(await win("Readme")).toBeInTheDocument();
     const info = await win("Hundo Info");
     expect(info).toHaveAttribute("data-active");
-    expect(info.style.zIndex > (await win("Projects")).style.zIndex).toBe(true);
+    expect(info.style.zIndex > (await win("Readme")).style.zIndex).toBe(true);
   });
 
   it("closes the Info window when the address goes back to the desktop, and opens it again going forward", async () => {
@@ -306,7 +312,7 @@ describe("the address", () => {
     await win("Hundo Info");
     rerender(<Desktop />);
     await waitFor(() => expect(titles()).not.toContain("Hundo Info"));
-    expect(titles()).toContain("Projects");
+    expect(titles()).toContain("Readme");
     rerender(<Desktop route={projectPage("hundo")} />);
     expect(await win("Hundo Info")).toBeInTheDocument();
   });
@@ -321,7 +327,7 @@ describe("the address", () => {
   it("takes the address back when the window an open is waiting on is closed before the address arrives", async () => {
     const closed: string[] = [];
     render(<Desktop onOpenPage={() => {}} onClosePage={(id) => closed.push(id)} />);
-    await userEvent.dblClick(await screen.findByRole("option", { name: "Web" }));
+    await userEvent.dblClick(within(await openProjects()).getByRole("option", { name: "Web" }));
     await userEvent.dblClick(within(await win("Web")).getByRole("option", { name: /Hundo/ }));
     await userEvent.click(within(await win("Hundo Info")).getByRole("button", { name: "Close" }));
     expect(closed).toEqual([ids.info("hundo")]);
@@ -349,7 +355,7 @@ describe("the address", () => {
     await win("Farseer Info");
     rerender(<Desktop />);
     await waitFor(() => expect(titles()).not.toContain("Farseer Info"));
-    expect(titles()).toEqual(expect.arrayContaining(["Projects", "Terminal"]));
+    expect(titles()).toEqual(expect.arrayContaining(["Readme", "Terminal"]));
   });
 
   it("does not tell it of a window the address no longer names", async () => {
@@ -393,10 +399,10 @@ describe("the Contact window", () => {
     expect(titles().filter((title) => title === "Contact")).toHaveLength(1);
   });
 
-  it("opens over Projects for the /contact address, and tells the host when it is closed", async () => {
+  it("opens over the Readme for the /contact address, and tells the host when it is closed", async () => {
     const closed: string[] = [];
     render(<Desktop route={contactPage} onClosePage={(id) => closed.push(id)} />);
-    expect(await win("Projects")).toBeInTheDocument();
+    expect(await win("Readme")).toBeInTheDocument();
     const contact = await win("Contact");
     expect(contact).toHaveAttribute("data-active");
     await userEvent.click(within(contact).getByRole("button", { name: "Close" }));
@@ -437,10 +443,10 @@ describe("the legal notice's window", () => {
     expect(opened).toEqual([]);
   });
 
-  it("opens over Projects for the /legal-notice address, and tells the host when it is closed", async () => {
+  it("opens over the Readme for the /legal-notice address, and tells the host when it is closed", async () => {
     const closed: string[] = [];
     render(<Desktop route={legalPage} onClosePage={(id) => closed.push(id)} />);
-    expect(await win("Projects")).toBeInTheDocument();
+    expect(await win("Readme")).toBeInTheDocument();
     const legal = await win("Legal notice");
     expect(legal).toHaveAttribute("data-active");
     await userEvent.click(within(legal).getByRole("button", { name: "Close" }));
@@ -459,7 +465,8 @@ describe("the desktop in French", () => {
     render(<InLanguage locale="fr" />);
     expect(screen.getByRole("listbox", { name: "Bureau" })).toBeInTheDocument();
     expect(screen.getAllByRole("option", { name: /./ }).slice(0, 7).map((icon) => icon.textContent)).toEqual(["Jelly HD", "Projets", "Lisez-moi", "Terminal", "Labo", "Contact", "Corbeille"]);
-    const projects = await win("Projets");
+    expect(await win("Lisez-moi")).toBeInTheDocument();
+    const projects = await openProjects("Projets");
     expect(within(projects).getByText("4 éléments")).toBeInTheDocument();
     expect(within(projects).getByText("par icône")).toBeInTheDocument();
     expect(within(projects).getAllByRole("option").map((option) => option.textContent)).toEqual(["Web", "Addons", "Moteurs", "Outils"]);
@@ -491,7 +498,7 @@ describe("the desktop in French", () => {
     expect(within(info).getByText("Application web")).toBeInTheDocument();
     expect(within(info).getByRole("button", { name: "Ouvrir le Lisez-moi" })).toBeInTheDocument();
     expect(within(info).getByRole("button", { name: "Fermer" })).toBeInTheDocument();
-    expect(await win("Projets")).toBeInTheDocument();
+    expect(await win("Lisez-moi")).toBeInTheDocument();
     rerender(<InLanguage locale="en" route={projectPage("hundo")} />);
     expect(await win("Hundo Info")).toBeInTheDocument();
   });

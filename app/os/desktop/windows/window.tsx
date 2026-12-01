@@ -114,6 +114,7 @@ export function Window({ window: win, active, layer, children }: WindowProps) {
       aria-labelledby={titleId}
       tabIndex={-1}
       className="window"
+      data-window={id}
       data-app={win.app}
       data-active={active || undefined}
       data-collapsed={win.collapsed || undefined}

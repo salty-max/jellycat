@@ -57,8 +57,9 @@ The mockups that settled the look are in [`mockups/`](../mockups) (`pnpm` isn't 
   page, 3.6 s from a Restart, any key or click skips, none under reduced motion, none on phones. The first paint is the dark tube (the
   boot screen's text is in the page, visually hidden), Lighthouse's CLS is held at 0 in CI and the observed LCP (3.3 s) under 4.5 s in e2e. [boot-plan.md](boot-plan.md) has the
   decisions; [design.md](design.md) the rules (Boot).
-- **Sound**: generated in the browser (oscillators, no audio files), a few system sounds, off by default, and no `AudioContext`
-  before a click or a key.
+- **Sound**: generated in the browser (oscillators, no audio files), a few system sounds, and no `AudioContext` before a click or a
+  key. Off by default at first; on by default since 1 Dec 2026, at the user's word ("sound should be enabled by default"), a saved
+  choice still winning.
 - **Languages**: English and French, the user's words of 30 Nov 2026 ("Do a proper full translation using i18n"). One address per
   page, served in the visitor's language at Vercel's edge (the `jc-lang` cookie, else the browser's first language, else English), each
   page in one language from top to bottom, a switch in the menu bar, the Control Panel, the phone's header and sheet and the shell.
@@ -95,7 +96,7 @@ fast-forward.
 - `gero` in the Terminal: it opens the Lab, and `gero run <program>` runs one there.
 - A contact form that relays to an inbox, with a privacy notice; nothing is stored on the site.
 - Link preview images.
-- Sound, generated in the browser, off by default.
+- Sound, generated in the browser, off by default (on by default since 1 Dec 2026).
 
 ### i18n: the site in French
 

@@ -68,10 +68,10 @@ for (const locale of ["fr", "en"] as const) {
       await expect(viewer.getByRole("img", { name: hundo.screenshots[1]!.alt, exact: true })).toBeVisible();
       await look();
 
-      // browse's card, in a zoomed Terminal (the opening composition's is too short for browse's panes), reached as
-      // e2e/i18n-shell.spec.ts reaches it.
+      // browse's card, in a zoomed Terminal opened from its icon, reached as e2e/i18n-shell.spec.ts reaches it.
       await page.goto("/");
       const ui = shellUiText[locale];
+      await page.getByRole("option", { name: d.terminal, exact: true }).dblclick();
       const terminal = window(page, d.terminal);
       const input = terminal.getByLabel(ui.input, { exact: true });
       await terminal.getByRole("button", { name: d.zoom, exact: true }).click();
@@ -93,6 +93,7 @@ for (const locale of ["fr", "en"] as const) {
 
       // The Terminal's card, and the Info window it opens.
       await page.goto("/");
+      await page.getByRole("option", { name: d.terminal, exact: true }).dblclick();
       await input.fill("open wow-locker");
       await input.press("Enter");
       await expect(window(page, d.terminal).getByText(wowLocker.description, { exact: true })).toBeVisible();

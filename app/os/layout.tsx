@@ -25,7 +25,7 @@ type DesktopComponent = ComponentType<DesktopProps>;
 // screen whose desktop chunk failed falls back to the phone's page with nothing hiding it. Above the breakpoint the wrapper is one
 // screen tall from the first paint (the class takes over once hydrated), so nothing shifts when the desktop replaces the boot
 // screen; below it the page is as tall as its content. Wherever the phone's page shows, the page's own background is the tube's,
-// not the black around the desktop's rounded screen, so iOS's overscroll and the end of a short page stay in the phosphor.
+// not the body's black, so iOS's overscroll and the end of a short page stay in the phosphor.
 const LAYOUT_CSS = `[data-layout="unknown"] [data-os="tube"]{display:none}body:has([data-layout="phone"]){background:var(--phosphor-bg)}@media not all and ${DESKTOP_QUERY}{body:has([data-layout="unknown"]){background:var(--phosphor-bg)}}@media ${DESKTOP_QUERY}{[data-layout="unknown"]{height:100dvh}[data-layout="unknown"] [data-os="phone"]{display:none}[data-layout="unknown"] [data-os="tube"]{display:block}}`;
 
 /**

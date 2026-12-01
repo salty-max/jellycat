@@ -86,6 +86,7 @@ test.describe("the desktop's switch", () => {
   test("the menu bar's language menu redraws the desktop in French, its windows still open, and the next load stays French", async ({ page, context }) => {
     await page.goto("/");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
+    await page.getByRole("option", { name: "Projects", exact: true }).dblclick();
     await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
     await page.getByRole("menuitem", { name: "Language: EN" }).click();
     await page.getByRole("menuitemradio", { name: "Français" }).click();
@@ -117,6 +118,7 @@ test.describe("the desktop's switch", () => {
   test("the Terminal's lang prints the language and switches it", async ({ page, context }) => {
     await page.goto("/");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
+    await page.getByRole("option", { name: "Terminal", exact: true }).dblclick();
     const terminal = page.getByRole("dialog", { name: "Terminal" });
     const input = terminal.getByLabel("Terminal input");
     await input.fill("lang");

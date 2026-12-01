@@ -133,12 +133,12 @@ test("the notice is the approved text, with the honeypot out of sight", async ({
 test.describe("the desktop's window", () => {
   test.skip(({ isMobile }) => isMobile, "the desktop is for computers");
 
-  test("opens over Projects at /contact, and closing it goes back to /", async ({ page }) => {
+  test("opens over the Readme at /contact, and closing it goes back to /", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
     const contact = page.getByRole("dialog", { name: "Contact" });
     await expect(contact).toBeVisible();
-    await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Readme" })).toBeVisible();
     await expect(contact.getByText("To", { exact: true })).toBeVisible();
     await expect(contact.getByText("max@jellycat.fr", { exact: true }).first()).toBeVisible();
     await expect(contact.getByLabel("Name")).toBeFocused();

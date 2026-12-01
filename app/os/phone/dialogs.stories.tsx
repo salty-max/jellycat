@@ -117,8 +117,8 @@ export const Sheet: Story = {
     await userEvent.click(within(sheet).getByRole("checkbox", { name: c.flicker }));
     await expect(within(sheet).getByRole("checkbox", { name: c.flicker })).toBeChecked();
     await expect(within(sheet).queryByText(desktopText[storyLocale(globals)].ditherPattern)).not.toBeInTheDocument();
-    // The Sound row under Effects, off (switching it on makes an audio context: the unit and e2e tests cover that).
-    await expect(within(within(sheet).getByRole("group", { name: c.sound })).getByRole("checkbox", { name: c.on })).not.toBeChecked();
+    // The Sound row under Effects, on by default (no audio context until a click: the unit and e2e tests cover that).
+    await expect(within(within(sheet).getByRole("group", { name: c.sound })).getByRole("checkbox", { name: c.on })).toBeChecked();
     // Put the store back: Storybook's UI doesn't reset it between stories.
     await userEvent.click(within(sheet).getByRole("radio", { name: c.green }));
     await userEvent.click(within(sheet).getByRole("checkbox", { name: c.flicker }));

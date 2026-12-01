@@ -1,8 +1,9 @@
 import { Menu } from "@base-ui/react/menu";
 import { Menubar } from "@base-ui/react/menubar";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../../icons/icon";
 import { closeAllWindows } from "./actions";
+import { trackFocus } from "./edit";
 import "./menubar.css";
 import { AboutDialog, ShutDownDialog } from "./system-dialogs";
 import { OS_NAME } from "../../../core/site";
@@ -11,9 +12,7 @@ import { useLocale } from "../../../i18n/locale";
 import { useText } from "../../../i18n/text";
 import { playCue } from "../../sound/sound";
 import { desktopText } from "../text";
-import { useMenus, type Entry, type Host } from "./use-menus";
-
-const MENU_IDS = ["file", "edit", "view", "special", "window"] as const;
+import { useMenuIds, useMenus, type Entry, type Host } from "./use-menus";
 
 function Items({ entries }: { entries: readonly Entry[] }) {
   return entries.map((entry, index) => {
@@ -101,22 +100,30 @@ export type SystemMenusProps = {
   onShutDown?: () => void;
 };
 
-/** The menu bar's menus (cat, File, Edit, View, Special, Window, and the language at the right) and the dialogs they open (About, Shut Down). */
+/**
+ * The menu bar's menus and the dialogs they open (About, Shut Down): the cat menu, then the menus of what is in front (File, and Edit,
+ * View, Special and Window where they can act: `menuIds`), and the language at the right.
+ */
 export function SystemMenus({ container, dialogContainer, onRestart, onShutDown }: SystemMenusProps) {
   const code = useLocale().toUpperCase();
   const t = useText(commonText);
   const words = useText(desktopText);
+  const ids = useMenuIds();
   const [dialog, setDialog] = useState<"about" | "shutdown" | null>(null);
-  // A dialog opens once the menu that picked it has closed: closing hands the focus back to the menu's trigger, and doing that after the
-  // dialog took it would leave Enter with nothing to press.
-  const pending = useRef<"about" | "shutdown" | null>(null);
+  // Where the focus was in each window, for Edit's Select All.
+  useEffect(() => trackFocus(), []);
+  // What an item asks to happen once its menu has closed: closing hands the focus back to the menu's trigger, and doing that after a
+  // dialog or a field took it would leave Enter with nothing to press, or a field's selection hidden.
+  const pending = useRef<(() => void) | null>(null);
   const flush = () => {
-    if (pending.current) setDialog(pending.current);
+    const run = pending.current;
     pending.current = null;
+    run?.();
   };
   const host: Host = {
-    about: () => (pending.current = "about"),
-    shutDown: () => (pending.current = "shutdown"),
+    about: () => (pending.current = () => setDialog("about")),
+    shutDown: () => (pending.current = () => setDialog("shutdown")),
+    later: (run) => (pending.current = run),
     restart: () => {
       playCue("up");
       closeAllWindows();
@@ -134,7 +141,7 @@ export function SystemMenus({ container, dialogContainer, onRestart, onShutDown 
           onClosed={flush}
           trigger={(open) => <Icon name="cat" inverted={!open} className="menubar-cat" />}
         />
-        {MENU_IDS.map((id) => (
+        {ids.map((id) => (
           <MenuView key={id} id={id} label={words[id]} host={host} container={container} onClosed={flush} />
         ))}
         <MenuView id="language" label={t.languageMenu(code)} host={host} container={container} onClosed={flush} trigger={() => code} end />

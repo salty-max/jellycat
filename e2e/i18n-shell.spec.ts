@@ -62,6 +62,7 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   await page.goto("/");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
+  await page.getByRole("option", { name: d.terminal, exact: true }).dblclick();
   const terminal = window(page, d.terminal);
   const input = terminal.getByLabel(t.input, { exact: true });
   const log = terminal.getByRole("log", { name: t.output });
@@ -72,8 +73,8 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
     await input.press("Enter");
   };
 
-  // browse: the panes, `..`, a project's card, a file paged and its key bar. The opening composition's Terminal is too short for
-  // browse's panes at this size in either language, so the window is zoomed first: this walk checks words, not the composition.
+  // browse: the panes, `..`, a project's card, a file paged and its key bar. The window is zoomed first, so the card has the room:
+  // this walk checks words, not the window's size.
   await terminal.getByRole("button", { name: d.zoom, exact: true }).click();
   await type("browse");
   const list = terminal.getByRole("group", { name: t.directory });
@@ -162,6 +163,7 @@ test("lang fr in the Terminal redraws its log in French, the directory and the h
   await setLanguage(context, "en");
   await page.goto("/");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+  await page.getByRole("option", { name: "Terminal", exact: true }).dblclick();
   const input: Locator = window(page, "Terminal").getByLabel("Terminal input");
   await input.fill("cd projects && frobnicate");
   await input.press("Enter");

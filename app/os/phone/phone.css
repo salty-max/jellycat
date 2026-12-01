@@ -33,7 +33,7 @@
 }
 
 /* The CRT layer, fixed over the viewport: the page scrolls under it. `100lvh` keeps it covering while iOS hides its toolbar. It has
-   no rounded corners (the desktop's, inside `Crt`, does). The utilities give it the effects and `pointer-events: none`. */
+   no rounded corners, as the desktop's inside `Crt` has none. The utilities give it the effects and `pointer-events: none`. */
 .ph-crt {
   position: fixed;
   top: 0;

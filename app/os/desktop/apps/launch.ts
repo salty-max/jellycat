@@ -1,6 +1,8 @@
 import { projectBySlug } from "../../../core/projects";
 import { useLabRequests } from "../../lab/request";
-import { CHROME, framed, ICON_COLUMN, opening, studioBody } from "../windows/geometry";
+import { desktopIcons } from "../surface/desktop-icons";
+import { defaultColumns, gridOf } from "../surface/icon-grid";
+import { framed, opening } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import type { FolderId, Target } from "./folder-model";
 
@@ -35,10 +37,16 @@ export function openViewer(slug: string) {
   if (projectBySlug(slug)) open({ id: ids.viewer(slug), app: "viewer", size: framed(600, 460), props: { slug } });
 }
 
-/** The studio's Readme, in its large type, as wide as its lead's longest line (geometry.ts `studioBody`) when the desktop has the room left of the icon column. It takes the focus. */
-export function openStudioReadme() {
-  const body = studioBody("large", Math.max(0, useWindows.getState().desk.w - ICON_COLUMN - 2 * 8 - CHROME.w));
-  open({ app: "readme", size: framed(body.w, body.h), props: { focusOnOpen: true } });
+/**
+ * The studio's Readme where the desktop starts it (geometry.ts `opening`): centred left of the icons' default columns, as tall as the
+ * desktop less its margins, in the type the desktop has the room for. Opened by the visitor (its icon, Jelly HD, `less ~/README`) its text takes the
+ * focus; the desktop's own start leaves the focus on the window, so no ring shows before the visitor has done anything.
+ */
+export function openStudioReadme({ focus = true }: { focus?: boolean } = {}) {
+  const { desk } = useWindows.getState();
+  // The icons are the same in either language: their count is what matters here.
+  const at = opening(desk, defaultColumns(desktopIcons("en").length, gridOf(desk)));
+  open({ app: "readme", size: { w: at.w, h: at.h }, at, props: { type: at.type, focusOnOpen: focus } });
 }
 export const openControlPanel = () => open({ app: "panel", size: framed(560, 240) });
 export const openTerminal = () => open({ app: "terminal", size: framed(640, 320) });
@@ -58,19 +66,8 @@ export const openContact = () => open({ id: ids.contact, app: "contact", size: f
 /** The legal notice's window, a text window the size of a project's Readme's. `/legal-notice` opens it too (page-windows.ts). */
 export const openLegal = () => open({ id: ids.legal, app: "legal", size: framed(700, 520) });
 
-/**
- * The windows the desktop starts with (geometry.ts `opening`): the studio's Readme, the Terminal, then Projects in front, in one change
- * (silent, as the desktop's own start is). The Terminal leaves the focus to Projects, whose first folder takes it.
- */
-export function openDesktop() {
-  const { desk, openMany } = useWindows.getState();
-  const at = opening(desk);
-  openMany([
-    { app: "readme", size: { w: at.readme.w, h: at.readme.h }, at: at.readme, props: { type: at.readme.type } },
-    { app: "terminal", size: { w: at.terminal.w, h: at.terminal.h }, at: at.terminal, props: { focusOnOpen: false } },
-    { id: ids.folder("projects"), app: "folder", size: { w: at.projects.w, h: at.projects.h }, at: at.projects, props: { folder: "projects" } },
-  ]);
-}
+/** What the desktop starts with, on a first load, on Restart and when a window first crosses into the desktop's size: the studio's Readme alone. */
+export const openDesktop = () => openStudioReadme({ focus: false });
 
 /** Opens what an item or an icon stands for. `openProject` is the desktop's (it also moves the address). */
 export function openTarget(target: Target, openProject: (slug: string) => void) {

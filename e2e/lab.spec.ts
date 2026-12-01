@@ -59,6 +59,7 @@ test.describe("the desktop", () => {
   test("an edit is still there after the desktop moves to a project and back", async ({ page }) => {
     await boot(page);
     // A project's Info window first, since the Lab window covers the Projects folder once it opens.
+    await page.getByRole("option", { name: "Projects", exact: true }).dblclick();
     await win(page, "Projects").getByRole("option", { name: "Web" }).dblclick();
     await win(page, "Web").getByRole("option", { name: /Hundo/ }).dblclick();
     await expect(win(page, "Hundo Info")).toBeVisible();
@@ -127,7 +128,7 @@ test.describe("the desktop", () => {
     await expect(lab.getByText("could not load the Lab")).toBeVisible();
     refusing = false;
     // The desktop is still there.
-    await expect(win(page, "Projects")).toBeVisible();
+    await expect(win(page, "Readme")).toBeVisible();
     await lab.getByRole("button", { name: "Close" }).click();
     await page.getByRole("option", { name: "Lab" }).dblclick();
     await expect(win(page, "Lab").getByRole("textbox", { name: "Program" })).toHaveValue(/^-- fizzbuzz\.gr/);

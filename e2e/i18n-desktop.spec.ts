@@ -43,7 +43,7 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
   const info = window(page, t.infoTitle("Hundo"));
   await expect(info).toBeVisible();
-  await expect(window(page, t.projects)).toBeVisible();
+  await expect(window(page, t.readme)).toBeVisible();
   await look();
 
   // A project: its pictures and its Readme.
@@ -60,6 +60,7 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   // The folders: the disk, each of Projects' folders, the Trash, and Projects by name.
   await open(icon("Jelly HD"), "Jelly HD");
   await expect(window(page, "Jelly HD").getByRole("option")).toHaveCount(7);
+  await open(icon(t.projects), t.projects);
   for (const folder of FOLDERS) await open(window(page, t.projects).getByRole("option", { name: folderName(folder, locale), exact: true }), folderName(folder, locale));
   await open(icon(t.trash), t.trash);
   await expect(window(page, t.trash).getByText(t.noItems)).toBeVisible();
@@ -70,14 +71,23 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   await expect(window(page, t.projects).getByText(t.nameView)).toBeVisible();
   await look();
 
-  // Every menu, open; About and Shut Down..., asked and answered.
-  for (const name of ["Jelly-OS", t.file, t.edit, t.view, t.special, t.window]) {
-    await menu(page, name).click();
-    await expect(page.getByRole("menu")).toBeVisible();
-    await look();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("menu")).toHaveCount(0);
-  }
+  // Every menu, open, for each kind of thing in front (a folder, the Readme with Edit, the desktop with Clean Up); About and Shut
+  // Down..., asked and answered.
+  const everyMenu = async (names: readonly string[]) => {
+    for (const name of names) {
+      await menu(page, name).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await look();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toHaveCount(0);
+    }
+  };
+  await everyMenu(["Jelly-OS", t.file, t.view, t.special, t.window]);
+  await menu(page, t.window).click();
+  await page.getByRole("menuitemradio", { name: t.readme, exact: true }).click();
+  await everyMenu([t.file, t.edit]);
+  await icon(t.trash).focus();
+  await everyMenu([t.file, t.view]);
   await menu(page, "Jelly-OS").click();
   await page.getByRole("menuitem", { name: t.about("Jelly-OS") }).click();
   const about = page.getByRole("alertdialog");

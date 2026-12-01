@@ -313,7 +313,7 @@
 }
 /* The studio's Readme: its lead's first line, the studio's name, is the window's one large line, the rest of the lead larger than the
    desktop's other text: 64px and 32px on 40px lines, or on a short or narrow desktop 52px and 24px on 32px (geometry.ts `STUDIO_TYPE`,
-   which places the composition by them). The 64px name is double-struck, the one size where VT323's pixel is 2px, so its counters stay
+   which sizes the window by them). The 64px name is double-struck, the one size where VT323's pixel is 2px, so its counters stay
    open under a second strike (docs/design.md Type); the compact one is single-struck. The text sits 20px down and 30px in from the
    window's body, the right margin less the 16px scroll bar, so the geometry's 60px across (`STUDIO_INSET`) holds. */
 .app-studio {
@@ -322,8 +322,8 @@
   line-height: 40px;
 }
 /* The rest, at the windows' 28px on 32px lines (24px in the compact type), as a project's Readme window draws its README. It starts
-   where the window's paper ends at its opening height (geometry.ts `studioBody`: 32px under the lead, and the 20px margin), so the
-   composition shows none of it at 1280x800 and its first lines where a larger desktop gives the Readme more paper. */
+   52px under the lead (the band under the lead in geometry.ts `studioBody`, 32px, and the 20px margin), and the Readme opens as tall as
+   the desktop less its margins, so its first lines show under the lead and the rest scrolls. */
 .app-studio-rest {
   margin-top: 52px;
   font-size: 28px;

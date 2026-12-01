@@ -103,8 +103,9 @@ for (const reduced of [true, false]) {
       await expect(page.getByRole("dialog", { name: "Contact" }).getByLabel("Name")).toBeFocused();
       await hd.getByRole("option", { name: "Control Panel" }).press("Enter");
       const sound = page.getByRole("dialog", { name: "Control Panel" }).getByRole("checkbox", { name: "On" });
+      // On by default: Space turns it off.
       await sound.press("Space");
-      await expect(sound).toBeChecked();
+      await expect(sound).not.toBeChecked();
       expect(await started(page)).toEqual([]);
     });
 
@@ -114,8 +115,9 @@ for (const reduced of [true, false]) {
       await expect(layout(page)).toHaveAttribute("data-layout", "phone");
       await page.getByRole("button", { name: "Control Panel" }).press("Enter");
       const sound = page.getByRole("dialog", { name: "Control Panel" }).getByRole("checkbox", { name: "On" });
+      // On by default: Space turns it off.
       await sound.press("Space");
-      await expect(sound).toBeChecked();
+      await expect(sound).not.toBeChecked();
       expect(await started(page)).toEqual([]);
     });
   });

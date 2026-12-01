@@ -49,7 +49,7 @@ for (const locale of ["fr", "en"] as const) {
     const d = { ...commonText[locale], ...desktopText[locale] };
     const ui = shellUiText[locale];
 
-    // The opening composition's Readme: the lead and the rest's headings.
+    // The Readme the desktop opens with: the lead and the rest's headings.
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     const readme = window(page, d.readme);
@@ -57,7 +57,8 @@ for (const locale of ["fr", "en"] as const) {
     for (const heading of restHeadings) await expect(readme.getByRole("heading", { name: heading, exact: true })).toBeAttached();
     await look();
 
-    // The Terminal: contact.txt, then the notice as a file.
+    // The Terminal, opened from its icon: contact.txt, then the notice as a file.
+    await page.getByRole("option", { name: d.terminal, exact: true }).dblclick();
     const terminal = window(page, d.terminal);
     const input = terminal.getByLabel(ui.input, { exact: true });
     await input.fill("cat contact.txt");
@@ -127,6 +128,8 @@ test("the open Readme and legal windows, and the Terminal's files, take the othe
   test.skip(isMobile, "the desktop's menu bar has the switch as a menu");
   await setLanguage(context, "en");
   await page.goto("/");
+  await page.getByRole("option", { name: "Terminal", exact: true }).dblclick();
+  await expect(window(page, "Terminal")).toBeVisible();
   await page.getByRole("menubar").getByRole("menuitem", { name: "Jelly-OS", exact: true }).click();
   await page.getByRole("menuitem", { name: "Legal notice", exact: true }).click();
   await expect(window(page, "Legal notice").getByRole("heading", { level: 2 })).toHaveText(["Legal notice"]);

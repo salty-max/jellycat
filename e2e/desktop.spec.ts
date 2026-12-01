@@ -1,8 +1,6 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { commonText } from "../app/i18n/common";
-import { desktopText } from "../app/os/desktop/text";
-import { shellUiText } from "../app/os/shell/text";
 
 // The desktop's apps (app/os/desktop/apps): the folders, a project's Info window and its README, the Control Panel and the Terminal,
 // and the address that follows them. The desktop is for computers: the phone project skips these.
@@ -18,6 +16,7 @@ async function boot(page: Page, path = "/") {
 
 test("a project opens from the icons, at its address, and back and forward follow it", async ({ page }) => {
   await boot(page);
+  await page.getByRole("option", { name: "Projects" }).dblclick();
   await expect(window(page, "Projects")).toBeVisible();
   await expect(window(page, "Projects").getByText("4 items")).toBeVisible();
 
@@ -37,11 +36,11 @@ test("a project opens from the icons, at its address, and back and forward follo
   await expect(page).toHaveURL(/\/projects\/hundo$/);
 });
 
-test("the project's address opens its Info window over Projects, and closing it goes back to the desktop", async ({ page }) => {
+test("the project's address opens its Info window over the Readme, and closing it goes back to the desktop", async ({ page }) => {
   await boot(page, "/projects/hundo");
   const info = window(page, "Hundo Info");
   await expect(info).toBeVisible();
-  await expect(window(page, "Projects")).toBeVisible();
+  await expect(window(page, "Readme")).toBeVisible();
   for (const label of ["Stack", "Link", "Source", "Screenshots"]) await expect(info.getByText(label, { exact: true })).toBeVisible();
 
   await info.getByRole("button", { name: "Close" }).click();
@@ -138,15 +137,15 @@ test("the studio's Readme carries the address as a link", async ({ page }) => {
   await expect(window(page, "Readme").getByRole("link", { name: "max@jellycat.fr" })).toHaveAttribute("href", "mailto:max@jellycat.fr");
 });
 
-test("the studio's Readme scrolls from its lead to its rest, which the opening composition keeps out of view at 1280x800", async ({ page }) => {
+test("the studio's Readme shows its rest under its lead from the start at 1280x800, and scrolls to its end", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await boot(page);
   const readme = window(page, "Readme");
   const doc = readme.locator(".app-studio");
   const rest = readme.locator(".app-studio-rest");
-  // The rest starts where the window's paper ends at its opening height.
-  const view = (await doc.boundingBox())!;
-  expect((await rest.boundingBox())!.y).toBeGreaterThanOrEqual(view.y + view.height - 1);
+  // The window is as tall as the desktop less its margins: the rest's first heading is in view under the lead.
+  await expect(rest.getByRole("heading", { name: "Experience" })).toBeInViewport();
+  await expect(rest.getByRole("heading", { name: "Languages" })).not.toBeInViewport();
   await expect(rest.getByRole("heading", { level: 3 })).toHaveText(["Experience", "Skills", "Languages"]);
   await doc.evaluate((element) => element.scrollTo(0, element.scrollHeight));
   await expect(rest.getByRole("heading", { name: "Languages" })).toBeInViewport();
@@ -158,11 +157,13 @@ test("the studio's Readme scrolls from its lead to its rest, which the opening c
 
 test("less ~/README in the Terminal brings the studio's Readme forward with its text focused, or opens it again once closed", async ({ page }) => {
   await boot(page);
+  await page.getByRole("option", { name: "Terminal" }).dblclick();
   const terminal = window(page, "Terminal");
   const input = terminal.getByLabel("Terminal input");
   const readme = window(page, "Readme");
   const text = readme.locator(".app-studio");
-  // The composition's Readme is still open: it comes forward and its text takes the focus, so the keys scroll it and Esc closes it.
+  // The Readme the desktop opened with is still open: it comes forward and its text takes the focus, so the keys scroll it and Esc
+  // closes it.
   await input.fill("less ~/README");
   await input.press("Enter");
   await expect(terminal.getByText("opened Readme")).toBeVisible();
@@ -193,21 +194,9 @@ async function titleShown(page: Page, name: string) {
   });
 }
 
-for (const viewport of [
-  { width: 1024, height: 768 },
-  { width: 900, height: 640 },
-  { width: 768, height: 520 },
-]) {
-  test(`the opening composition shows the Terminal's title whole (${viewport.width}x${viewport.height})`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await boot(page);
-    await expect(window(page, "Projects").getByRole("option", { name: "Web" })).toBeFocused();
-    expect(await titleShown(page, "Terminal")).toEqual({ whole: true, clear: true, inView: true });
-  });
-}
-
 test("a window at its minimum width keeps its title off its boxes, shortened with … only then", async ({ page }) => {
   await boot(page);
+  await page.getByRole("option", { name: "Projects" }).dblclick();
   // The folder puts the focus on its first item when it opens: wait for it, or it takes the focus back from the bar.
   await expect(window(page, "Projects").getByRole("option", { name: "Web" })).toBeFocused();
   const bar = window(page, "Projects").locator(".window-bar");
@@ -217,78 +206,88 @@ test("a window at its minimum width keeps its title off its boxes, shortened wit
   expect(await titleShown(page, "Projects")).toMatchObject({ whole: false, clear: true });
 });
 
-// The opening composition (docs/design.md Desktop): measured in the browser, so a change to the Readme's type or padding that the
-// geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here. In each language: the composition holds the lead of
-// either, the French's long line on one line at 1280x800 and wrapped at 834x1112, as the model counts it.
+// The desktop's start (docs/design.md Desktop): the studio's Readme alone, measured in the browser, so a change to the Readme's type or
+// padding that the geometry's model of it (geometry.ts `STUDIO_TYPE`) doesn't follow shows here. In each language: its lead whole, the
+// French's long line wrapped only where the model has it so (the compact type in the room left of two icon columns at 768x520).
 for (const [locale, viewport] of [
+  ["en", { width: 1600, height: 1000 }],
   ["en", { width: 1280, height: 800 }],
+  ["en", { width: 768, height: 1024 }],
   ["en", { width: 768, height: 520 }],
-  ["en", { width: 834, height: 1112 }],
+  ["fr", { width: 1600, height: 1000 }],
   ["fr", { width: 1280, height: 800 }],
+  ["fr", { width: 768, height: 1024 }],
   ["fr", { width: 768, height: 520 }],
-  ["fr", { width: 834, height: 1112 }],
 ] as const) {
-  test(`opens the Readme, the Terminal and Projects in front, the Readme's text clear of Projects (${locale}, ${viewport.width}x${viewport.height})`, async ({ page, context }) => {
+  test(`opens the studio's Readme alone, clear of the icons, its lead whole (${locale}, ${viewport.width}x${viewport.height})`, async ({ page, context }) => {
     await context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
     await page.setViewportSize(viewport);
     await boot(page);
-    const d = { ...commonText[locale], terminal: desktopText[locale].terminal };
-    const projects = window(page, d.projects);
-    await expect(projects.getByRole("option", { name: "Web" })).toBeFocused();
-    await expect(window(page, d.terminal).getByLabel(shellUiText[locale].input)).not.toBeFocused();
-    const top = (await projects.boundingBox())!.y;
-    const lines = window(page, d.readme).locator(".app-studio .app-txt > div");
+    const readme = window(page, commonText[locale].readme);
+    await expect(readme).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    // The focus on its window, not its text: no ring before the visitor has done anything.
+    await expect(readme).toBeFocused();
+    const lines = readme.locator(".app-studio .app-txt > div");
     await expect(lines.last()).toContainText("max@jellycat.fr");
-    for (const line of await lines.all()) expect((await line.boundingBox())!.y + (await line.boundingBox())!.height).toBeLessThanOrEqual(top);
-    // The French's long line: one row where the model has it whole, two where it wraps. The lead's lines, the name's left out (it is
-    // drawn larger); a row is the Contact line's, which never wraps.
-    const lead = window(page, d.readme).locator(".app-studio .app-txt:not(.app-studio-name) > div");
+    const lead = readme.locator(".app-studio .app-txt:not(.app-studio-name) > div");
     const heights = await Promise.all((await lead.all()).map(async (line) => (await line.boundingBox())!.height));
     const row = heights.at(-1)!;
-    const wrapped = heights.filter((height) => height > row * 1.5).length;
-    expect(wrapped).toBe(locale === "fr" && viewport.width === 834 ? 1 : 0);
+    expect(heights.filter((height) => height > row * 1.5).length).toBe(locale === "fr" && viewport.height === 520 ? 1 : 0);
+    // On the desktop, and clear of every icon.
     const desk = (await page.locator(".window-layer").boundingBox())!;
-    for (const name of [d.readme, d.terminal, d.projects]) {
-      const box = (await window(page, name).boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(desk.x);
-      expect(box.y).toBeGreaterThanOrEqual(desk.y);
-      expect(box.x + box.width).toBeLessThanOrEqual(desk.x + desk.width);
-      expect(box.y + box.height).toBeLessThanOrEqual(desk.y + desk.height);
+    const box = (await readme.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(desk.x);
+    expect(box.y).toBeGreaterThanOrEqual(desk.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(desk.y + desk.height);
+    for (const icon of await page.locator(".desk-icon").all()) {
+      const each = (await icon.boundingBox())!;
+      expect(box.x + box.width + 6 <= each.x || each.x + each.width <= box.x, await icon.textContent() ?? "").toBe(true);
     }
   });
 }
 
-// The icons' sizes (docs/design.md Icons and Desktop): the large icons at 3x in the column and 4x in a folder from 730px tall, at 2x and
-// 3x below, the column's on whole pixels, its seven in order with Trash at the foot and every label on one line.
-for (const { width, height, column, folder } of [
-  { width: 1600, height: 1000, column: 72, folder: 96 },
-  { width: 1280, height: 800, column: 72, folder: 96 },
-  { width: 1024, height: 768, column: 72, folder: 96 },
-  { width: 1280, height: 720, column: 48, folder: 72 },
-  { width: 768, height: 520, column: 48, folder: 72 },
+// The icons (docs/design.md Icons and Desktop): 3x on the desktop at every size, each in its 128x112 cell from the top-right corner, its
+// icon on the foot of a 51px box and on whole pixels, its label one line 8px under; Trash in the rightmost column's bottom cell. A
+// folder's icons are 4x from 730px tall and 3x below.
+for (const { width, height, rows, folder } of [
+  { width: 1600, height: 1000, rows: 8, folder: 96 },
+  { width: 1280, height: 800, rows: 6, folder: 96 },
+  { width: 1024, height: 768, rows: 6, folder: 96 },
+  { width: 1280, height: 720, rows: 6, folder: 72 },
+  { width: 768, height: 520, rows: 4, folder: 72 },
 ]) {
-  test(`draws the icons ${column}px across in the column and ${folder}px in a folder, the column whole (${width}x${height})`, async ({ page }) => {
+  test(`lays the icons on their grid, ${rows} rows, 72px across, and ${folder}px in a folder (${width}x${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await boot(page);
     const desk = (await page.locator(".window-layer").boundingBox())!;
     const items = page.locator(".desk-icon");
     await expect(items).toHaveCount(7);
-    let bottom = desk.y;
+    const cells = new Set<string>();
     for (const item of await items.all()) {
+      const box = (await item.boundingBox())!;
       const icon = (await item.locator("svg").boundingBox())!;
       const label = (await item.locator("span").boundingBox())!;
-      expect(icon.width).toBe(column);
-      for (const edge of [icon.x, icon.y, icon.height]) expect(Number.isInteger(edge)).toBe(true);
-      expect(icon.y).toBeGreaterThanOrEqual(bottom);
+      const col = (desk.x + desk.width - (box.x + box.width)) / 128;
+      const row = (box.y - desk.y) / 112;
+      expect(Number.isInteger(col) && Number.isInteger(row), `${col},${row}`).toBe(true);
+      cells.add(`${col},${row}`);
+      expect(icon.width).toBe(72);
+      expect(icon.height).toBe(51);
+      for (const edge of [icon.x, icon.y]) expect(Number.isInteger(edge)).toBe(true);
+      expect(label.y - (icon.y + icon.height)).toBe(8);
       expect(label.height).toBeLessThanOrEqual(30);
-      bottom = label.y + label.height;
+      expect(label.x).toBeGreaterThanOrEqual(box.x);
+      expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width);
     }
-    expect(bottom).toBeLessThanOrEqual(desk.y + desk.height);
-    const trash = (await items.last().boundingBox())!;
-    expect(desk.y + desk.height - (trash.y + trash.height)).toBeLessThanOrEqual(12);
+    expect(cells.size).toBe(7);
+    const trash = (await page.getByRole("option", { name: "Trash" }).boundingBox())!;
+    expect(trash.x + trash.width).toBe(desk.x + desk.width);
+    expect(trash.y).toBe(desk.y + (rows - 1) * 112);
 
-    // In a folder only the size is whole: the columns share out the window's width, so an icon's x can fall between pixels (555.5 at
-    // 1280x800), and Chrome draws the SVG snapped to the pixel grid.
+    // In a folder only the size is whole: the columns share out the window's width, so an icon's x can fall between pixels, and Chrome
+    // draws the SVG snapped to the pixel grid.
+    await page.getByRole("option", { name: "Projects" }).dblclick();
     const web = (await window(page, "Projects").getByRole("option", { name: "Web" }).locator("svg").boundingBox())!;
     expect(web.width).toBe(folder);
     expect(Number.isInteger(web.height)).toBe(true);

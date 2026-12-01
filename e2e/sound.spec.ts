@@ -1,7 +1,8 @@
 import { expect, test } from "./fixtures";
 import type { Locator, Page } from "@playwright/test";
 
-// Sound (app/os/sound): off by default, saved with the other settings, and no AudioContext before a click or a key, on both layouts.
+// Sound (app/os/sound): on by default, a saved choice winning, saved with the other settings, and no AudioContext before a click or a
+// key, on both layouts.
 
 const KEY = "jelly-os:settings";
 
@@ -47,38 +48,48 @@ async function openPanel(page: Page, isMobile: boolean): Promise<Locator> {
   return panel;
 }
 
-test("sound is off by default: the row says so, and a page used with it off never makes an audio context", async ({ page, isMobile }) => {
+test("sound is on by default: the row says so, nothing is made before a click or a key, and the first click makes the one context", async ({ page, isMobile }) => {
   await countContexts(page);
   await boot(page, isMobile);
-  const panel = await openPanel(page, isMobile);
-  await expect(panel.getByRole("checkbox", { name: "On" })).not.toBeChecked();
-  await click(page);
-  await page.keyboard.press("Tab");
+  // Still silent after a while: no page may make a sound before a gesture.
+  await page.waitForTimeout(500);
   expect(await contexts(page)).toBe(0);
   expect(await saved(page)).toBeUndefined();
+  await click(page);
+  await expect.poll(() => contexts(page)).toBe(1);
+  const panel = await openPanel(page, isMobile);
+  await expect(panel.getByRole("checkbox", { name: "On" })).toBeChecked();
+  expect(await contexts(page)).toBe(1);
 });
 
-test("turning it on makes one audio context, in that click, and is saved; a reload makes none until the first click or key", async ({ page, isMobile }) => {
+test("turning it off is saved; a reload with it saved off makes no audio context, whatever is clicked or typed", async ({ page, isMobile }) => {
   await countContexts(page);
   await boot(page, isMobile);
   const panel = await openPanel(page, isMobile);
   const on = panel.getByRole("checkbox", { name: "On" });
   await (isMobile ? on.tap() : on.click());
-  await expect(on).toBeChecked();
-  await expect.poll(() => contexts(page)).toBe(1);
-  expect(await saved(page)).toBe(true);
+  await expect(on).not.toBeChecked();
+  expect(await saved(page)).toBe(false);
 
   await page.reload();
   await boot(page, isMobile);
-  expect(await saved(page)).toBe(true);
-  expect(await contexts(page)).toBe(0);
-  // Still silent after a while.
-  await page.waitForTimeout(500);
-  expect(await contexts(page)).toBe(0);
+  expect(await saved(page)).toBe(false);
   await click(page);
-  await expect.poll(() => contexts(page)).toBe(1);
+  await page.keyboard.press("Tab");
   const reopened = await openPanel(page, isMobile);
-  await expect(reopened.getByRole("checkbox", { name: "On" })).toBeChecked();
+  await expect(reopened.getByRole("checkbox", { name: "On" })).not.toBeChecked();
+  expect(await contexts(page)).toBe(0);
+});
+
+test("a choice saved before sound was on by default still wins: off from a version 1 state stays off", async ({ page, isMobile }) => {
+  await countContexts(page);
+  await page.addInitScript((key) => localStorage.setItem(key, JSON.stringify({ state: { phosphor: "amber", sound: false }, version: 1 })), KEY);
+  await boot(page, isMobile);
+  await expect(page.locator("html")).toHaveAttribute("data-phosphor", "amber");
+  await click(page);
+  const panel = await openPanel(page, isMobile);
+  await expect(panel.getByRole("checkbox", { name: "On" })).not.toBeChecked();
+  expect(await contexts(page)).toBe(0);
 });
 
 test("with sound saved on, a key is the first gesture too", async ({ page, isMobile }) => {
@@ -111,8 +122,11 @@ test("Special's Sound item switches it, on the desktop", async ({ page, isMobile
   await boot(page, false);
   await page.getByRole("menubar").getByRole("menuitem", { name: "Special", exact: true }).click();
   const item = page.getByRole("menuitemcheckbox", { name: "Sound", exact: true });
-  await expect(item).not.toBeChecked();
+  await expect(item).toBeChecked();
   await item.click();
+  await expect.poll(() => saved(page)).toBe(false);
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Special", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Sound", exact: true }).click();
   await expect.poll(() => saved(page)).toBe(true);
   await expect.poll(() => contexts(page)).toBe(1);
 });

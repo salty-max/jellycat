@@ -231,7 +231,8 @@ test.describe("Restart", () => {
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop", { timeout: 10_000 });
     await expect(fx(page)).toHaveCount(0);
     expect(await phases(page)).toEqual(["off", "dark", "on", "log"]);
-    await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Readme" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
   });
 
   test("a key skips it", async ({ page }) => {
@@ -240,8 +241,8 @@ test.describe("Restart", () => {
     await page.keyboard.press("Space");
     await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
     await expect(fx(page)).toHaveCount(0);
-    // Skipped while the picture was still closing: the desktop starts afresh, Projects open, the menu not reopened.
-    await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+    // Skipped while the picture was still closing: the desktop starts afresh, the Readme open, the menu not reopened.
+    await expect(page.getByRole("dialog", { name: "Readme" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Restart", exact: true })).toHaveCount(0);
   });
 

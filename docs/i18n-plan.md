@@ -41,9 +41,10 @@ Every wave is on `i18n`, one commit each (wave 0's plan and S0's findings, then 
 - The no-mixing check covers every word the site says, everywhere: `e2e/i18n-words.ts` (every dictionary, the kinds and folders, the
   projects' prose, the studio's files, the notices, the pages' descriptions, the 19 READMEs), read by `e2e/i18n-sweep.spec.ts` on
   every address in both languages and layouts and by each surface's walk; and no `lang` but the switch's and gero's output.
-- Left: the user reads all the French on the preview, then `main` fast-forwards to `i18n` on their go. A follow-up the user asked for
-  after it: the opening composition's Terminal at 1280x720 (500x200) is too short for `browse`, in both languages (English keeps a
-  12px sliver of its panes, French none, its key bar on two rows).
+- Left: the user reads all the French on the preview, then `main` fast-forwards to `i18n` on their go. The follow-up the user asked
+  for after it (the opening composition's Terminal at 1280x720, 500x200, too short for `browse`) is moot since 1 Dec 2026: the desktop
+  opens with the Readme alone, and the Terminal opened from its icon has its own 640x320, where `browse` shows both panes whole at
+  1280x720 in either language (French's key bar on two rows, as at that width before).
 
 ## Where it stands (main df57a03)
 

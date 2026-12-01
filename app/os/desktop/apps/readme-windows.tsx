@@ -45,11 +45,11 @@ function useFocusWhenEntered(windowId: string, text: RefObject<HTMLElement | nul
 }
 
 /**
- * The studio's Readme, as the shell's `~/README` is: its lead (`app/core/studio.ts`), the studio's name drawn large, which the desktop's
- * opening composition leads with, then its rest (`app/content/studio.md`) drawn as a project's README is, in a text window that
- * scrolls. `type` is the lead's size (geometry.ts `STUDIO_TYPE`): the composition picks the compact one on a short or narrow desktop.
- * Opened by the composition it leaves the focus to Projects; opened from its icon or by `less`, or opened again so, it takes it, as a
- * project's Readme window does. Esc closes it.
+ * The studio's Readme, as the shell's `~/README` is: its lead (`app/core/studio.ts`), the studio's name drawn large, the one window the
+ * desktop starts with, then its rest (`app/content/studio.md`) drawn as a project's README is, in a text window that scrolls. `type` is
+ * the lead's size (geometry.ts `STUDIO_TYPE`): the compact one on a short or narrow desktop. Opened by the desktop's start it leaves the
+ * focus on its window; opened from its icon or by `less`, or opened again so, its text takes it, as a project's Readme window's does.
+ * Esc closes it.
  */
 export function StudioReadme({ windowId, type = "large", focusOnOpen = false }: { windowId: string; type?: StudioType; focusOnOpen?: boolean }) {
   const { openProject } = useDesktop();

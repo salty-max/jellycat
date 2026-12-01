@@ -50,8 +50,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** No window of the story's own: the desktop opens its composition (the Readme, the Terminal, Projects), whose apps this story's registry
- * doesn't hold, so only the menu bar and the icons show. */
+/** No window of the story's own: the desktop opens the studio's Readme, whose app this story's registry doesn't hold, so only the menu
+ * bar and the icons show. */
 export const Empty: Story = {
   play: async ({ canvasElement, globals }) => {
     await expect(within(canvasElement).getByRole("listbox", { name: desktopText[storyLocale(globals)].desktop })).toBeInTheDocument();

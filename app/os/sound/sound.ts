@@ -97,7 +97,9 @@ export function recentGesture(): boolean {
 export function useSoundGesture(): void {
   const sound = useSettings((state) => state.sound);
   useEffect(() => {
-    if (!sound) {
+    // The store's value, not the one this render drew: on the first commit the settings were just read from storage (the root calls
+    // useSettingsSync before this hook), and sound being on by default must not fetch the chunk for a visitor who saved it off.
+    if (!sound || !useSettings.getState().sound) {
       suspend();
       return;
     }

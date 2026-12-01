@@ -49,7 +49,13 @@ test.describe("the desktop", () => {
     await page.goto("/");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
 
-    // Projects opens at boot with the focus on its first item; Enter opens a folder, then a project's Info window.
+    // The desktop starts with the Readme alone. Tab reaches the icons, the arrows walk them, and Enter opens Projects with the focus
+    // on its first item; Enter opens a folder, then a project's Info window.
+    await expect(win(page, "Readme")).toBeFocused();
+    // The icons come before the windows: Shift+Tab from the Readme's frame reaches them.
+    await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }), { back: true });
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
     await expect(win(page, "Projects").getByRole("option", { name: "Web" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(win(page, "Web").getByRole("option", { name: /Hundo/ })).toBeFocused();
@@ -86,8 +92,10 @@ test.describe("the desktop", () => {
     await pick(page, "File", "Close Window");
     await expect(win(page, "Web")).toHaveCount(0);
 
-    // The desktop's icons: Jelly HD holds the studio's Readme, the legal notice, the Terminal and the Control Panel.
-    await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
+    // The desktop's icons: Jelly HD holds the studio's Readme, the legal notice, the Terminal and the Control Panel. The icons' tab
+    // stop is Projects, selected since; ↑ steps to Jelly HD.
+    await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Projects" }));
+    await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
     const hd = win(page, "Jelly HD");
     await expect(hd.getByRole("option", { name: "Projects" })).toBeFocused();
@@ -186,13 +194,14 @@ test.describe("the desktop", () => {
     await expect(page.locator("html")).toHaveAttribute("data-phosphor", "amber");
     await page.keyboard.press("ArrowUp");
     await expect(page.locator("html")).toHaveAttribute("data-phosphor", "green");
-    // Sound: Space turns it on in the Control Panel, Special's Sound turns it off again.
+    // Sound, on by default: Space turns it off in the Control Panel, Special's Sound turns it on again.
     const sound = panel.getByRole("checkbox", { name: "On" });
     await tabTo(page, sound);
-    await page.keyboard.press("Space");
     await expect(sound).toBeChecked();
-    await pick(page, "Special", "Sound");
+    await page.keyboard.press("Space");
     await expect(sound).not.toBeChecked();
+    await pick(page, "Special", "Sound");
+    await expect(sound).toBeChecked();
     await tabTo(page, panel.getByRole("button", { name: "Close" }), { back: true });
     await page.keyboard.press("Enter");
     await expect(panel).toHaveCount(0);
@@ -201,9 +210,12 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(hd).toHaveCount(0);
 
-    // The Trash, at the bottom of the icons.
+    // The Trash, at the foot of the right column: End reaches the last icon a reader meets (Contact, alone in the second column at
+    // 1280x720), ↑ the Trash.
     await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
     await page.keyboard.press("End");
+    await expect(page.getByRole("option", { name: "Contact" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("option", { name: "Trash" })).toBeFocused();
     await page.keyboard.press("Enter");
     const trash = win(page, "Trash");
@@ -234,7 +246,7 @@ test.describe("the desktop", () => {
     // The boot animation plays (about 4.3 s, e2e/boot.spec.ts has it): any key ends it.
     await page.keyboard.press("Space");
     await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
-    await expect(win(page, "Projects")).toBeVisible();
+    await expect(win(page, "Readme")).toBeVisible();
   });
 });
 
@@ -286,13 +298,14 @@ test.describe("the phone", () => {
     await tabTo(page, sheet.getByRole("checkbox", { name: "Glow" }));
     await page.keyboard.press("Space");
     await expect(page.locator("html")).toHaveAttribute("data-glow", "false");
-    // Sound's On, the sheet's last row: Space turns it on and off.
+    // Sound's On, the sheet's last row, on by default: Space turns it off and on.
     const sound = sheet.getByRole("checkbox", { name: "On" });
     await tabTo(page, sound);
-    await page.keyboard.press("Space");
     await expect(sound).toBeChecked();
     await page.keyboard.press("Space");
     await expect(sound).not.toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(sound).toBeChecked();
     await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);
     await expect(button).toBeFocused();

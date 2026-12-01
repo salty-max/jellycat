@@ -112,8 +112,8 @@ export const ControlPanel: Story = {
     await userEvent.click(within(panel).getByRole("radio", { name: t.amber }));
     await expect(within(panel).getByRole("radio", { name: t.amber })).toBeChecked();
     await userEvent.click(within(panel).getByRole("radio", { name: t.green }));
-    // The Sound row, off: switching it on would make an audio context, which the unit and e2e tests cover.
-    await expect(within(within(panel).getByRole("group", { name: t.sound })).getByRole("checkbox", { name: t.on })).not.toBeChecked();
+    // The Sound row, on by default (no audio context until a click: the unit and e2e tests cover that).
+    await expect(within(within(panel).getByRole("group", { name: t.sound })).getByRole("checkbox", { name: t.on })).toBeChecked();
   },
 };
 

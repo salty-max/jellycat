@@ -19,7 +19,8 @@ changes this file in the same pull request.
 - The CRT layer (scanlines, vignette, a soft glow on text) sits over everything, takes no clicks and is hidden from screen readers.
   Flicker is off by default and never runs under `prefers-reduced-motion`. The Control Panel turns each effect off.
 - Each effect is a data attribute on `<html>` (`data-phosphor`, `data-scanlines`, `data-glow`, `data-flicker`, `data-dither`), saved
-  in the settings store (`app/core/settings.ts`, persisted under `jelly-os:settings`). A script in `<head>` sets them from the saved
+  in the settings store (`app/core/settings.ts`, persisted under `jelly-os:settings`, version 2 since the icons' places joined the
+  settings; a version 1 state is read as it is, every choice in it kept). A script in `<head>` sets them from the saved
   values before first paint, so a saved amber screen never flashes green; the store reads them again in an effect after hydration.
   A missing attribute is the default: full tube, flicker off.
 - The glow is `0 0 2px` in the dim tone, on text on the tube's black only (paper has none), but for the boot's log, where it widens to `0 0 8px` in the phosphor as the raster opens and settles
@@ -31,8 +32,8 @@ changes this file in the same pull request.
   paper rather than stripes across it, and a vignette that starts at 78% out and reaches 20% black (60% from 60% elsewhere), so the
   paper stays sharp to the corners. It follows
   `[data-layout="desktop"]`, so the boot screen keeps the full tube.
-- On a computer the screen has rounded corners, 22px as the mockups' frames (`Crt`), on the black of the page around it. On a phone
-  there are none: the page is the screen, its background the tube's black (also where iOS overscrolls and under a short page), and
+- The screen's corners are square everywhere: on a computer the tube (`Crt`) fills the window to its corners (the mockups' 22px rounded
+  frames were dropped at the user's word), the boot and the shut-down screen with it. On a phone the page is the screen, its background the tube's black (also where iOS overscrolls and under a short page), and
   its CRT layer is fixed over the viewport (see Phone). The text is never warped: curvature would take it out of the DOM.
 - The layout is chosen by screen size: the desktop from 768px wide and 520px tall, the phone's page under that. Both are
   prerendered and the page's CSS shows one before any script; a screen without JavaScript gets the phone's page. While a text field
@@ -64,10 +65,10 @@ changes this file in the same pull request.
   selected phosphor, its counters are opaque tube black, and both swap for inverse video. No new features or smoothing.
 - Other icons are 1-bit pixel art in two sizes, each in our own drawing. The small ones, on a 16×16 grid (the mockups'), are shown at 2×
   (32px) in a folder's list and on the phone. The large ones are the desktop's: the same things redrawn 24 cells across and as tall as
-  each one is (14 to 17 rows), at 3× (72px across, 3px lines) in the icon column and an Info window and at 4× (96px, 4px lines) in a
-  folder's icon view, the approved mockup's size and weight. On a screen under 730px tall they step down to 2× in the column and 3× in a
-  folder: CSS sets the width and the height follows the view box, so a cell stays whole pixels. Each is centred across its 24 cells, so
-  it sits on whole pixels in the column's slot; in a folder the columns share out the window's width, so an icon's x can fall between
+  each one is (14 to 17 rows), at 3× (72px across, 3px lines) on the desktop and in an Info window and at 4× (96px, 4px lines) in a
+  folder's icon view, the approved mockup's size and weight. On a screen under 730px tall a folder's step down to 3×: CSS sets the width
+  and the height follows the view box, so a cell stays whole pixels. The desktop's stay at 3× at every size, their grid taking another
+  column rather than smaller icons (see Desktop). Each is centred across its 24 cells, so it sits on whole pixels in its cell; in a folder the columns share out the window's width, so an icon's x can fall between
   pixels, and Chrome draws it snapped to them (measured at 1:1). In a folder's icon view every icon stands on the foot of a box as tall
   as that folder's tallest, so the labels line up across a row; in an Info window the icon's box is 16 rows (48px), centred on whole pixels
   beside the two 32px lines. The folder's, the disk's and the monitor's corners are cut by a cell, as the mockup rounds them. The
@@ -98,54 +99,86 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
 
 ## Desktop
 
-- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu (About, the legal notice, Control Panel), File, Edit, View, Special,
-  Window, and on the right the language menu and the clock (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). The
-  language menu's title is the page's language as a code, `EN` or `FR` (named `Language: EN`, `Langue : FR`), and its drop is the two
-  languages as radio items, each named in its own words with its `lang`: `English`, `Français` (see Languages). An item that can't act
-  now is shown in the dim ink, not hidden.
-  - The cat menu: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`, `Mentions légales`:
-    its window, see Mentions légales)
-    and Control Panel. File: Open and Get Info (the selected
-    icon; Get Info for a project only) and Close Window (the front window). Edit is all dim. View: by Icon and by Name, the front folder
-    window's view checked, dim when no folder is in front. Special: the three phosphors, CRT effects (scanlines and glow on, or every effect off), Dither
-    pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the open windows in the order they opened, the front one checked.
+- A menu bar across the top, paper, 44px over a 2px rule of ink: the cat menu, then the menus of what is in front, and on the right the
+  language menu and the clock (the approved mockup's `Jelly-OS 1.0` there was left out: the clock stays). The language menu's title is
+  the page's language as a code, `EN` or `FR` (named `Language: EN`, `Langue : FR`), and its drop is the two languages as radio items,
+  each named in its own words with its `lang`: `English`, `Français` (see Languages).
+  - **The bar follows the front window**, as a classic desktop's does (`menuIds` in `app/os/desktop/menubar/use-menus.ts`). In front is
+    the window on top of the stack, or the desktop itself: when no window is open, and when its icons or its bare surface were clicked
+    or took the focus since a window last did (the window on top then shows no stripes: none is active). A window that opens, or is
+    clicked or focused, takes the front back. A menu is shown only where one of its items can act there, and an item only where it can
+    act at all; one that can't act now (nothing selected) is shown in the dim ink, not hidden. The map:
+
+    | In front | Menus between the cat and the language | Their items |
+    | --- | --- | --- |
+    | The desktop | File, View, Special, Window (while a window is open) | File: Open (the selected icon). View: Clean Up |
+    | A folder with projects (Web, Addons, Engines, Tools) | File, View, Special, Window | File: Open, Get Info (a project selected), Close Window. View: by Icon, by Name |
+    | Another folder with items (Jelly HD, Projects) | File, View, Special, Window | File: Open, Close Window. View: by Icon, by Name |
+    | The empty Trash | File, Special, Window | File: Close Window |
+    | A text window (the studio's Readme, a project's Readme, the legal notice) and Contact, the Lab, the Terminal | File, Edit, Special, Window | File: Close Window. Edit: Copy, Select All |
+    | Any other window (Info, Screenshots, Control Panel) | File, Special, Window | File: Close Window |
+
+    The cat menu, in every case: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`,
+    `Mentions légales`: its window, see Mentions légales) and Control Panel. Special, in every case: the three phosphors, CRT effects
+    (scanlines and glow on, or every effect off), Dither pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the
+    open windows in the order they opened, the one in front checked (none while the desktop is). Open and Get Info act on the selection
+    in front (a desktop icon on the desktop, an item of the folder in front), Close Window on the window in front. Clean Up puts the
+    icons back on their default layout and forgets the saved one, dim while there is none. Copy puts the text selected in the window in
+    front on the clipboard (in the field it last had the focus in, else the page's selection inside the window; dim with none, and
+    in an e-mail field, whose selection a page can't read); Select All selects the whole of that field or text, or the window's first,
+    and puts the focus there. A press on the bar leaves a selection where it was (the bar can't be selected), so both read it as it
+    stands when the menu opens.
+  - Removed, as doing nothing: Edit's Undo, Cut and Paste and the all-dim Edit menu (Undo had nothing to undo; Paste reads the
+    clipboard, which a browser lets a page do only behind a permission prompt; the fields keep the keyboard's own Cut, Paste and Undo),
+    View's two items on a window that isn't a folder, Get Info where a folder holds no project, Open where nothing can be selected,
+    Close Window with no window in front, and the Window menu's `No windows`.
   - A menu opens on a click and while one is open, hover moves between them; ↑ ↓ ← → move, Enter picks, Esc closes. A checked item has a
     6px square at its left. An open menu's title is in inverse video. The drop-down is paper in the windows' 2px frame of ink, with a
     hard 4px shadow of ink; its items are 34px, the highlighted one in inverse video, the separators a dotted rule of ink.
   - Restart closes every window and boots again (see Boot); Shut Down... asks first (Cancel, Shut Down), then shows the shut-down
     screen, and a click restarts.
-- The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Icons stand in a column on the right, 104px
-  wide, 14px apart (24px from 900px tall, as the mockup spaces them; 2px, on 28px label lines, under 700px tall, so Trash still fits);
-  Trash at the bottom. A label sits on a patch of the tube's black and never wraps: a nine-letter one (`Corbeille`, `Lisez-moi`) is a
-  little wider than the icon's 104px, within the column. Windows keep clear of the column's 120px.
-- The opening composition (the approved mockup's; `opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`): the
-  studio's Readme at the upper left, the Terminal, smaller, under it at the lower left, and Projects in front over the Readme's lower
-  right, 12px below the Readme's lead (below the lead that takes the most lines, so 52px below the English one where the French's long
-  line wraps, on desktops 768 to 912px wide), with the focus on its first folder. The Readme is as wide as the longest line of either
-  language's lead (the French's 55 characters), and at least 54 characters of its type (the width the composition was approved at), and
-  as tall as the lead that takes the most lines with a band of paper under it (`studioBody`); on a 1280x800 screen Projects' body is 600x280 and the Terminal's 484x216 (its
-  five opening lines whole), the Terminal narrower where the room left of Projects is less. A larger desktop grows Projects' and the
-  Terminal's windows, and the Readme's height, by up to a third, so they hold it as the mockup's do. A desktop too short or narrow for
-  Projects to fit 160px under the Readme's large type gets the compact one, and if that still doesn't leave 160px the group starts at
-  the top margin (768x520); there every window keeps at least the minimum size and stays clear of the icon column, the Readme's text
-  stays clear (Projects gets shorter first, and narrower so the Terminal's title shows at its left: 136px of the Terminal, its frame
-  and its title's box and 12px; on a desktop 816 to 863px wide that leaves Projects three folders to a row where it had four), the
-  Terminal is never narrower than its title bar needs (234px, `titleBarWidth`), and the Terminal sits
-  behind Projects. The three open in one change: silent (see Sound), and the Terminal's prompt doesn't take the focus (so a tablet's
-  keyboard doesn't come up); opened again, it does. Opened from its icon, the Terminal's body is 640x320. A desktop that remounts keeps
-  its windows.
-- The studio Readme leads the composition with its lead (`README` in `app/core/studio.ts`): its name at 64px (double-struck), the rest of
+- The desktop is the coarse stipple (see Screen; a Control Panel setting turns it off). Its icons stand on a grid
+  (`app/os/desktop/surface/icon-grid.ts`) of 128x112 cells laid from the desktop's top-right corner, flush with its top and right
+  edges, so a column is counted from the right edge and keeps its place when the window is resized. In a cell, 10px down, the icon at 3×
+  stands on the foot of a box as tall as the tallest (51px), so the labels line up across a row; its label is 8px under it, on 30px
+  lines, and 23px clear of the icon under it. A label sits on a patch of the tube's black and never wraps: a nine-letter one
+  (`Corbeille`, `Lisez-moi`) is 109px, 9px clear of the cell's sides. Six rows fit a 1280x720 screen's desktop, seven a 1440x900 one,
+  four the smallest (768x520).
+  - The default layout is a desktop's: down the rightmost column from the top (Jelly HD, Projects, Readme, Terminal, Lab, Contact),
+    then down the next column to the left where the rows don't hold them all, and Trash apart in the rightmost column's bottom cell.
+    Windows keep clear of the rightmost column's 128px (zoom, cascade); the Readme the desktop opens with keeps clear of every column
+    the default layout takes.
+  - A press and a move of 4px or more drags an icon, with a mouse or a finger (the icons take `touch-action: none`): a copy of it
+    follows the pointer over the windows (hidden from screen readers), the icon staying in its cell, selected, until it is let go. It
+    then snaps to the cell its middle was let go in, inside the grid; on a cell another icon holds it goes to the nearest free cell
+    (between the cells' centres; its own counts), so two never share one. Let go with the pointer over a window, it goes back to its
+    cell: the desktop takes a drop only where it shows. The release makes no click. Shift and the arrows move the focused icon a cell,
+    over taken ones, and stop at the grid's edge; that move doesn't look at the windows, so it can take an icon under one, as a
+    window can be moved over one.
+  - The layout is saved with the settings (`icons`: each icon's cell), the whole of it at each move, and drawn again on the next
+    visit. A desktop too small for one of its cells shows the default layout instead and keeps the saved one for a larger window;
+    View's Clean Up (on the desktop) forgets it. The icons are placed by their cell in CSS (`right`, `top`) and the grid's size is read
+    before the first paint, so nothing moves once they show.
+- The desktop starts with the studio's Readme alone (`opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`), on a
+  first load, on Restart and when a window first crosses into the desktop's size; Projects and the Terminal open from their icons.
+  It stands centred across the room left of the icons (every column their default layout takes: two on a desktop whose rows don't
+  hold all seven, as at 1280x800), as tall as the desktop less the same margin above and below (8px on the smallest desktop, about
+  53px at 1280x800, 96px at most), as wide as the longest line of either language's lead (the French's 55 characters), in its large
+  type where that room has the width for those lines and the desktop the height for the lead and the band under it, its compact type
+  otherwise (a tablet held upright, 1024x768, 768x520), wrapped at the spaces where even that is too wide (768x520). It opens silent
+  (see Sound) with the focus on its window, not its text, so no ring shows before the visitor has done anything. Opened from its icon,
+  from Jelly HD or by `less ~/README`, it opens in the same place, and its text takes the focus. A desktop that remounts keeps its
+  windows.
+- The studio Readme opens with its lead (`README` in `app/core/studio.ts`): its name at 64px (double-struck), the rest of
   the lead at 32px on 40px lines, 20px down and 30px in from the window's body, each line as the file writes it where the window has the
   width, wrapped at the spaces where it doesn't; the compact type is 52px and 24px on 32px lines (`STUDIO_TYPE` in `geometry.ts`, which
-  places the composition by them). The composition is placed once and keeps its places when the language changes, so it holds the
-  lead of either language: the Readme as wide as the longest line of either (the French's 55 characters), and as tall as the lead that
-  takes the most lines at that width (the French's, where its long line wraps and the English's lines don't, as on a desktop 768px wide):
-  Projects never covers either lead's last line. The Readme's rest (`app/content/studio.md`, `studio.fr.md` in French) follows in the same window at 28px on 32px lines (24px in
-  the compact type), drawn as a project's README is (see Readme), 52px under the lead: where the window's paper ends at its opening
-  height, so the composition shows none of it at 1280x800 and its first lines where a larger desktop gives the Readme more paper. The
-  window scrolls, with the 1-bit scroll bar of a project's Readme window, and its text is a tab stop. Opened by the composition it
-  leaves the focus to Projects; opened from its icon (in the large type) or by `less ~/README` in the Terminal it takes it. Esc closes
-  it.
+  sizes the window by them). The window is sized once and keeps its size when the language changes, so it holds the
+  lead of either language: the Readme as wide as the longest line of either (the French's 55 characters), and at least as tall as the
+  lead that takes the most lines at that width (the French's, where its long line wraps and the English's lines don't) with a band of
+  paper under it. The Readme's rest (`app/content/studio.md`, `studio.fr.md` in French) follows in the same window at 28px on 32px
+  lines (24px in the compact type), drawn as a project's README is (see Readme), 52px under the lead, and shows under it from the
+  start, the window being as tall as the desktop allows. The window scrolls, with the 1-bit scroll bar of a project's Readme window,
+  and its text is a tab stop. Esc closes it.
 - The Control Panel window's body is 560×240, wider where a language's words need it: the window grows as wide as its longest row
   (about 640 for the French Effects row) within the room beside the icon column, and taller where a row must wrap there, so the
   Language row stays in view; it measures when it opens, when the language changes and when it unfolds, and never shrinks what the
@@ -160,7 +193,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   worked out from what it holds each time it is drawn (`app/os/desktop/apps/titles.ts`: `Hundo Info`, `Infos de Hundo`, `Captures
   d'écran de Hundo`), so an open window takes the other language the moment the switch is used. The title is centred in a
   box of its own; in a window too narrow to centre it beside the boxes it moves left of centre, and only when even that leaves it too
-  little room does it end in `…`. It never goes under the boxes. The window in front shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
+  little room does it end in `…`. It never goes under the boxes. The window in front (none while the desktop is: see the menu bar) shows seven stripes of ink across its bar (2px every 5px), the title box and the boxes standing on
   paper in them; a window behind has a plain bar, its title unboxed. Three boxes on the right: collapse to the title bar, zoom, close,
   30px squares in a 2px frame with their glyphs at 2×, 4px apart, so their centres are 34px apart and each is a 24px target (WCAG's
   minimum target size, Lighthouse's `target-size`); pressed, inverse video. Focused by the keyboard, the bar draws its ring around the
@@ -188,7 +221,8 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     buttons, the first line naming it, further lines in the dim ink, buttons at the bottom right.
     Focus is on the default button; Enter presses it. A click outside doesn't close it. It sits in the same place as a dialog window.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
-- Arrows move between icons and select. A click on the bare desktop deselects. The clock is drawn on the
+- ↑ and ↓ move between icons and select, in the order a reader meets them as they stand (column by column from the right, each from
+  the top), Home and End to the first and the last; Shift and the arrows move one (see the grid). A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
 - Focus rings are a 1px dashed line in ink on paper and in the phosphor on the tube's black.
 - The boot screen is the dark tube: its name, `Jelly-OS 1.0` (the page's `h1`), and `Starting up` are in the page as visually hidden
@@ -238,7 +272,7 @@ asks for it and has no boot.
   screen and the boot screen's hidden line are in it too.
 - **Largest and first contentful paint are the boot's, honestly.** The first paint is the dark tube, so nothing is painted until the
   log's first character, about 1.1 to 1.2 s from the navigation in real Chrome, and the largest contentful paint is the desktop's first
-  large text (the studio Readme's name, `Jellycat Studio`, in the opening composition) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
+  large text (the studio Readme's name, `Jellycat Studio`, in the Readme the desktop opens with) at about 3.3 s. Nothing is painted invisibly, or covered, to look earlier: the boot screen's text is
   `sr-only`, which paints nothing. The log is one block of inline text, never a block per line, so it isn't the largest paint itself;
   the effects hold no text; the cursor is a fresh element for each place it stands (one element moving as the text grew was a layout
   shift of 0.0007). CLS is 0.
@@ -249,8 +283,10 @@ asks for it and has no boot.
   room for a slow runner; measured 3.3 s) and its first contentful paint after 0.5 s, so a boot that quietly got longer, or a text
   painted early out of sight, fails. Lighthouse's own throttling can't be switched to observed without the 0.9 performance floor
   failing (an observed 3.3 s LCP is far down Lighthouse's desktop scoring curve, on a metric that weighs 25%).
-- **Sound.** Silent on a page load, which has had no click for the audio to wake on. With sound on, `post`, one short beep, plays when
-  the log prints `Starting up` (see Sound); on Restart the rising tone plays as ever.
+- **Sound.** Silent on a page load, which has had no click for the audio to wake on, though sound is on by default: the browser lets
+  no page make a sound before a click or a key, and a click or a key during the boot skips it, which skips the beep too. So a first
+  load never beeps. `post`, one short beep, plays when the log prints `Starting up` on Restart, after the rising tone, the click on
+  Restart having woken the audio (see Sound).
 
 ## Phone
 
@@ -262,8 +298,8 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   phosphor, the glow on all of it. It sits outside `Crt`: `Crt`'s `overflow: hidden` makes it a scroll container, and a sticky header
   sticks to its nearest one.
 - The page's CRT layer (scanlines, vignette, flicker) is `position: fixed` over the viewport, `100lvh` tall so it still covers while
-  iOS hides its toolbar, so the page scrolls under it. It has no rounded corners (the screen has its own), takes no clicks and is
-  hidden from screen readers. The desktop's layer stays absolute inside the rounded `Crt`. While a dialog is open the page's layer
+  iOS hides its toolbar, so the page scrolls under it. It has no rounded corners (no screen has), takes no clicks and is
+  hidden from screen readers. The desktop's layer stays absolute inside `Crt`. While a dialog is open the page's layer
   goes, since the dialog brings its own: two would double the scanlines over the dimmed page.
 - A column at most 640px wide, centred, with a 16px gutter: a phone sideways or a small tablet gets a centred column, and the header's
   content lines up with it.
@@ -436,16 +472,20 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
 - A few system sounds, generated in the browser with Web Audio (`app/os/sound/`): square and triangle oscillators through short gain
   envelopes, one fixed, moderate level. No audio file, no sample, nothing fetched, no `AudioWorklet`; nothing taken from another
   system's sounds. The cues are data (`cues.ts`) and the synth that plays them a chunk of its own, fetched once sound is on.
-- Off by default, saved with the other settings (`sound` in the settings store; no `<html>` attribute, since nothing about it shows at
-  first paint). It is switched on in the Control Panel and the phone's sheet (a Sound row, one checkbox `On`) and in Special's `Sound`.
+- On by default, for a visitor who never chose; a saved choice wins (`sound` in the settings store; no `<html>` attribute, since nothing
+  about it shows at first paint). A visitor who changed any setting before sound turned on by default has `sound: false` saved with
+  the rest, and keeps it off: the store can't tell that from a choice. It is switched in the Control Panel and the phone's sheet (a
+  Sound row, one checkbox `On`) and in Special's `Sound`. On by default doesn't mean heard at once: nothing plays before the first
+  click or key (see Never autoplaying).
 - The cues, each doubling something on screen, so a sound never carries meaning alone:
   - the alert's beep when About or Shut Down... appears;
   - a short high click when a window opens, a lower one when one closes, only when a click or a key came half a second before (the
     browser's Back between two projects is silent; one click that swaps a project's Info window for another's usually clicks twice); none for
-    the windows the desktop opens by itself at start (its opening composition, opened in one change), nor for the windows Restart and Shut Down clear, which have their own tone;
+    the Readme the desktop opens by itself at start (the first window from none opened), nor for the windows Restart and Shut Down clear, which have their own tone;
   - a rising tone on Restart, from the menu or from the shut-down screen's click, a falling one on Shut Down;
   - a short beep, `post` (a square at 1175 Hz with a triangle an octave below, 70 ms), when the boot's log prints `Starting up`: with
-    sound on, and so only after a click or a key has woken the audio, never on a page's first load; a skipped boot doesn't play it;
+    sound on, and so only after a click or a key has woken the audio (on Restart), never on a page's first load, whose boot no click
+    can reach without skipping it; a skipped boot doesn't play it;
   - on the phone, the high click when the viewer or the sheet opens and the lower one when it goes (not when a turned phone swaps
     the layout under it);
   - turning Sound on plays the high click.
@@ -546,7 +586,7 @@ rest is below.
   only Info windows) and go with it.
 
 **Desktop.** A `Contact` icon (a 1-bit envelope, `mail`) under Lab in the icon column and in Jelly HD, and the address
-`/contact`, which opens the window over Projects as a project's address opens its Info window; closing the window the address
+`/contact`, which opens the window over the Readme as a project's address opens its Info window; closing the window the address
 names goes back to `/`, a window opened from its icon leaves the address as it is. The window's body is 540x440, its 10px padding
 around: `To` and `max@jellycat.fr` (text, not a field), Name, Email and Message on a grid of a 96px label in the dim ink and the control
 (34px fields, paper in a 2px frame of ink, Message 128px, 8px apart, a field's message in the control's column; a refused field's second
@@ -588,7 +628,7 @@ are `app/core/legal.ts`'s, from one set of facts:
   page, the desktop with its window and its shell.
 - Desktop: the cat menu's `Legal notice` (`Mentions légales` on a French page), under About, and the item of that name in Jelly HD
   (the doc icon, `Text`, after Readme) open the window of that name, a text window that scrolls, the size of a project's Readme (700x520), with the 1-bit scroll bar;
-  the text takes the focus and Esc closes it. The address `/legal-notice` opens it over Projects, as `/contact` opens Contact;
+  the text takes the focus and Esc closes it. The address `/legal-notice` opens it over the Readme, as `/contact` opens Contact;
   closing the window the address names goes back to `/`, one opened from the menu or Jelly HD leaves the address as it is.
 - Shell: `~/legal-notice.txt` (the same name in both languages), the session's language's notice written as a README (its `#` title,
   `##` headings, a blank line before each); `cat` prints it, `less` pages it, `browse` shows it. `~/contact.txt` is in the session's

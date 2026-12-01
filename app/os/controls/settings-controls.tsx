@@ -13,7 +13,7 @@ import "./controls.css";
 const EFFECTS = ["scanlines", "glow", "flicker"] as const;
 
 /** One setting as a labelled checkbox, bound to the settings store. */
-export function SettingToggle({ setting, label }: { setting: keyof Omit<Settings, "phosphor" | "sound">; label: string }) {
+export function SettingToggle({ setting, label }: { setting: keyof Omit<Settings, "phosphor" | "sound" | "icons">; label: string }) {
   const checked = useSettings((state) => state[setting]);
   const set = useSettings((state) => state.set);
   return (

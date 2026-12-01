@@ -25,11 +25,11 @@ test("the desktop: the cat menu opens the window, its notice in the page's langu
   await expect(legal).toHaveCount(0);
 });
 
-test("the desktop: /legal-notice opens the window over Projects, and closing it goes back to /", async ({ page, isMobile }) => {
+test("the desktop: /legal-notice opens the window over the Readme, and closing it goes back to /", async ({ page, isMobile }) => {
   test.skip(isMobile, "the window is the desktop's");
   await page.goto("/legal-notice");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
-  await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Readme" })).toBeVisible();
   const legal = page.getByRole("dialog", { name: "Legal notice" });
   await expect(legal).toBeVisible();
   await legal.getByRole("button", { name: "Close" }).click();
@@ -41,6 +41,7 @@ test("the desktop's Terminal: cat prints ~/legal-notice.txt", async ({ page, isM
   test.skip(isMobile, "the Terminal is the desktop's");
   await page.goto("/");
   await expect(layout(page)).toHaveAttribute("data-layout", "desktop");
+  await page.getByRole("option", { name: "Terminal", exact: true }).dblclick();
   const terminal = page.getByRole("dialog", { name: "Terminal" });
   await terminal.getByLabel("Terminal input").fill("cat legal-notice.txt");
   await terminal.getByLabel("Terminal input").press("Enter");

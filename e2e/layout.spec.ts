@@ -231,6 +231,7 @@ test("while the Terminal is typed in, the layout holds through a window under 52
   test.skip(info.project.name === "phone", "the hold is for a tablet's desktop, whose browser shrinks the page for its keyboard");
   await page.goto("/");
   await expectOs(page, false);
+  await page.getByRole("option", { name: "Projects", exact: true }).dblclick();
   await page.getByRole("dialog", { name: "Projects" }).getByRole("option", { name: "Web" }).dblclick();
   await page.getByRole("dialog", { name: "Web" }).getByRole("option", { name: /Hundo/ }).dblclick();
   await expect(page).toHaveURL(`/projects/${hundo.slug}`);

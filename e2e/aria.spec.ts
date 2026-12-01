@@ -336,7 +336,6 @@ test.describe("the desktop", () => {
           - menuitem "Jelly-OS"
           - menuitem "File"
           - menuitem "Edit"
-          - menuitem "View"
           - menuitem "Special"
           - menuitem "Window"
         - time: /\\d+:\\d+/
@@ -348,18 +347,15 @@ test.describe("the desktop", () => {
           - option "Lab"
           - option "Contact"
           - option "Trash"
-        - dialog "Projects":
-          - 'group "Projects: arrows move, Shift and arrows resize"':
+        - dialog "Readme":
+          - 'group "Readme: arrows move, Shift and arrows resize"':
             - button "Collapse"
             - button "Zoom"
             - button "Close"
-          - text: 4 items by icon
-          - listbox "Projects":
-            - option "Web"
-            - option "Addons"
-            - option "Engines"
-            - option "Tools"
+          - heading "Experience" [level=3]
     `);
+    // The Readme alone: the desktop starts with no other window.
+    await expect(page.getByRole("dialog")).toHaveCount(1);
   });
 
   test("the Lab's window", async ({ page }) => {

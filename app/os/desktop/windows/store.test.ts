@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ICON_COLUMN, TITLE_BAR } from "./geometry";
-import { selectActive, useWindows } from "./store";
+import { selectActive, selectFront, useWindows } from "./store";
 
 const size = { w: 300, h: 200 };
 const open = (app: string, extra = {}) => useWindows.getState().open({ app, title: app, size, ...extra });
@@ -151,22 +151,23 @@ it("follows the desktop's size", () => {
   expect(get().windows.a).toMatchObject({ w: 400 - ICON_COLUMN - 8, h: 284 });
 });
 
-describe("openMany", () => {
-  it("opens the windows back to front in one change, each where `at` puts it, and skips one already open", () => {
+describe("the desktop in front", () => {
+  it("comes in front when its icons or its surface are used, with no window active, and goes back behind when a window opens or is used", () => {
+    open("a");
     open("b");
-    let changes = 0;
-    const stop = useWindows.subscribe(() => void changes++);
-    get().openMany([
-      { app: "a", title: "a", size, at: { x: 40, y: 50 } },
-      { app: "b", title: "b", size, at: { x: 1, y: 1 } },
-      { app: "c", title: "c", size, at: { x: 300, y: 200 } },
-    ]);
-    stop();
-    expect(changes).toBe(1);
-    expect(get().order).toEqual(["b", "a", "c"]);
-    expect(get().windows.a).toMatchObject({ x: 40, y: 50, seq: 1 });
-    expect(get().windows.b).toMatchObject({ seq: 0 });
-    expect(get().windows.c).toMatchObject({ x: 300, y: 200, seq: 2 });
-    expect(get().opened).toBe(3);
+    expect(selectFront(get())).toBe("b");
+    get().toDesk();
+    expect(get().onDesk).toBe(true);
+    expect(selectFront(get())).toBeNull();
+    // The stack is kept: the window on top is still on top, only not active.
+    expect(selectActive(get())).toBe("b");
+    get().focus("b");
+    expect(selectFront(get())).toBe("b");
+    get().toDesk();
+    get().focus("a");
+    expect(selectFront(get())).toBe("a");
+    get().toDesk();
+    open("c");
+    expect(selectFront(get())).toBe("c");
   });
 });

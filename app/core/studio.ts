@@ -23,8 +23,8 @@ const email: Span = { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` };
 
 /**
  * The Readme's lead: the site's name, whose portfolio it is and what they build, and the address. It reads as a person's portfolio,
- * not a business (docs/design.md Words). The desktop's opening composition places itself by these lines (geometry.ts `studioBody`), so
- * each stays short enough for the Readme's large type; the rest of the Readme follows them (`app/content/studio.md`,
+ * not a business (docs/design.md Words). The desktop's Readme window is sized by these lines (geometry.ts `studioBody`), so each stays
+ * short enough for the Readme's large type; the rest of the Readme follows them (`app/content/studio.md`,
  * app/core/studio-readme.ts).
  */
 export const README: TextFile = [
@@ -37,8 +37,8 @@ export const README: TextFile = [
 ];
 
 /**
- * The lead in French, line for line the English's. The composition holds the lead of either language (geometry.ts `studioBody`): the
- * Readme as wide as the longest line of either, and as tall as the one that takes the most lines.
+ * The lead in French, line for line the English's. The Readme window holds the lead of either language (geometry.ts `studioBody`): as
+ * wide as the longest line of either, and at least as tall as the one that takes the most lines.
  */
 const README_FR: TextFile = [
   [STUDIO_NAME],
