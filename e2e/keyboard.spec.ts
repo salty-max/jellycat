@@ -196,8 +196,33 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Escape");
     await expect(sectors).toHaveCount(0);
 
-    // The Control Panel: the arrows pick a phosphor.
+    // Bitmap: the drawing has the focus, the arrows move its cursor and Space lays a pixel; the tools are a radio group the arrows
+    // move through; a line is drawn corner to corner; Esc closes and the focus goes back to Jelly HD's item.
     await tabTo(page, hd.getByRole("option", { name: "Sectors" }));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const bitmap = win(page, "Bitmap");
+    const drawing = bitmap.getByRole("application", { name: "Drawing, 128 by 96" });
+    await expect(drawing).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Space");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 47, ink");
+    await tabTo(page, bitmap.getByRole("radio", { name: "Pencil" }), { back: true });
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(bitmap.getByRole("radio", { name: "Line" })).toBeChecked();
+    await tabTo(page, drawing);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Shift+ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 55, ink");
+    await page.keyboard.press("Control+z");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 55, paper");
+    await page.keyboard.press("Escape");
+    await expect(bitmap).toHaveCount(0);
+
+    // The Control Panel: the arrows pick a phosphor.
+    await tabTo(page, hd.getByRole("option", { name: "Bitmap" }));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     const panel = win(page, "Control Panel");

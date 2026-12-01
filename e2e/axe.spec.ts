@@ -56,6 +56,26 @@ test("the desktop with the Lab's window open, and its picker", async ({ page, is
   await expectNoViolations(page);
 });
 
+test("the desktop with Bitmap open: a drawing, a corner waiting, and its Edit menu", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Bitmap is a desktop window");
+  await page.goto("/");
+  await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+  await page.getByRole("option", { name: "Jelly HD" }).dblclick();
+  await page.getByRole("dialog", { name: "Jelly HD" }).getByRole("option", { name: "Bitmap" }).dblclick();
+  const bitmap = page.getByRole("dialog", { name: "Bitmap" });
+  await expect(bitmap.getByRole("application")).toBeFocused();
+  await expectNoViolations(page);
+  await bitmap.getByRole("radio", { name: "Box" }).click();
+  await bitmap.getByRole("application").focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(bitmap.getByRole("status")).toHaveText("first corner: x 64, y 48");
+  await expectNoViolations(page);
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await expectNoViolations(page);
+});
+
 test("the desktop with Sectors open: a move made, a disk written, and its picker", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sectors is a desktop window");
   await page.goto("/");

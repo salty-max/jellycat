@@ -9,7 +9,9 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   page under 768x520, the desktop from there, held while a text field has the focus), `routes.ts` the routes, `routes/` one
   module per route, `os/` the OS's parts (`os/phone/` the phone's page and its two dialogs, the viewer and the Control Panel's
   sheet; `os/boot/` the boot animation; `os/desktop/` the desktop, whose Terminal is the shell, `os/shell/`; `os/contact/` the contact form, one component in
-  the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page; `os/game/` Sectors' window), `app.css` Tailwind and the phosphor tokens.
+  the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page; `os/game/` Sectors' window; `os/bitmap/` Bitmap, the paint app: its 128 by 96 1-bit model and tools, its
+  window with the surface drawn as an SVG path a row, and its PNG encoder, a chunk of the desktop's loaded when it opens), `app.css`
+  Tailwind and the phosphor tokens.
 - `app/i18n/`: the two languages ([docs/i18n-plan.md](docs/i18n-plan.md)). `locale.ts` is how a page gets one (the root loader's,
   from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
   keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers,

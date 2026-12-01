@@ -48,6 +48,8 @@ export const commonText = texts(
     lab: "Lab",
     contact: "Contact",
     sectors: "Sectors",
+    /** Bitmap, the paint app: its name in both languages, as French developers say it. */
+    bitmap: "Bitmap",
     /** A folder's count, on the desktop and on the phone: `4 items`, or `1 item`. */
     items: (count: number) => `${count} item${count === 1 ? "" : "s"}`,
     /** A window's close box, the phone's viewer and sheet. */
@@ -79,6 +81,7 @@ export const commonText = texts(
     lab: "Labo",
     contact: "Contact",
     sectors: "Secteurs",
+    bitmap: "Bitmap",
     // French counts 0 and 1 as singular.
     items: (count) => `${count} élément${count > 1 ? "s" : ""}`,
     close: "Fermer",

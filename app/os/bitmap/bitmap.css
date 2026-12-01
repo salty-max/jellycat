@@ -1,0 +1,103 @@
+/* Bitmap's window, from mockups/phase-3.html (#d-bitmap: .bmx, .tools, .pats, .sw, .surf; here every class is prefixed `bitmap-`), on
+   the window's paper (docs/design.md Bitmap). The info line and the tools' buttons are the apps' (app/os/desktop/apps/apps.css). The
+   drawing is paper and ink, as a window is: the phosphor its paper, the tube's black its ink. */
+
+.bitmap {
+  user-select: none;
+}
+.bitmap-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+}
+
+/* The tools, then under a dotted rule the patterns: one column of 120px beside the drawing. */
+.bitmap-column {
+  flex: none;
+  width: 120px;
+}
+.bitmap-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bitmap-tool {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+/* The tool in use, in inverse video. */
+.bitmap-tool[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bitmap-patterns {
+  display: grid;
+  grid-template-columns: repeat(2, 56px);
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 2px dotted var(--ink-dim);
+}
+/* A swatch: 16 by 8 of its pattern at 3x in a 2px frame of ink; the one in use in a second frame, 2px off it, as the default button's. */
+.bitmap-swatch {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 56px;
+  height: 32px;
+  padding: 2px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  line-height: 0;
+  cursor: default;
+}
+.bitmap-swatch svg {
+  display: block;
+}
+.bitmap-swatch rect {
+  fill: var(--paper);
+}
+.bitmap-swatch path {
+  fill: var(--ink);
+}
+.bitmap-swatch[aria-checked="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* Focused, the ring is dashed, the second frame of the swatch in use with it (as the default button's). */
+.bitmap-swatch:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+/* The drawing: paper, its rows filled in ink, in a 2px frame of ink; a finger draws on it rather than scrolling. */
+.bitmap-surface {
+  flex: none;
+  display: block;
+  box-sizing: content-box;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  touch-action: none;
+  cursor: crosshair;
+  outline: none;
+}
+.bitmap-surface:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 2px;
+}
+.bitmap-row {
+  fill: currentColor;
+}
+/* The keyboard's cursor: its pixel inverted. */
+.bitmap-cursor[data-on="paper"] {
+  fill: var(--ink);
+}
+.bitmap-cursor[data-on="ink"] {
+  fill: var(--paper);
+}

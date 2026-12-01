@@ -84,6 +84,9 @@ changes this file in the same pull request.
 - Sectors' icon is a disk's surface as a grid of sectors, four across and three down: written ones solid, free ones hollow (the mockup's
   icon sheet, `mockups/phase-3.html`). Its large grid has a two-cell gap in the middle of the row, where the mockup's has one,
   so the art stands centred on its 24 cells as the others do (an even width can't centre on 24 cells with an odd one); its small one is the mockup's.
+- Bitmap's icon is a framed picture. Its large grid is the mockup's (`#bitmap-icons`): a patch of checks and a stroke rising across it
+  in a double frame, its rows made whole (some of the mockup's stopped a cell short of the frame). Its small one is redrawn: in the
+  mockup's double frame the picture had too little room to read at 2x, so it has one frame, round a box of checks and the stroke.
 - All four project folders (web, addons, engines, tools) use the folder icon.
 - The Control Panel's icon is the one icon with no label beside it: in the phone's header it is a 44px button named Control Panel
   (`aria-label`), the 32px icon centred in it, and inverse video (its inside turned with it) while pressed and while its sheet is open.
@@ -119,6 +122,7 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     | Another folder with items (Jelly HD, Projects) | File, View, Special, Window | File: Open, Close Window. View: by Icon, by Name |
     | The empty Trash | File, Special, Window | File: Close Window |
     | A text window (the studio's Readme, a project's Readme, the legal notice) and Contact, the Lab, the Terminal | File, Edit, Special, Window | File: Close Window. Edit: Copy, Select All |
+    | Bitmap | File, Edit, Special, Window | File: New, Save as PNG..., Close Window. Edit: Undo, Copy (the picture) |
     | Any other window (Info, Screenshots, Control Panel, Sectors) | File, Special, Window | File: Close Window |
 
     The cat menu, in every case: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`,
@@ -128,10 +132,11 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     in front (a desktop icon on the desktop, an item of the folder in front), Close Window on the window in front. Clean Up puts the
     icons back on their default layout and forgets the saved one, dim while there is none. Copy puts the text selected in the window in
     front on the clipboard (in the field it last had the focus in, else the page's selection inside the window; dim with none, and
-    in an e-mail field, whose selection a page can't read); Select All selects the whole of that field or text, or the window's first,
-    and puts the focus there. A press on the bar leaves a selection where it was (the bar can't be selected), so both read it as it
+    in an e-mail field, whose selection a page can't read); in Bitmap, Copy is the picture, and never dim once the window's code is there (see Bitmap). Select All
+    selects the whole of that field or text, or the window's first, and puts the focus there. A press on the bar leaves a selection where it was (the bar can't be selected), so both read it as it
     stands when the menu opens.
-  - Removed, as doing nothing: Edit's Undo, Cut and Paste and the all-dim Edit menu (Undo had nothing to undo; Paste reads the
+  - Removed, as doing nothing: Edit's Undo, Cut and Paste and the all-dim Edit menu (Undo had nothing to undo, and comes back in
+    Bitmap's Edit, where it has; Paste reads the
     clipboard, which a browser lets a page do only behind a permission prompt; the fields keep the keyboard's own Cut, Paste and Undo),
     View's two items on a window that isn't a folder, Get Info where a folder holds no project, Open where nothing can be selected,
     Close Window with no window in front, and the Window menu's `No windows`.
@@ -577,6 +582,69 @@ remembers its disk while it is open, and a page load starts at disk 1.
   closes the menu only), and the focus goes back to what opened it.
 - The cues (see Sound) play after the key or press that made them and never on open; the audio is made by a click or a key like any.
 
+## Bitmap
+
+The paint app (`mockups/phase-3.html`, `#d-bitmap`; the decisions are in `docs/phase-3.md` §5). A desktop window only: it has no
+address, no phone version and no desktop icon; it opens from Jelly HD, where it is an Application. Its code is `app/os/bitmap/`, a chunk of the desktop's loaded when the window opens: the desktop's own chunk carries only its
+menu words, its commands' store and its window's sizes. Nothing is stored: the drawing (with its Undo), the tool, the pattern and the
+cursor last while the page does, so a window closed and opened again shows them as they were, and a reload starts on paper.
+
+- The drawing is 128 by 96, a bit a pixel, ink or paper: the window's own two, the phosphor its paper and the tube's black its ink. It
+  is an SVG (`viewBox="0 0 128 96"`, `shape-rendering="crispEdges"`) holding a path for each row, whose `d` is the row's ink as runs
+  (`M x y h n v1 h -n z`), set outside React for the rows a tool touched: the bench in `mockups/phase-3-bench/` chose it, as cheap as a
+  canvas and in the DOM as the icons are. No canvas. It stands at 4x (512x384) in a 2px frame of ink; at 3x (384x288) in a window too
+  small for 4x (the smallest desktop, 768x520, opens it so); in a resized window at the largest whole scale it holds, never a fraction.
+- One window, titled `Bitmap` in both languages; opened again it comes to the front and the focus to its drawing. Its body is the
+  mockup's 688x456 (704x510 outside) at 4x and 560x400 at 3x, opened at 4x where zoom's room holds it. The info line holds the tool and
+  the pattern on the left (`Fill, Diagonal`, `Remplir, Diagonales`) and on the right the pointer's place over the drawing, or the
+  cursor's when the keys last moved it (`x 90, y 30`, from 0); it is the apps' info line, 6px taller than the mockup's. Under it, in the
+  body's 10px padding, a column of 120px and, 12px on, the drawing.
+- The column: the tools, a radio group named `Tools` (`Outils`) of the window's buttons with their words at the left, 6px apart:
+  Pencil, Eraser, Line, Box, Fill (`Crayon`, `Gomme`, `Ligne`, `Cadre`, `Remplir`), the one in use in inverse video. Under a dotted rule
+  of the dim ink (10px above it, 12px under), the patterns, a radio group named `Patterns` (`Motifs`) of swatches in two columns, 8px
+  apart: Ink, Paper, Checks, Dots, Diagonal, Stripes (`Encre`, `Papier`, `Damier`, `Points`, `Diagonales`, `Rayures`), each named. A
+  swatch is 56x32: 16 by 8 of its pattern at 3x in a 2px frame of ink, and for the one in use a second frame 2px off it, as the default
+  button has, which turns dashed with the focus. The mockup's swatches are 52px wide, their pattern squeezed into them, and its swatch in
+  use is in inverse video as well, a slip of its stylesheet (the tools' rule caught the swatch): ours fill the column, their pattern on
+  whole pixels and the right way round.
+- The patterns are each a function of the pixel's own place, so a stroke and a fill in one pattern line up: Ink, Paper, Checks
+  (`(x + y) % 2 === 0`), Dots (`x` and `y` even), Diagonal (`(x + y) % 4 === 0`), Stripes (`y % 4 === 0`). Ours, from no other paint
+  app.
+- The tools: Pencil lays the pattern at the pointer and along the line from each sample to the next, so a fast stroke leaves no gap;
+  Eraser lays paper 4 by 4 pixels, the point the pixel right of and below its middle; Line (Bresenham's, the same pixels from either end)
+  and Box (an outline) follow the pointer from where it went down to where it is let go; Fill fills the paper 4-connected to the point
+  with the pattern, and on ink fills nothing. Undo goes back 20 steps (a stroke, a line, a box, a fill or New is one; a step that changed
+  nothing is not); New clears, and Undo brings the drawing back, so New asks nothing.
+- The pointer: mouse, pen and touch alike (pointer events, `touch-action: none` on the drawing, the pointer captured for a stroke), a
+  mouse's other buttons doing nothing; over the drawing it is a crosshair.
+- The keys, on the drawing: the arrows move a cursor a pixel (with Shift, 8) as far as the edges; Space or Enter lays a pixel (Pencil,
+  or the Eraser's square), sets a line's or a box's first corner and then its second, the shape following the cursor between them, or
+  fills; Esc drops a first corner, and with none waiting closes the window; Ctrl+Z (⌘Z) undoes from anywhere in the window (a waiting
+  corner it drops; during a stroke of the pointer it does nothing, the stroke not yet being a step). The cursor is
+  its pixel drawn inverted, shown while the drawing has the focus and the keys are drawing: a press of the pointer hides it until the next
+  key, so the end of a stroke shows no stray pixel. No letter keys: the tools' and the patterns' initials differ between the languages
+  (and Crayon and Cadre share theirs), so the radio groups take the arrows instead, round from the last to the first. Tab leaves the
+  drawing.
+- For a screen reader the drawing is an `application` named `Drawing, 128 by 96` (`Dessin, 128 sur 96`), not an image, from which a
+  reader in browse mode would keep the arrows, Space and Enter. Its description is a polite status, visually hidden (the info line is
+  drawn only: it follows the pointer). After a key it says where the cursor is and what the drawing holds there, `x 90, y 30, ink`
+  (`encre`, and `paper`, `papier`; a shape's preview left out), no more than once in 250 ms as the cursor moves, the last place said at
+  the end; `first corner: x 10, y 20` (`premier coin : x 10, y 20`) and `corner dropped` (`coin abandonné`); the tool and the pattern
+  when either changes (`Line, Ink`); `the browser did not allow the copy` (`le navigateur n'a pas autorisé la copie`). Nothing on open.
+  What a reader can't do is see the picture: the status says a pixel at a time, and nothing describes the whole.
+- The menus, while Bitmap is in front: File: New, Save as PNG..., Close Window (`Nouveau`, `Enregistrer en PNG...`); Edit: Undo, dim
+  with nothing to undo, and Copy, the picture, never dim (`Annuler`, `Copier`); Special and Window as everywhere. Each gives the keys
+  back to the drawing once its menu has closed. While the window's code is still on its way, they are dim.
+- Save as PNG... downloads `bitmap.png`, 512x384, a 1-bit PNG with a palette of two, the paper and the ink of the phosphor on screen, of
+  the drawing as it stands (a waiting corner's preview is not in it),
+  built by hand (`png.ts`: the signature, IHDR at bit depth 1 and colour type 3, PLTE, one IDAT of the rows zlib'd by
+  `CompressionStream("deflate")`, IEND, each with its CRC; no canvas), through a link with `download` to a `blob:` address let go 30 s
+  later. Copy puts the same PNG on the clipboard (`navigator.clipboard.write`, a `ClipboardItem` of `image/png`, from the item's click);
+  where the browser has no way to or refuses, the status says so.
+- A window whose code could not be loaded holds one line, `could not load Bitmap` (`impossible de charger Bitmap`), and the next window
+  to open tries again.
+- No sound of its own: the windows' clicks only.
+
 ## Link previews
 
 What a chat or a feed shows when the site's address is shared: one image a page, 1200x630 (the size Open Graph and X's
@@ -715,8 +783,9 @@ The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decision
 
 ## Keyboard and motion
 
-- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal, the Lab and Sectors included (the Lab's
-  picker, Enter and Ctrl+Enter run; Sectors' screen is played with the arrows, Backspace and Enter), and on the
+- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal, the Lab, Sectors and Bitmap included (the Lab's
+  picker, Enter and Ctrl+Enter run; Sectors' screen is played with the arrows, Backspace and Enter; Bitmap's tools and patterns are
+  radio groups, and its drawing is drawn with the arrows, Space and Enter), and on the
   phone a project, the viewer and the sheet do too, Esc closing a dialog (`e2e/keyboard.spec.ts`).
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow

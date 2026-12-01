@@ -406,6 +406,42 @@ test.describe("the desktop", () => {
     `);
   });
 
+  test("Bitmap's window", async ({ page }) => {
+    await open(page, "/", "desktop");
+    await page.getByRole("option", { name: "Jelly HD" }).dblclick();
+    await page.getByRole("dialog", { name: "Jelly HD" }).getByRole("option", { name: "Bitmap" }).dblclick();
+    const bitmap = page.getByRole("dialog", { name: "Bitmap" });
+    await expect(bitmap.getByRole("application")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(bitmap.getByRole("status")).toHaveText("x 65, y 48, ink");
+    // The drawing is an application, so a reader hands it the keys; its status says where the cursor is and what is under it.
+    await expect(bitmap).toMatchAriaSnapshot(`
+      - dialog "Bitmap":
+        - 'group "Bitmap: arrows move, Shift and arrows resize"':
+          - button "Collapse"
+          - button "Zoom"
+          - button "Close"
+        - text: Pencil, Ink x 65, y 48
+        - radiogroup "Tools":
+          - radio "Pencil" [checked]
+          - radio "Eraser"
+          - radio "Line"
+          - radio "Box"
+          - radio "Fill"
+        - radiogroup "Patterns":
+          - radio "Ink" [checked]
+          - radio "Paper"
+          - radio "Checks"
+          - radio "Dots"
+          - radio "Diagonal"
+          - radio "Stripes"
+        - application "Drawing, 128 by 96"
+        - status: x 65, y 48, ink
+    `);
+    await expect(bitmap.getByRole("application")).toHaveAccessibleDescription("x 65, y 48, ink");
+  });
+
   test("a project's Info window", async ({ page }) => {
     await open(page, "/projects/hundo", "desktop");
     await expect(page.getByRole("dialog", { name: "Hundo Info" })).toMatchAriaSnapshot(`

@@ -2,6 +2,8 @@ import { PHOSPHORS, useSettings, type Phosphor } from "../../../core/settings";
 import { OS_NAME } from "../../../core/site";
 import { commonText, LANGUAGE_NAMES } from "../../../i18n/common";
 import { LOCALES, setLocale, useLocale, type Locale } from "../../../i18n/locale";
+import { useBitmap, type BitmapCommands } from "../../bitmap/commands";
+import { bitmapText } from "../../bitmap/text";
 import { useDesktop } from "../apps/context";
 import { folderItems, type FolderId, type Target } from "../apps/folder-model";
 import { useFolderViews, type FolderView } from "../apps/folder-view";
@@ -53,13 +55,13 @@ const holds = (folder: FolderId) => folderItems(folder, "en");
 
 /**
  * The menus the bar shows for what is in front, each only where something in it can act (docs/design.md Desktop has the map): File
- * always; Edit for a window with text to copy; View for the desktop (Clean Up) and a folder with something in it; Special always;
- * Window while a window is open.
+ * always; Edit for a window with text to copy, and for Bitmap (Undo, and Copy the picture); View for the desktop (Clean Up) and a
+ * folder with something in it; Special always; Window while a window is open.
  */
 export function menuIds(kind: string, windowCount: number): MenuId[] {
   const folder = folderOf(kind);
   return MENU_IDS.filter((id) => {
-    if (id === "edit") return EDIT_APPS.has(kind);
+    if (id === "edit") return EDIT_APPS.has(kind) || kind === "bitmap";
     if (id === "view") return kind === "desktop" || (folder !== null && holds(folder).length > 0);
     if (id === "window") return windowCount > 0;
     return true;
@@ -101,6 +103,8 @@ export function useMenus({ about, restart, shutDown, later }: Host): {
   const locale = useLocale();
   const t = desktopText[locale];
   const common = commonText[locale];
+  const bitmap = useBitmap();
+  const paint = bitmapText[locale];
 
   const target = selectedTarget(selected, windows, front);
   const folder = folderOf(kind);
@@ -117,8 +121,16 @@ export function useMenus({ about, restart, shutDown, later }: Host): {
     ],
   };
 
-  // File: Open where something can be selected (the desktop's icons, a folder's items), Get Info where a folder holds projects, and
-  // Close Window in every window.
+  // Bitmap's File and Edit act on its drawing (its window's commands, there once its code is), then hand the keys back to it.
+  const drawn = (act: (commands: BitmapCommands) => void) => () => {
+    const commands = bitmap.commands;
+    if (!commands) return;
+    act(commands);
+    later(commands.focus);
+  };
+
+  // File: Open where something can be selected (the desktop's icons, a folder's items), Get Info where a folder holds projects, New and
+  // Save as PNG... in Bitmap, and Close Window in every window.
   const openItem: Entry = { type: "item", label: t.open, disabled: !target, onSelect: () => target && openTarget(target, openProject) };
   const closeItem: Entry = { type: "item", label: t.closeWindow, onSelect: () => front && useWindows.getState().close(front) };
   const file: MenuDef = {
@@ -142,19 +154,33 @@ export function useMenus({ about, restart, shutDown, later }: Host): {
             ...(holds(folder).length > 0 ? [SEPARATOR] : []),
             closeItem,
           ]
-        : [closeItem],
+        : kind === "bitmap"
+          ? [
+              { type: "item", label: paint.newDrawing, disabled: !bitmap.commands, onSelect: drawn((commands) => commands.clear()) },
+              { type: "item", label: paint.saveAsPng, disabled: !bitmap.commands, onSelect: drawn((commands) => commands.save()) },
+              SEPARATOR,
+              closeItem,
+            ]
+          : [closeItem],
   };
 
   // Edit: Copy what is selected in the window, Select All its text. Read when the menu opens: the press on the bar leaves the selection.
+  // In Bitmap: Undo (dim with nothing to undo) and Copy, the picture, never dim once the drawing is there.
   const edit: MenuDef = {
     id: "edit",
     label: t.edit,
-    entries: front
-      ? [
-          { type: "item", label: t.copy, disabled: !canCopy() || selectedText(front) === "", onSelect: () => copySelection(front) },
-          { type: "item", label: t.selectAll, onSelect: () => later(() => selectAll(front)) },
-        ]
-      : [],
+    entries: !front
+      ? []
+      : kind === "bitmap"
+        ? [
+            { type: "item", label: paint.undo, disabled: !bitmap.commands || !bitmap.canUndo, onSelect: drawn((commands) => commands.undo()) },
+            SEPARATOR,
+            { type: "item", label: t.copy, disabled: !bitmap.commands, onSelect: drawn((commands) => commands.copy()) },
+          ]
+        : [
+            { type: "item", label: t.copy, disabled: !canCopy() || selectedText(front) === "", onSelect: () => copySelection(front) },
+            { type: "item", label: t.selectAll, onSelect: () => later(() => selectAll(front)) },
+          ],
   };
 
   const view: MenuDef = {

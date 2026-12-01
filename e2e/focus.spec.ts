@@ -177,6 +177,15 @@ test.describe("the desktop", () => {
     await expectEveryStopShown(page, 8);
   });
 
+  test("Bitmap: its tools, its patterns and its drawing", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "desktop");
+    await page.getByRole("option", { name: "Jelly HD" }).press("Enter");
+    await page.getByRole("dialog", { name: "Jelly HD" }).getByRole("option", { name: "Bitmap" }).press("Enter");
+    await expect(page.getByRole("dialog", { name: "Bitmap" }).getByRole("application")).toBeFocused();
+    await expectEveryStopShown(page, 8);
+  });
+
   test("the About and Shut Down dialogs", async ({ page }) => {
     // A modal alert keeps the focus on its buttons (Base UI's guards hand it back); blurring one there and going on with Tab would
     // break that trap, so its buttons are shot before and after one Tab, each move waited for.

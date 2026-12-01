@@ -7,6 +7,7 @@ import { ProjectReadme, StudioReadme } from "./apps/readme-windows";
 import { TerminalApp } from "./apps/terminal";
 import { LabApp } from "../lab/lab-app";
 import { SectorsApp } from "../game/game-app";
+import { BitmapApp } from "../bitmap/bitmap-app";
 import { LegalWindow } from "../legal/legal-window";
 import { ViewerWindow } from "../viewer/viewer-window";
 
@@ -33,4 +34,5 @@ export const REGISTRY: Record<string, AppComponent> = {
   terminal: TerminalApp,
   viewer: ViewerWindow,
   sectors: SectorsApp,
+  bitmap: BitmapApp,
 };

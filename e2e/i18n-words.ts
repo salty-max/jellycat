@@ -8,6 +8,7 @@ import { help, shellText } from "../app/core/shell-text";
 import { contactFile, plainText, studioReadme, type TextFile } from "../app/core/studio";
 import { commonText, folderName, KINDS, kindName, LANGUAGE_NAMES } from "../app/i18n/common";
 import type { Message } from "../app/i18n/text";
+import { bitmapText } from "../app/os/bitmap/text";
 import { bootText } from "../app/os/boot/text";
 import { contactText } from "../app/os/contact/text";
 import { controlsText } from "../app/os/controls/text";
@@ -30,13 +31,13 @@ export const OTHER: Record<Locale, Locale> = { en: "fr", fr: "en" };
 export const setLanguage = (context: BrowserContext, locale: Locale) => context.addCookies([{ name: "jc-lang", value: locale, domain: "127.0.0.1", path: "/" }]);
 
 /** Every dictionary: e2e/i18n-sweep.spec.ts holds this list to every `text.ts` and `*-text.ts` in app/. */
-export const DICTIONARIES = { commonText, shellText, bootText, contactText, controlsText, desktopText, gameText, labText, phoneText, screenText, shellUiText, viewerText } as unknown as Record<
+export const DICTIONARIES = { commonText, shellText, bitmapText, bootText, contactText, controlsText, desktopText, gameText, labText, phoneText, screenText, shellUiText, viewerText } as unknown as Record<
   string,
   Record<Locale, Record<string, Message>>
 >;
 
-/** A message's values that are numbers, by their names in the dictionaries (`count`, the viewer's `of`…): each is matched as one. */
-const NUMBERS = new Set(["count", "of", "steps", "kilobytes", "status", "reason", "value", "files", "directories", "total"]);
+/** A message's values that are numbers, by their names in the dictionaries (`count`, the viewer's `of`, Bitmap's `x` and `y`…): each is matched as one. */
+const NUMBERS = new Set(["count", "of", "steps", "kilobytes", "status", "reason", "value", "files", "directories", "total", "x", "y"]);
 
 /**
  * Each value's sample, twice: a number once 1 and once 777 for the first, so a plural that writes its singular apart is caught both

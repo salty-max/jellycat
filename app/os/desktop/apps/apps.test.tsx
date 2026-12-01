@@ -59,11 +59,11 @@ describe("the desktop's first windows", () => {
     for (const name of ["Web", "Addons", "Engines", "Tools"]) expect(within(projects).getByRole("option", { name })).toBeInTheDocument();
   });
 
-  it("opens Jelly HD from its icon, holding Projects, Readme, the legal notice, Terminal, Lab, Contact, Sectors and Control Panel", async () => {
+  it("opens Jelly HD from its icon, holding Projects, Readme, the legal notice, Terminal, Lab, Contact, Sectors, Bitmap and Control Panel", async () => {
     render(<Desktop />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Legal notice", "Terminal", "Lab", "Contact", "Sectors", "Control Panel"]);
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Legal notice", "Terminal", "Lab", "Contact", "Sectors", "Bitmap", "Control Panel"]);
   });
 
   it("opens the Lab from its icon and from Jelly HD, one window for both", async () => {
@@ -472,8 +472,8 @@ describe("the desktop in French", () => {
     expect(within(projects).getAllByRole("option").map((option) => option.textContent)).toEqual(["Web", "Addons", "Moteurs", "Outils"]);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projets", "Lisez-moi", "Mentions légales", "Terminal", "Labo", "Contact", "Secteurs", "Panneau de configuration"]);
-    expect(within(hd).getByText("8 éléments")).toBeInTheDocument();
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projets", "Lisez-moi", "Mentions légales", "Terminal", "Labo", "Contact", "Secteurs", "Bitmap", "Panneau de configuration"]);
+    expect(within(hd).getByText("9 éléments")).toBeInTheDocument();
     await userEvent.dblClick(screen.getByRole("option", { name: "Corbeille" }));
     expect(within(await win("Corbeille")).getByText("Aucun élément")).toBeInTheDocument();
   });

@@ -20,7 +20,7 @@ const dictionaries = Object.entries(MODULES).flatMap(([file, exports]) =>
 const say = (message: Message): string => (typeof message === "string" ? message : (message as (...args: unknown[]) => string)(2, "x", "y"));
 
 // Words French says as English does: listed, so a line pasted in English and left there fails.
-const SAME = new Set(["Source", "Contact", "Terminal", "Web", "Addons", "OK", "Application", "Message"]);
+const SAME = new Set(["Source", "Contact", "Terminal", "Web", "Addons", "OK", "Application", "Message", "Bitmap"]);
 
 test("there are dictionaries to check", () => {
   expect(dictionaries.map((each) => each.name)).toEqual(expect.arrayContaining([expect.stringContaining("common.ts:commonText"), expect.stringContaining("screen-text.ts:screenText")]));

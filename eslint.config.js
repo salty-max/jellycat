@@ -57,6 +57,7 @@ export default tseslint.config(
             "^boot(-|$)",
             "^desk(-|$)",
             "^game(-|$)",
+            "^bitmap(-|$)",
           ],
         },
       ],

@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { bitmapText } from "../app/os/bitmap/text";
 import { controlsText } from "../app/os/controls/text";
 import { desktopText } from "../app/os/desktop/text";
 import { labText } from "../app/os/lab/text";
@@ -59,7 +60,7 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
 
   // The folders: the disk, each of Projects' folders, the Trash, and Projects by name.
   await open(icon("Jelly HD"), "Jelly HD");
-  await expect(window(page, "Jelly HD").getByRole("option")).toHaveCount(8);
+  await expect(window(page, "Jelly HD").getByRole("option")).toHaveCount(9);
   await open(icon(t.projects), t.projects);
   for (const folder of FOLDERS) await open(window(page, t.projects).getByRole("option", { name: folderName(folder, locale), exact: true }), folderName(folder, locale));
   await open(icon(t.trash), t.trash);
@@ -114,6 +115,27 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   await lab.getByRole("button", { name: labText[locale].run }).press("Enter");
   await expect(lab.getByRole("status")).toHaveText(labText[locale].halted(1076));
   await look();
+
+  // Bitmap, from Jelly HD: a pixel laid and said, another tool picked and said, a corner set and dropped, its File and Edit.
+  const paint = bitmapText[locale];
+  await open(window(page, "Jelly HD").getByRole("option", { name: common.bitmap, exact: true }), common.bitmap);
+  const bitmap = window(page, common.bitmap);
+  await expect(bitmap.getByRole("application", { name: paint.drawing })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(bitmap.getByRole("status")).toHaveText(paint.onInk(64, 48));
+  await look();
+  await bitmap.getByRole("radio", { name: paint.pencil }).focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(bitmap.getByRole("status")).toHaveText(`${paint.fill}, ${paint.ink}`);
+  await page.keyboard.press("ArrowUp");
+  await bitmap.getByRole("application").focus();
+  await page.keyboard.press("Space");
+  await expect(bitmap.getByRole("status")).toHaveText(paint.corner(64, 48));
+  await look();
+  await page.keyboard.press("Escape");
+  await expect(bitmap.getByRole("status")).toHaveText(paint.cornerDropped);
+  await look();
+  await everyMenu([t.file, t.edit]);
   return [...found];
 }
 
