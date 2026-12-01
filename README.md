@@ -58,7 +58,8 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   `gero-assets.mjs` (fetches gero's module and programs from the pinned release) and `screenshots.mjs` (the projects' pictures:
   the web apps' live sites opened logged out in the system Chrome at a desktop and a phone size, or a picture taken by hand with
   `--from`, written to `public/screenshots/`; run by hand, never by the build).
-- `mockups/`: the HTML mockups that settled the look. Not part of the build.
+- `mockups/`: the HTML mockups that settled the look, and beside Phase 3's the script that draws it (`phase-3-src/`) and the bench
+  that chose Bitmap's surface (`phase-3-bench/`). Not part of the build, nor linted or typechecked.
 - `docs/`: the plan and the design rules.
 - `harness/`, `harness.toml`, `.claude/`: the git hooks, the task board and the review helpers sessions work under
   ([CLAUDE.md](CLAUDE.md)).

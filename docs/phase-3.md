@@ -3,13 +3,17 @@
 Phase 3 of [plan.md](plan.md): "A log fed from GitHub, gtx-16 carts if it gets a web build, a small original game, hidden things to
 find." This file plans it: what each extra would be, where its words come from, the options with a recommendation, the tasks and
 their waves, and the questions the user answered before anything was built. The user answered them on 1 Dec 2026, every one as
-recommended ([the answers](#the-users-answers)); once Phase 3 is on `main`, its decisions move into [plan.md](plan.md) and
+recommended ([the answers](#the-users-answers)). After them the user added a paint app ("We should add Paint too"):
+[§5](#5-a-paint-app), whose questions, 14 to 19, the user answered the same day, as recommended. Once Phase 3 is on `main`, its decisions move into [plan.md](plan.md) and
 [design.md](design.md) and this file stays as the record, as [phase-2.md](phase-2.md) does.
 
 The mockup is [`mockups/phase-3.html`](../mockups/phase-3.html), static frames at 1:1 on the green phosphor: the Log window and the
 desktop's eighth icon (`#d-log`), `git log` in the Terminal (`#d-gitlog`), the hidden commands (`#d-dmesg`), About's credits
 (`#d-about`), the three game concepts (`#g-sectors`, `#g-afterglow`, `#g-raster`), the phone's Log section (`#p-log`) and its About
-sheet (`#p-about`). Its shots at 1:1 are in `.cache/phase3/shots/` (the main checkout's). Its log rows are real: the 19 projects'
+sheet (`#p-about`), and Bitmap, the paint app (`#d-bitmap`, its icon `#bitmap-icons`). The script that draws it is
+`mockups/phase-3-src/build-mockup.mts` (`node mockups/phase-3-src/build-mockup.mts`; `shoot.mjs` beside it shoots each frame at 1:1
+into `.cache/phase3/shots/`), and Bitmap's measurements are `mockups/phase-3-bench/` (`node mockups/phase-3-bench/run.mjs`, its
+output in `result.txt`). Its log rows are real: the 19 projects'
 repositories as GitHub's API gave them on 1 Dec 2026, shaped by the rule below.
 
 Everything said here about GitHub, gtx-16 and gero was read on 1 Dec 2026: GitHub's API for the 19 repositories, gtx-16 at
@@ -227,6 +231,10 @@ Jelly-OS defines. The device is ours, not gtx-16's:
 | `$FE08` | a seed the host writes at start |
 | `$FE10` on | the game's state, which the window words: disk, written, total, done; the head's row, column and free neighbours |
 
+As landed, the map is `app/game/device.ts`'s (G1, `504cb58`): no seed; `$FE07` is the window's command, load disk n (written n + 1),
+which the picker and Start over send; the state also holds the disks' count and the disk's size and place on the screen. Build on
+that file, not this table.
+
 The screen holds no words: the info line, the buttons and the status are the window's, from its `text.ts`, in the page's language.
 The host pokes the keys, steps the VM until the program sets "screen ready" (a cap of steps, as the Lab's), peeks the screen and its
 attributes, and redraws the rows that changed as DOM text (the screen `aria-hidden`, the status a polite `status`). It binds the
@@ -281,6 +289,7 @@ nothing. The shell's are left out of `help`, as `more` and `exit` are today, and
 | H-g | Shift held through the boot adds the build's lines to the log | holding Shift (a lone Shift doesn't skip the boot) | the build's facts | S | no: H-a and H-b say the same, it lengthens a boot, and a touch screen has no Shift |
 | H-h | `cal`: the month, the days with log lines in inverse video | typing it | the log's days | M | later |
 | H-i | `sectors` opens the game | typing it, Tab | - | XS | with the game |
+| H-j | `bitmap` opens Bitmap | typing it, Tab | - | XS | with Bitmap (Q19: no desktop icon) |
 
 `#d-dmesg` draws H-a to H-c, `#d-about` H-d and `#p-about` H-e. Their French, for H1 to confirm: `dmesg`'s labels are the boot's
 (already French); `uptime` as `19:41:07 en marche depuis 4 min, 1 utilisateur`; the credits' `Built with` as `Construit avec`, the
@@ -291,21 +300,136 @@ tricks; anything that beeps or moves on its own.
 Tests: unit for each command's lines in both languages (a fake clock and a fake machine), completion; e2e for the commands, About's
 credits by keyboard and screen reader name, the phone's sheet (tap, Esc, back), type-to-select on the desktop and in a folder.
 
+## 5. A paint app
+
+Added after the answers, at the user's word on 1 Dec 2026: "We should add Paint too". Its questions are 14 to 19, answered the same
+day, each as recommended ([the answers](#the-users-answers)).
+
+### The surface, and the rule on canvases
+
+The project's rule is that nothing on screen is drawn into a canvas (CLAUDE.md). A drawing is the visitor's own pixels, not text, but
+the rule doesn't say text only. So the surface was measured first. Four ways to show a 1-bit bitmap at a whole scale, in the real
+Chrome (headless) at full speed and with its CPU slowed 4x: a pencil stroke of 3 pixels a frame for 120 frames, then a fill turning
+half the bitmap to ink at once. The time is the main thread's per frame (Chrome's `TaskDuration`):
+
+| The surface as | 128x96 at 4x | 128x96 at 4x, CPU x4 | 192x144 at 3x, CPU x4 | Elements |
+| --- | --- | --- | --- | --- |
+| a cell per pixel, in the DOM | 3.7 ms | 8.6 ms | 19.1 ms, 17 frames of 120 late | 12,288 to 27,648 |
+| one SVG path per row | 0.5 ms | 0.2 ms | 0.3 ms | 96 to 144 |
+| an image rebuilt each frame (a 1-bit BMP as `data:`) | 0.7 ms | 0.5 ms | 0.6 ms | 1 |
+| a `<canvas>` | 0.3 ms | 0.3 ms | 0.1 ms | 1 |
+
+Every way but the DOM grid at 192x144 kept every frame at 16.7 ms, the fill's included, so at 128x96 all four keep up. The times
+under a millisecond are within the measure's noise (they even drop when the CPU is slowed: Chrome's `TaskDuration` leaves out the
+raster), so they say "cheap", not which is cheapest. What separates them is the DOM grid: ten times the others' work at 128x96 and
+growing with the bitmap, 12,288 elements. The options (Q14):
+
+- **One SVG path per row** (recommended). As cheap as a canvas, as far as the bench can tell, and in the DOM as the icons are (one square path per
+  pixel, `docs/design.md` Icons), so the rule holds as written. The renderer redraws only the rows a tool touched, each row's ink as
+  runs (`M x y h n v1 h -n z`).
+- **A `<canvas>` for the surface only**, as an exception written into CLAUDE.md with the user's go. No faster where it matters, and
+  the rule gets its first exception.
+- **A cell per pixel**: it keeps up at 128x96, at half a frame's budget on a slow CPU, and falls behind at 192x144. An image
+  rebuilt each frame also works, but shows each stroke a decode later and
+  is no simpler.
+
+The bitmap is 128 by 96, 1-bit (ink and paper), shown at 4x (512x384) where the desktop has the room and at 3x (384x288) where it
+doesn't (768x520): a whole scale always, as the icons are. Saving it as a PNG needs no canvas either: a 1-bit PNG with a two-colour
+palette is a few chunks around zlib'd rows, which `CompressionStream("deflate")` gives. Probed: 128x96 at 4x encoded in 11 ms to 505
+bytes and read back by Chrome as 512x384 (`mockups/phase-3-bench/png.mjs`).
+
+### Its name
+
+"Paint" is the name of Microsoft's app in Windows, and MacPaint was Apple's; the OS takes neither's names. Recommended (Q15):
+**Bitmap**, `Bitmap` in French too, as French developers say it: what it makes, a plain noun like the OS's other apps (Lab,
+Terminal), short on an icon's label, and no other system's paint app. Its window is `Bitmap`, its file `bitmap.png`. The others:
+Paint, the user's word; Draw (`Dessin`).
+
+### Its tools
+
+Ours: the tools are words, not pictures, and share one column with the patterns, beside the drawing; six patterns defined here,
+each laid down anchored to the bitmap (a stroke in Checks lines up with a fill in Checks); no icon, pattern or palette from MacPaint
+or Microsoft Paint. `#d-bitmap` draws it.
+
+- **Tools** (Q16): Pencil (the pattern under the pointer, a pixel at a time), Eraser (paper, 4 by 4 pixels), Line, Box (an outline),
+  Fill (the paper around the point, filled with the pattern). `Crayon`, `Gomme`, `Ligne`, `Cadre`, `Remplir`.
+- **Patterns**: Ink, Paper, Checks, Dots, Diagonal, Stripes (`Encre`, `Papier`, `Damier`, `Points`, `Diagonales`, `Rayures`), as
+  swatches in two columns under the tools, the current one in a second frame.
+- **Undo**, 20 steps back, and **New**, which clears the drawing (Undo brings it back, so New asks nothing).
+- **The info line**: the tool and the pattern (`Fill, Diagonal`, `Remplir, Diagonales`) and the pointer's or the cursor's place
+  (`x 90, y 30`).
+- **The menu bar** follows the front window: File: New, Save as PNG..., Close Window (`Nouveau`, `Enregistrer en PNG...`); Edit:
+  Undo, Copy (the picture, as a PNG, on the clipboard; `Annuler`, `Copier`); Special and Window as everywhere. Undo comes back to Edit
+  here, where it can act, as design.md's menu rule wants. Copy means the picture here, never dim, where design.md's Copy is the
+  text selected in the window: P1 writes that into design.md's paragraph on Copy.
+- **Keys**: the tools and the patterns are two radio groups, reached by Tab and moved through with the arrows, in either language
+  (no letter keys: the tools' initials differ between English and French, and Crayon and Cadre share theirs). On the surface the arrows
+  move the cursor a pixel (with Shift, 8); Space or Enter lays a pixel (Pencil, Eraser), sets one corner then the other (Line, Box; Esc
+  drops the first) or fills (Fill); Ctrl+Z (⌘Z) undoes. Tab leaves the surface; Esc closes the window when no corner is waiting.
+- **Pointer**: mouse, pen and touch alike (pointer events, `touch-action: none` on the surface); a desktop on a tablet draws with a
+  finger.
+
+### Keeping a drawing
+
+Nothing is kept between visits (recommended, Q17). The drawing lasts until the page reloads, in memory: a window closed and opened
+again shows it. Save as PNG... downloads `bitmap.png`, 512x384, in the phosphor's two colours as they are on screen: a file the
+visitor keeps, nothing stored by the site or in the browser. Copy puts the same picture on the clipboard. The legal notice doesn't
+change.
+
+To keep the drawing between visits instead: about 1.5 KB in `localStorage`, and a new clause in the legal notice's storage line for
+the user to approve, as the icons' was. As I read article 82 and the CNIL's 2020 guidelines, storage strictly necessary to a service
+the visitor asked for needs no consent; not checked with a lawyer.
+
+### The phone
+
+No Bitmap on the phone (recommended, Q18), as the Lab and Sectors: phones never load the desktop's code. Nothing takes its place:
+the Lab's card sends phones to gero-lab, but no site of ours paints. The alternative: a `/draw` page with touch.
+
+### Accessibility, honestly
+
+- The tools and the patterns are labelled radio groups; New, Save as PNG, Copy and Undo are menu items and keys; everything opens,
+  works and closes with no mouse.
+- Drawing by keyboard works, a pixel, a line or a box at a time. A polite status says where the cursor is and what is under it as
+  it moves (`x 90, y 30, ink`; `encre`, and `paper`, `papier`), throttled, and says the tool and the pattern when they change.
+- The surface is an `application` named `Drawing, 128 by 96` (`Dessin, 128 sur 96`), not an image: a screen reader in browse mode
+  keeps the arrows, Space and Enter for itself on an image, and would never hand them to the drawing. So a screen reader user can
+  draw, and hears where the cursor is and what is under it.
+- What a screen reader can't do is see the picture: the status says one pixel at a time, and nothing describes the whole. No
+  description pretends otherwise.
+- Nothing moves on its own; nothing plays but the windows' own clicks.
+
+### Its icon, and where it opens
+
+The game has the desktop's spare icon (Q9). A ninth icon would put the smallest desktop's icons in three columns, 384px of its 768,
+and leave the Readme the desktop opens with too little room. Recommended (Q19): no desktop icon. Bitmap opens from Jelly HD, an
+Application with an icon of its own (a framed picture: `#bitmap-icons`), and from the Terminal (`bitmap`, unlisted, as `sectors`:
+H-j). The
+others: a desktop icon, the smallest desktops taking a third column; a desktop folder holding Sectors and Bitmap.
+
+### Budgets, tests, size
+
+Nothing at load (its window is a chunk); the CSP doesn't change (`CompressionStream`, `Blob` and the clipboard need nothing new, and
+a download is a link); nothing stored. Tests: unit for each tool on the model (a line's ends and steps, a box, a fill bounded by ink
+and by the edges, the patterns' anchoring, the eraser), Undo's depth and New, the renderer's runs, the PNG (decoded pixel for pixel by
+`sharp`, already a dev dependency); stories of the window under each phosphor and in French, with axe; e2e: drawing with the mouse and
+with keys, Undo, New, Save as PNG (a download, a valid 512x384 PNG), Copy (with the clipboard permission), taps at a tablet's size, Esc,
+the focus. Size L: one child, P1, Opus at high effort (its look and its accessibility are judgment), after G2 and K2, before H1.
+
 ## Across all of it
 
-- **Our own OS.** The game's icon and its device are drawn and defined for this plan; nothing from Apple, Microsoft or Fallout. The
-  credits name libraries, not systems.
-- **Text in the DOM.** The log, the game's screen (characters with inverse and dim), the credits: all text. No canvas anywhere,
-  which is also why gtx-16 waits.
+- **Our own OS.** The game's icon and its device, and Bitmap's name, icon, tools and patterns, are drawn and defined for this plan;
+  nothing from Apple, Microsoft or Fallout. The credits name libraries, not systems.
+- **Text in the DOM.** The log, the game's screen (characters with inverse and dim), the credits: all text. Bitmap's surface is
+  SVG, a path per row (Q14). No canvas anywhere, which is also why gtx-16 waits.
 - **Both languages.** Every word of ours in a `text.ts` beside its code, French required, in the glossary's style (`vous`, a
   no-break space before `:`, straight apostrophes). The repositories' subjects stay English with `lang="en"` (Q2).
-- **Storage.** Nothing new (Q10's recommendation); the legal notice's storage line doesn't change.
+- **Storage.** Nothing new (Q10's and Q17's answers); the legal notice's storage line doesn't change.
 - **CSP.** Unchanged: the log is read at build (`connect-src 'self'` holds), the game runs the module the policy already allows.
 - **Lighthouse and e2e.** The tested pages (`/`, `/projects/hundo`, `/contact`) keep 100 in accessibility, best practices and SEO, 0.9
   in performance and CLS 0 on both presets, and the desktop's estimated LCP 1000 ms; the first load's observed LCP stays under
   `e2e/boot.spec.ts`'s 4.5 s. The only change at load is the phone's home: the Log section, prerendered, below the fold.
-- **Desktop and phone.** The Log: a window and `git log` on the desktop, a section on the phone. The game: the desktop only (Q8). The
-  hidden things: the shell and the desktop, and the phone's About.
+- **Desktop and phone.** The Log: a window and `git log` on the desktop, a section on the phone. The game and Bitmap: the desktop
+  only (Q8, Q18). The hidden things: the shell and the desktop, and the phone's About.
 
 ## The tasks
 
@@ -323,7 +447,8 @@ changes, a visual task compared at 1:1 with `mockups/phase-3.html` (`node script
 | G1 | The game's device and program | code | Opus | high | L | B0 |
 | K2 | The Log window, `git log`, the phone's section | code | Sonnet | high | M | K1 |
 | G2 | The game's window and icon | code | Sonnet | high | M | G1 |
-| H1 | Hidden things | code, words | Opus | high | M | K2, G2 |
+| P1 | Bitmap, the paint app | code | Opus | high | L | G2, K2 |
+| H1 | Hidden things | code, words | Opus | high | M | K2, G2, P1 |
 | F1 | The sweep, the release review | code | Opus | high | M | all above, U1 |
 | M | `phase-3` into `main` | ops | opener | - | - | F1, the user's go |
 
@@ -334,10 +459,13 @@ S is a few files, M a module with its window or page and their tests, L a new su
 0. B0 (the opener); the user does U1 whenever they like, before K1's push.
 1. K1 and G1.
 2. K2 and G2.
-3. H1.
-4. F1, then M.
+3. P1.
+4. H1.
+5. F1, then M.
 
-The critical path is B0 → G1 → G2 → H1 → F1 → M; the log's is U1 and K1 → K2.
+The opener runs them one at a time, in this order: G1, K1 (its push after U1), G2, K2, P1, H1, F1; the waves above say which
+could run together. The critical path is B0 → G1 → G2 → P1 →
+H1 → F1 → M; the log's is U1 and K1 → K2.
 
 **Who owns what.** Wave 1 shares no file: K1 owns `scripts/github-log.mjs`, `app/core/log.ts` and its fixture, `package.json`'s
 scripts, `ci.yml`, `refresh.yml`, `.gitignore` and README Build and Hosting; G1 owns `app/game/`, `app/lab/module.ts` (new bindings
@@ -347,8 +475,9 @@ only), `app/os/sound/cues.ts` and design.md's Sound section (the three cues). In
 rebase conflict goes to the later task; K2 alone touches `app/core/shell.ts`, `app/core/shell-text.ts`, `app/core/complete.ts` and
 `app/os/phone/home-sections.ts`; G2 alone `app/os/desktop/surface/desktop-icons.ts`, `app/os/desktop/surface/icon-grid.ts`,
 `app/os/icons/grids.ts` and `app/os/icons/names.ts`. Those shared lines are additions to registries, as Phase 2's L2 and C2 made in
-one wave. H1 comes after both
-because it adds to the shell again (`sectors`) and to the boot, About and the phone's footer.
+one wave. P1 comes after both, as it
+adds to the same registries, to `use-menus.ts` (Bitmap's File and Edit) and to Jelly HD; it owns `app/os/bitmap/`. H1 comes last
+because it adds to the shell again (`sectors`, `bitmap`) and to the boot, About and the phone's footer.
 
 ### B0 `phase-3` (the opener)
 
@@ -402,12 +531,20 @@ item, `docs/design.md`'s section, the e2e listed under the game. Two things the 
   Readme's opening (`geometry.ts`, `opening`) at 1280x828 and 1280x900, shoots both, and updates design.md's Desktop lines on the
   columns.
 
+### P1 Bitmap, the paint app (code, Opus)
+
+**Delivers** [§5](#5-a-paint-app) as the user answered Q14 to Q19 (each as recommended), matched to `#d-bitmap` and `#bitmap-icons`: `app/os/bitmap/` (the
+model and its tools, the row renderer, the PNG encoder, the window with its tools, patterns, info line, status and keyboard cursor, its
+`text.ts`), the icon's grids and name, Jelly HD's item and `openBitmap`, Bitmap's File and Edit in `use-menus.ts`, `docs/design.md`'s
+Bitmap section and its menu map's row, the tests listed there. No shell command (H1's `bitmap`).
+
 ### H1 Hidden things (code and words, Opus)
 
 **Delivers** the ones the user picks (Q12) from [the table](#4-hidden-things), matched to `#d-dmesg`, `#d-about` and `#p-about`: the
 commands in `app/core/shell.ts` and their words in `shell-text.ts`, the boot's facts shared with `dmesg`, the build's facts written at
 build (a module the build fills, read by `uname -v` and both Abouts), About's credits, the phone's About sheet, type-to-select,
-`sectors`, `docs/design.md`'s lines, the tests listed there.
+`sectors` and, with Q19's answer, `bitmap` (H-i and H-j, unlisted, opening the game and Bitmap), `docs/design.md`'s
+lines, the tests listed there.
 
 ### F1 The sweep, the release review (code, Opus)
 
@@ -458,6 +595,20 @@ Asked through the opener, the recommended option first.
     project bans (Fallout, Vault-Tec, RobCo, Pip-Boy), whose subject is left out and its count kept (recommended). (b) Hundo's subjects
     always left out: its lines show the count only. (c) As written, with no list.
 
+14. **Bitmap's surface, and the rule on canvases?** (a) SVG, one path per row of a 128x96 1-bit bitmap, at 4x (3x on the smallest
+    desktop): measured as cheap as a canvas, and the rule holds (recommended). (b) A `<canvas>` for the surface only, an exception
+    written into CLAUDE.md. (c) A cell per pixel in the DOM: it keeps up at 128x96, with ten times the work, and falls behind at
+    192x144.
+15. **Its name?** (a) Bitmap, in both languages (recommended). (b) Paint, which is also Microsoft's app's name. (c) Draw (`Dessin`).
+16. **Its tools?** (a) Pencil, Eraser, Line, Box, Fill, six patterns, Undo and New (recommended). (b) Those and an oval and a text
+    tool. (c) Pencil, Eraser and Undo only.
+17. **Keeping a drawing?** (a) Nothing between visits: the drawing lasts until the page reloads; Save as PNG downloads a file, Copy
+    puts it on the clipboard (recommended). (b) The drawing kept in the browser between visits, with a new clause in the legal
+    notice for you to approve. (c) Nothing at all: no download, no copy.
+18. **Bitmap on the phone?** (a) No, and nothing in its place (recommended). (b) A `/draw` page with touch.
+19. **Where does Bitmap open?** (a) From Jelly HD and the Terminal, with no desktop icon (recommended). (b) A desktop icon, the
+    smallest desktops taking a third column. (c) A desktop folder holding Sectors and Bitmap.
+
 ## The user's answers
 
 Given on 1 Dec 2026, through the opener, in three answers; the user's words as they picked them.
@@ -480,10 +631,24 @@ Given on 1 Dec 2026, through the opener, in three answers; the user's words as t
   - Q13: other games' names shown as the repositories write them, except the names the project bans, whose subject is left out and
     its count kept.
 
-Not taken: releases alone or every commit; the subjects left out; the log in the browser, by pushes only, or committed daily; a
+Questions 14 to 19, on Bitmap, came after these, at the user's word "We should add Paint too", and were answered the same day,
+1 Dec 2026, through the opener, in two answers; the user's words as they picked them.
+
+- **The name** (Q15): "Bitmap (Recommended)".
+- **Everything else** (Q14, Q16 to Q19): "Yes, as recommended (Recommended)". So:
+  - Q14: the surface is SVG, one path per row of a 128x96 1-bit bitmap, at 4x (3x on the smallest desktop); no canvas, and the rule
+    stays as written;
+  - Q16: Pencil, Eraser, Line, Box and Fill, the six patterns, Undo and New, with the menus and keys of [its tools](#its-tools);
+  - Q17: nothing kept between visits; the drawing lasts until the page reloads; Save as PNG and Copy;
+  - Q18: no Bitmap on the phone, and nothing in its place;
+  - Q19: Bitmap opens from Jelly HD and from the Terminal's unlisted `bitmap` (H-j), with no desktop icon.
+
+Not taken, for questions 1 to 13: releases alone or every commit; the subjects left out; the log in the browser, by pushes only, or committed daily; a
 `/log` page, or the desktop and the Terminal only (no section on the phone); a task for gtx-16's web host, or dropping it for good; Afterglow and Raster; TypeScript; a `/play` page; the icon for
 the Log, or none; the solved disks saved; each task to `main`; Shift through the boot and `cal`, or the shell's three only; hundo's subjects always left out, or
-no list.
+no list. For questions 14 to 19: a canvas, or a cell per pixel; the names Paint and Draw; an oval and a text tool, or Pencil,
+Eraser and Undo only; the drawing kept in the browser, or no download and no copy; a `/draw` page; a desktop icon with a third
+column, or a folder holding Sectors and Bitmap.
 
 ## Findings
 

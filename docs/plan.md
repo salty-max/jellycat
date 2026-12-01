@@ -106,12 +106,16 @@ has read all the French on the preview ([its status](i18n-plan.md#status-1-dec-2
 ### Phase 3: extras
 
 [phase-3.md](phase-3.md) splits it into tasks, which land on a release branch, `phase-3`, and reach `main` in one fast-forward, as
-Phase 2's did. The user answered its questions on 1 Dec 2026, every one as recommended ([the answers](phase-3.md#the-users-answers)).
+Phase 2's did. The user answered its questions on 1 Dec 2026, every one as recommended, Bitmap's included ([the
+answers](phase-3.md#the-users-answers)).
 
 - A log fed from GitHub: a line per project's repository per day with a `feat` or `fix` commit, and its releases with a version tag, read
   at build and rebuilt daily; a Log window, `git log` in the Terminal, the latest lines on the phone's home.
 - A small original game, Sectors: write every free sector of a disk in one stroke, a Gero program on gero.wasm and a small device of
   our own, in a desktop window.
+- Bitmap, a paint app the user added after the answers ("We should add Paint too"): a 128x96 1-bit bitmap drawn as SVG, a path per
+  row, so nothing is drawn into a canvas; Pencil, Eraser, Line, Box, Fill, six patterns, Undo and New; Save as PNG and Copy, nothing
+  kept; a desktop window from Jelly HD and the Terminal, with no desktop icon.
 - Hidden things to find: `dmesg`, `uname -v`, `uptime`, About's credits, the phone's About, type-to-select.
 - gtx-16 carts are not in Phase 3: gtx-16 has no web build (read on 1 Dec 2026). They come back once gtx-16 is public, with the web
   export its spec plans (§8.5) and a cart beyond its example.

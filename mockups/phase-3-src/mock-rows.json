@@ -1,0 +1,228 @@
+{
+ "top": [
+  {
+   "date": "2026-11-30",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 21,
+   "oid": "b2768a2",
+   "_oid": "b2768a24da7ed870f804e818c55e1c4acb61670c",
+   "at": "2026-11-30T02:41:32Z",
+   "subject": "feat(sync): the API knows pokemon-yellow, the Kanto guide's id"
+  },
+  {
+   "date": "2026-11-29",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 1,
+   "oid": "dc73900",
+   "_oid": "dc73900fe405fd46964a523bd254bc8d4923991a",
+   "at": "2026-11-29T17:52:32Z",
+   "subject": "feat(sync): the API knows kingdom-hearts-final-mix, the Traverse Town guide's id"
+  },
+  {
+   "date": "2026-11-26",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 12,
+   "oid": "c7f7cce",
+   "_oid": "c7f7cce749c4e79bf766fba4f95e2c5711555fb6",
+   "at": "2026-11-26T00:01:51Z",
+   "subject": "feat(alefgard): chapter 10 sends you back for every recipe's ingredient and carries Gwaelin from the right save, and the install screenshots show the finished guide"
+  },
+  {
+   "date": "2026-11-25",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 3,
+   "oid": "7c5b7a0",
+   "_oid": "7c5b7a0d082414c9d70be1f156f6356dabbe82db",
+   "at": "2026-11-25T21:45:14Z",
+   "subject": "feat(sync): the API knows dragon-quest-i-hd-2d, the Alefgard guide's id"
+  },
+  {
+   "date": "2026-11-25",
+   "repo": "harness",
+   "kind": "commits",
+   "count": 1,
+   "oid": "eb90800",
+   "_oid": "eb9080070b6c53c4ebaeff4e9f6b67751a3636ba",
+   "at": "2026-11-25T19:04:17Z",
+   "subject": "feat: a no-kill gate for a session's own bash, and a push pane that shows what a held push sends"
+  },
+  {
+   "date": "2026-11-24",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 45,
+   "oid": "09e2886",
+   "_oid": "09e28869bbd887017291263d71d77ceaa1c345e2",
+   "at": "2026-11-24T20:08:50Z",
+   "subject": "feat(tenebrous): chapters 19 and 20 keep New Game Plus and every Blameless rule on saves of their own"
+  },
+  {
+   "date": "2026-11-23",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 24,
+   "oid": "b6fb301",
+   "_oid": "b6fb3015c3e70b2d90820f3ddc664486c23623dd",
+   "at": "2026-11-23T22:25:00Z",
+   "subject": "feat(hallownest): chapter 10 as a route you can follow, every pickup named"
+  },
+  {
+   "date": "2026-11-22",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 24,
+   "oid": "a57c2ae",
+   "_oid": "a57c2ae821e796ad9394134fe49b451c9a11c622",
+   "at": "2026-11-22T21:10:46Z",
+   "subject": "feat(lordran): every pickup in chapter 1, equipment as checks"
+  },
+  {
+   "date": "2026-11-21",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 18,
+   "oid": "0c32549",
+   "_oid": "0c32549842146811fd696cec5e394e9ee2d70e4f",
+   "at": "2026-11-21T21:24:26Z",
+   "subject": "fix: builds' role tones under axe, the track's colours held to contrast, path steps tested in the track, and a retired leaning dropped on save"
+  },
+  {
+   "date": "2026-11-21",
+   "repo": "harness",
+   "kind": "commits",
+   "count": 5,
+   "oid": "210e66b",
+   "_oid": "210e66b867957249b01ee9b8d2c733a411d4f71c",
+   "at": "2026-11-21T12:47:17Z",
+   "subject": "fix(template): a plan comes to the opener where decisions = opener, plan mode stays where the child decides"
+  },
+  {
+   "date": "2026-11-21",
+   "repo": "addon-kit",
+   "kind": "commits",
+   "count": 5,
+   "oid": "30f8b0d",
+   "_oid": "30f8b0d0f605a504b40ff1289a53dc40c0013e9a",
+   "at": "2026-11-21T02:32:08Z",
+   "subject": "feat(harness): the family decides in the opener, a child asks the user nothing"
+  },
+  {
+   "date": "2026-11-20",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 13,
+   "oid": "6b9c648",
+   "_oid": "6b9c6487785e850dd7b52146e8b5386abb6c2e5e",
+   "at": "2026-11-20T21:07:22Z",
+   "subject": "feat: hundo.quest shows a returning reader their progress on each guide"
+  },
+  {
+   "date": "2026-11-20",
+   "repo": "harness",
+   "kind": "commits",
+   "count": 1,
+   "oid": "7c45c8b",
+   "_oid": "7c45c8b57938dada6997d171044cce993264b289",
+   "at": "2026-11-20T14:53:34Z",
+   "subject": "feat(agents): the helpers' Bash reads and never kills, starts a server or touches git state; doctor names a copy that lacks the marked rule"
+  },
+  {
+   "date": "2026-11-19",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 49,
+   "oid": "21bbc48",
+   "_oid": "21bbc489b44f56d68671f3a3331ec1c251598eda",
+   "at": "2026-11-19T22:52:32Z",
+   "subject": "fix: red dead sets and pins a sourced goal on all 13 counts and records their hosts"
+  },
+  {
+   "date": "2026-11-19",
+   "repo": "harness",
+   "kind": "commits",
+   "count": 4,
+   "oid": "a2560f0",
+   "_oid": "a2560f035e81f0d3caf88b98f7fe27c7d9f7a43f",
+   "at": "2026-11-19T20:07:39Z",
+   "subject": "feat(claude-hooks): ask-push allows a plain push to origin in a skipped repository and asks for any destructive one"
+  },
+  {
+   "date": "2026-11-18",
+   "repo": "hundo",
+   "kind": "commits",
+   "count": 22,
+   "oid": "8e50e0e",
+   "_oid": "8e50e0e450e98a69fc32b026ea5fcec16e265d57",
+   "at": "2026-11-18T22:15:14Z",
+   "subject": "fix: hallownest's missables rest on hosts independent of the wiki"
+  }
+ ],
+ "yonder": [
+  {
+   "date": "2026-11-14",
+   "repo": "yonder",
+   "kind": "release",
+   "tag": "v0.16.0",
+   "at": "2026-11-14T00:41:23Z"
+  },
+  {
+   "date": "2026-11-13",
+   "repo": "yonder",
+   "kind": "commits",
+   "count": 13,
+   "oid": "400c9aa",
+   "_oid": "400c9aa6bfdef882ae37e494f167e5ad2e1ffc6a",
+   "at": "2026-11-13T23:31:49Z",
+   "subject": "feat: book size and paper look, colours read when a piece is built"
+  },
+  {
+   "date": "2026-11-06",
+   "repo": "yonder",
+   "kind": "commits",
+   "count": 2,
+   "oid": "3c2750b",
+   "_oid": "3c2750b04969275db35359e9cd01b559bc01d2b9",
+   "at": "2026-11-06T15:59:00Z",
+   "subject": "feat: a key binding that opens the window, for a controller's pad button"
+  },
+  {
+   "date": "2026-11-04",
+   "repo": "yonder",
+   "kind": "release",
+   "tag": "v0.15.1",
+   "at": "2026-11-04T18:18:52Z"
+  },
+  {
+   "date": "2026-11-04",
+   "repo": "yonder",
+   "kind": "commits",
+   "count": 3,
+   "oid": "392350c",
+   "_oid": "392350c01485f8efbb8380aff9610fe0dd5c8830",
+   "at": "2026-11-04T18:18:50Z",
+   "subject": "fix: test the secret before comparing a skinning's unit name or using a creature's position"
+  },
+  {
+   "date": "2026-11-02",
+   "repo": "yonder",
+   "kind": "release",
+   "tag": "v0.15.0",
+   "at": "2026-11-02T00:50:15Z"
+  },
+  {
+   "date": "2026-11-01",
+   "repo": "yonder",
+   "kind": "commits",
+   "count": 10,
+   "oid": "9af8431",
+   "_oid": "9af8431d1675eea78931c17250f66369f7288beb",
+   "at": "2026-11-01T23:17:31Z",
+   "subject": "fix(i18n): the glossaries hold old town and si:7, the german and spanish hint names them"
+  }
+ ],
+ "total": 115
+}

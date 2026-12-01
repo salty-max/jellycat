@@ -1,0 +1,12 @@
+import { chromium } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+const ids = ["d-log", "d-gitlog", "d-dmesg", "d-about", "g-sectors", "g-afterglow", "g-raster", "p-log", "p-about", "d-bitmap", "bitmap-icons"];
+const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--hide-scrollbars"] });
+const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+await page.goto(pathToFileURL(process.cwd() + "/mockups/phase-3.html").href, { waitUntil: "networkidle" });
+await page.evaluate(() => document.fonts.ready);
+console.log("VT323 loaded:", await page.evaluate(() => document.fonts.check("28px VT323")));
+for (const id of ids) await page.locator("#" + id).screenshot({ path: `.cache/phase3/shots/${id}.png` });
+const sheet = page.locator(".iconsheet").first();
+await sheet.screenshot({ path: ".cache/phase3/shots/icons.png" });
+await browser.close();

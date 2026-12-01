@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><title>paint bench</title>
+<style>
+body{margin:0;background:#031208}
+#host{position:absolute;left:0;top:0}
+.dom{display:grid;background:#33ff66}
+.dom i{display:block}
+.dom i.k{background:#031208}
+svg{display:block;background:#33ff66}
+svg path{fill:#031208}
+img{display:block;image-rendering:pixelated}
+canvas{display:block;image-rendering:pixelated}
+</style></head><body><div id="host"></div>
+<script>
+// A 1-bit bitmap: 1 ink, 0 paper. Four ways to show it at an integer scale; each renderer gets the rows that changed.
+window.makeBench = (kind, W, H, S) => {
+  const host = document.getElementById("host");
+  host.replaceChildren();
+  const bits = new Uint8Array(W * H);
+  let r;
+  if (kind === "dom") {
+    const g = document.createElement("div");
+    g.className = "dom";
+    g.style.gridTemplateColumns = `repeat(${W}, ${S}px)`;
+    g.style.gridAutoRows = `${S}px`;
+    const cells = [];
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < W * H; i++) { const c = document.createElement("i"); cells.push(c); frag.appendChild(c); }
+    g.appendChild(frag);
+    host.appendChild(g);
+    const shown = new Uint8Array(W * H);
+    r = (rows) => { for (const y of rows) for (let x = 0; x < W; x++) { const i = y * W + x; if (shown[i] !== bits[i]) { shown[i] = bits[i]; cells[i].className = bits[i] ? "k" : ""; } } };
+  } else if (kind === "svg") {
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg");
+    s.setAttribute("width", W * S); s.setAttribute("height", H * S);
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("shape-rendering", "crispEdges");
+    const paths = [];
+    for (let y = 0; y < H; y++) { const p = document.createElementNS(ns, "path"); paths.push(p); s.appendChild(p); }
+    host.appendChild(s);
+    r = (rows) => { for (const y of rows) { let d = ""; let x = 0; while (x < W) { if (bits[y * W + x]) { const x0 = x; while (x < W && bits[y * W + x]) x++; d += `M${x0} ${y}h${x - x0}v1h${x0 - x}z`; } else x++; } paths[y].setAttribute("d", d); } };
+  } else if (kind === "img") {
+    // A 1-bit BMP as a data: URL (the CSP allows img-src data:), rebuilt each frame.
+    const rowBytes = Math.ceil(W / 32) * 4, size = 62 + rowBytes * H;
+    const buf = new Uint8Array(size), dv = new DataView(buf.buffer);
+    buf[0] = 66; buf[1] = 77; dv.setUint32(2, size, true); dv.setUint32(10, 62, true); dv.setUint32(14, 40, true);
+    dv.setInt32(18, W, true); dv.setInt32(22, -H, true); dv.setUint16(26, 1, true); dv.setUint16(28, 1, true); dv.setUint32(34, rowBytes * H, true);
+    dv.setUint32(46, 2, true); buf.set([0x66, 0xff, 0x33, 0], 54); buf.set([0x08, 0x12, 0x03, 0], 58);
+    const im = document.createElement("img"); im.width = W * S; im.height = H * S; host.appendChild(im);
+    r = () => {
+      for (let y = 0; y < H; y++) for (let bx = 0; bx < rowBytes; bx++) { let v = 0; for (let b = 0; b < 8; b++) { const x = bx * 8 + b; v = (v << 1) | (x < W ? bits[y * W + x] : 0); } buf[62 + y * rowBytes + bx] = v; }
+      let s = ""; for (let i = 0; i < size; i++) s += String.fromCharCode(buf[i]);
+      im.src = "data:image/bmp;base64," + btoa(s);
+    };
+  } else {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; c.style.width = W * S + "px"; c.style.height = H * S + "px";
+    host.appendChild(c);
+    const ctx = c.getContext("2d"); const img = ctx.createImageData(W, H);
+    r = (rows) => { for (const y of rows) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, k = bits[y * W + x]; img.data[i] = k ? 3 : 0x33; img.data[i + 1] = k ? 0x12 : 0xff; img.data[i + 2] = k ? 8 : 0x66; img.data[i + 3] = 255; } ctx.putImageData(img, 0, 0); };
+    for (let y = 0; y < H; y++) r([y]);
+  }
+  const all = Array.from({ length: H }, (_, y) => y);
+  return { bits, render: r, all, W, H };
+};
+const raf = () => new Promise((res) => requestAnimationFrame(res));
+// A stroke: a pencil line drawn a few pixels a frame, the renderer told which rows changed. Returns per-frame script time and frame gaps.
+window.stroke = async (b, frames) => {
+  const scripts = [], gaps = []; let last = await raf();
+  for (let f = 0; f < frames; f++) {
+    const t0 = performance.now(); const rows = new Set();
+    for (let k = 0; k < 3; k++) { const x = (f * 3 + k) % b.W, y = Math.floor(b.H / 2 + Math.sin((f * 3 + k) / 9) * (b.H / 3)); b.bits[y * b.W + x] = 1; rows.add(y); }
+    b.render([...rows]); scripts.push(performance.now() - t0);
+    const now = await raf(); gaps.push(now - last); last = now;
+  }
+  return { scripts, gaps };
+};
+// A fill: half the bitmap turned to ink at once (a flood fill's worst common case).
+window.fill = async (b) => {
+  await raf(); const t0 = performance.now();
+  for (let y = 0; y < b.H; y++) for (let x = 0; x < b.W; x++) if ((x + y) % 2 === 0 || x < b.W / 2) b.bits[y * b.W + x] = 1;
+  b.render(b.all); const script = performance.now() - t0;
+  const a = await raf(); const c = await raf();
+  return { script, frame: c - a };
+};
+</script></body></html>
