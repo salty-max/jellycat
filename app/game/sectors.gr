@@ -1,0 +1,514 @@
+-- Sectors: write every free sector of a disk in one stroke.
+--
+-- A disk's surface is a grid of sectors, a few of them bad. The head stands on a free sector, already written. A move goes to a
+-- free neighbour (up, down, left, right) and writes it; a written or a bad sector refuses it. Every free sector written is a
+-- done disk. Undo takes back the last move, back to the start and no further. A pointer press on a free sector in line with the
+-- head runs the head there when every sector between is free, one move a sector. Action on a done disk loads the next.
+--
+-- It runs on Jelly-OS's text device (app/game/device.ts has the map): the host pokes the input, bumps the step counter and steps
+-- the VM until "screen ready"; the program draws the disk into the screen and its attributes, and writes the state the window
+-- words. The screen holds no words.
+
+-- The device's registers.
+
+-- The keys held. Sectors is turn-based and reads only what was pressed.
+@addr $FE00
+@volatile
+let held: u8
+
+-- The keys pressed since the last step, a bit each.
+@addr $FE01
+@volatile
+let pressed: u8
+
+-- The screen character the pointer pressed.
+@addr $FE02
+@volatile
+let pointer_col: u8
+
+@addr $FE03
+@volatile
+let pointer_row: u8
+
+-- The host bumps it to start a turn.
+@addr $FE04
+@volatile
+let tick: u8
+
+-- The program sets it once the turn is drawn.
+@addr $FE05
+@volatile
+let ready: u8
+
+-- A sound to play; the host plays it and clears it.
+@addr $FE06
+@volatile
+let cue: u8
+
+-- A command from the window: load disk n, as n + 1. The program clears it.
+@addr $FE07
+@volatile
+let command: u8
+
+-- The state the window words.
+@addr $FE10
+@volatile
+let out_disk: u8
+
+@addr $FE11
+@volatile
+let out_disks: u8
+
+@addr $FE12
+@volatile
+let out_written: u8
+
+@addr $FE13
+@volatile
+let out_total: u8
+
+@addr $FE14
+@volatile
+let out_done: u8
+
+@addr $FE15
+@volatile
+let out_row: u8
+
+@addr $FE16
+@volatile
+let out_col: u8
+
+@addr $FE17
+@volatile
+let out_free: u8
+
+@addr $FE18
+@volatile
+let out_width: u8
+
+@addr $FE19
+@volatile
+let out_height: u8
+
+@addr $FE1A
+@volatile
+let out_left: u8
+
+@addr $FE1B
+@volatile
+let out_top: u8
+
+-- The screen: 40 by 14 characters, then an attribute for each.
+const SCREEN: u16 = $8000
+const ATTRS: u16 = $8230
+const SCREEN_COLS: i16 = 40
+const SCREEN_ROWS: i16 = 14
+const SCREEN_SIZE: u16 = 560
+const INVERSE: u8 = 1
+const DIM: u8 = 2
+
+-- The keys' bits; the directions are also the free neighbours' bits.
+const UP: i16 = 1
+const DOWN: i16 = 2
+const LEFT: i16 = 4
+const RIGHT: i16 = 8
+const ACTION: i16 = 16
+const BACK: i16 = 32
+const POINTER: i16 = 64
+
+-- The cues.
+const STEP: u8 = 1
+const BUMP: u8 = 2
+const DONE: u8 = 3
+
+-- A sector's state.
+const FREE: u8 = 0
+const BAD: u8 = 1
+const WRITTEN: u8 = 2
+
+-- The twelve disks, laid out by hand for this game, from 5x4 to 9x6: growing in size, and broadly in how many wrong turns they
+-- allow (the wrong moves along one stroke rise from 2 on disk 1 to 18 on disk 12, with dips at 7 and 11). Each is its rows, top
+-- to bottom: `.` a free sector, `#` a bad one, `@` the start (free, and written when the disk loads). Every one can be written in
+-- one stroke from its start; app/game/solutions.ts holds one for each, which the tests play. They live in this file because gero
+-- 0.5.5 can't index an array another module exports, and a bake there reads zeros.
+const DISKS: i16 = 12
+
+-- The sectors across and down, disk by disk. Not baked: gero 0.5.5 bakes a [u8; N] two bytes an element.
+const WIDTH: [u8; 12] = [5, 5, 6, 6, 7, 7, 8, 8, 9, 8, 9, 9]
+const HEIGHT: [u8; 12] = [4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6]
+
+-- Every disk's rows, one after the other (a disk starts after the HEIGHT of the ones before it). Baked into the image: built at
+-- start, sixty strings are more than a function's frame holds.
+const ROWS: [str; 60] = bake do
+  [
+    -- 1
+    "@....",
+    ".....",
+    "...#.",
+    ".....",
+    -- 2
+    ".....",
+    ".#...",
+    "..@..",
+    "....#",
+    -- 3
+    "#.....",
+    "......",
+    ".@.#..",
+    "......",
+    -- 4
+    "......",
+    ".#....",
+    "...@..",
+    "....#.",
+    "#.....",
+    -- 5
+    ".......",
+    "..#....",
+    "....@..",
+    ".#...#.",
+    ".......",
+    -- 6
+    "#......",
+    "....#..",
+    ".@.....",
+    ".....#.",
+    "..#....",
+    -- 7
+    "........",
+    ".##...#.",
+    "........",
+    ".#...#..",
+    "...@....",
+    -- 8
+    "........",
+    "..#..#..",
+    "....@...",
+    ".#....#.",
+    "........",
+    -- 9
+    ".........",
+    ".#..#..#.",
+    "....@....",
+    "..#..#...",
+    ".........",
+    -- 10
+    "........",
+    "..#..#..",
+    "........",
+    ".#..@.#.",
+    "........",
+    "...#....",
+    -- 11
+    ".........",
+    ".#...#...",
+    "...#...#.",
+    "....@....",
+    ".#..#.#..",
+    ".........",
+    -- 12
+    ".........",
+    "...#.....",
+    ".#....#..",
+    "...@#....",
+    "..#....#.",
+    "......#.."
+  ]
+end
+
+-- The disk loaded: its sectors row by row, the stroke (the sectors written, in order, the last the head), its size and where it
+-- sits on the screen. The two tables have no initializer: `load` writes what is read of them, and the start's initializers are
+-- built in main's frame, which holds 127 bytes.
+let cells: [u8; 54]
+let path: [u8; 54]
+let written: i16 = 0
+let total: i16 = 0
+let disk: i16 = 0
+let width: i16 = 0
+let height: i16 = 0
+let left: i16 = 0
+let top: i16 = 0
+
+def load(n: i16)
+  disk = n
+  width = WIDTH[n]
+  height = HEIGHT[n]
+  left = (SCREEN_COLS - (width * 4 - 1)) / 2
+  top = (SCREEN_ROWS - (height * 2 - 1)) / 2
+  let first: i16 = 0
+  let k: i16 = 0
+  while k < n
+    first += HEIGHT[k]
+    k += 1
+  end
+  total = 0
+  written = 0
+  let start: i16 = 0
+  let r: i16 = 0
+  while r < height
+    let line = ROWS[first + r]
+    let c: i16 = 0
+    while c < width
+      let i = r * width + c
+      let ch = line.at(c) as char
+      if ch == '#'
+        cells[i] = BAD
+      else
+        cells[i] = FREE
+        total += 1
+        if ch == '@'
+          start = i
+        end
+      end
+      c += 1
+    end
+    r += 1
+  end
+  write(start)
+end
+
+def head() -> i16
+  return path[written - 1]
+end
+
+-- The sector one move from `i` in direction `d`, or -1 off the disk.
+def neighbour(i: i16, d: i16) -> i16
+  let r = i / width
+  let c = i % width
+  if d == UP
+    if r == 0 return -1 end
+    return i - width
+  elif d == DOWN
+    if r == height - 1 return -1 end
+    return i + width
+  elif d == LEFT
+    if c == 0 return -1 end
+    return i - 1
+  end
+  if c == width - 1 return -1 end
+  return i + 1
+end
+
+def is_free(i: i16) -> bool
+  return i >= 0 and cells[i] == FREE
+end
+
+def write(i: i16)
+  cells[i] = WRITTEN
+  path[written] = i as u8
+  written += 1
+end
+
+-- One move from the head; false when the sector there refuses it.
+def advance(d: i16) -> bool
+  let to = neighbour(head(), d)
+  if not is_free(to)
+    return false
+  end
+  write(to)
+  return true
+end
+
+-- The cue for a turn that moved: done when it wrote the last free sector.
+def moved()
+  if written == total
+    cue = DONE
+  else
+    cue = STEP
+  end
+end
+
+def move(d: i16)
+  if advance(d)
+    moved()
+  else
+    cue = BUMP
+  end
+end
+
+def undo()
+  if written <= 1
+    cue = BUMP
+    return
+  end
+  written -= 1
+  cells[path[written]] = FREE
+  cue = STEP
+end
+
+def action()
+  if written < total
+    cue = BUMP
+    return
+  end
+  if disk + 1 < DISKS
+    load(disk + 1)
+  else
+    load(0)
+  end
+end
+
+-- A press on the screen at (col, row): runs the head to the sector there when it is in line and every sector on the way is free.
+def press(col: i16, row: i16)
+  let x = col - left
+  let y = row - top
+  if x < 0 or y < 0 or y % 2 == 1 or x % 4 == 3
+    cue = BUMP
+    return
+  end
+  let r = y / 2
+  let c = x / 4
+  if r >= height or c >= width
+    cue = BUMP
+    return
+  end
+  let at = head()
+  let hr = at / width
+  let hc = at % width
+  let d: i16 = 0
+  let n: i16 = 0
+  if r == hr and c > hc
+    d = RIGHT
+    n = c - hc
+  elif r == hr and c < hc
+    d = LEFT
+    n = hc - c
+  elif c == hc and r > hr
+    d = DOWN
+    n = r - hr
+  elif c == hc and r < hr
+    d = UP
+    n = hr - r
+  else
+    cue = BUMP
+    return
+  end
+  let i = at
+  let k: i16 = 0
+  while k < n
+    i = neighbour(i, d)
+    if not is_free(i)
+      cue = BUMP
+      return
+    end
+    k += 1
+  end
+  k = 0
+  while k < n
+    _ = advance(d)
+    k += 1
+  end
+  moved()
+end
+
+def turn()
+  let asked = command as i16
+  if asked != 0
+    command = 0
+    if asked <= DISKS
+      load(asked - 1)
+    end
+  end
+  let keys = pressed as i16
+  if (keys & UP) != 0 move(UP) end
+  if (keys & DOWN) != 0 move(DOWN) end
+  if (keys & LEFT) != 0 move(LEFT) end
+  if (keys & RIGHT) != 0 move(RIGHT) end
+  if (keys & ACTION) != 0 action() end
+  if (keys & BACK) != 0 undo() end
+  if (keys & POINTER) != 0 press(pointer_col as i16, pointer_row as i16) end
+end
+
+def publish()
+  let at = head()
+  out_disk = disk as u8
+  out_disks = DISKS as u8
+  out_written = written as u8
+  out_total = total as u8
+  out_done = (written == total) as u8
+  out_row = (at / width) as u8
+  out_col = (at % width) as u8
+  let free: i16 = 0
+  if is_free(neighbour(at, UP)) free |= UP end
+  if is_free(neighbour(at, DOWN)) free |= DOWN end
+  if is_free(neighbour(at, LEFT)) free |= LEFT end
+  if is_free(neighbour(at, RIGHT)) free |= RIGHT end
+  out_free = free as u8
+  out_width = width as u8
+  out_height = height as u8
+  out_left = left as u8
+  out_top = top as u8
+end
+
+def put(x: i16, y: i16, ch: char, attr: u8)
+  let at = (y * SCREEN_COLS + x) as u16
+  mem.poke(SCREEN + at, ch as u8)
+  mem.poke(ATTRS + at, attr)
+end
+
+def sector(x: i16, y: i16, a: char, b: char, c: char, attr: u8)
+  put(x, y, a, attr)
+  put(x + 1, y, b, attr)
+  put(x + 2, y, c, attr)
+end
+
+-- The disk: free `[ ]`, bad `###` (dim), written in inverse joined along the stroke (the whole gap across, its middle character
+-- down), the head `[@]` at the stroke's end.
+def draw()
+  mem.memset(SCREEN, 32, SCREEN_SIZE)
+  mem.memset(ATTRS, 0, SCREEN_SIZE)
+  let at = head()
+  let i: i16 = 0
+  while i < width * height
+    let x = left + (i % width) * 4
+    let y = top + (i / width) * 2
+    let s = cells[i]
+    if s == BAD
+      sector(x, y, '#', '#', '#', DIM)
+    elif s == FREE
+      sector(x, y, '[', ' ', ']', 0)
+    elif i == at
+      sector(x, y, '[', '@', ']', 0)
+    else
+      sector(x, y, ' ', ' ', ' ', INVERSE)
+    end
+    i += 1
+  end
+  let k: i16 = 1
+  while k < written
+    let a: i16 = path[k - 1]
+    let b: i16 = path[k]
+    let lo = a
+    if b < lo lo = b end
+    let x = left + (lo % width) * 4
+    let y = top + (lo / width) * 2
+    if a / width == b / width
+      put(x + 3, y, ' ', INVERSE)
+    else
+      put(x + 1, y + 1, ' ', INVERSE)
+    end
+    k += 1
+  end
+end
+
+-- The step count the last turn answered. A global, as everything main keeps: in gero 0.5.5 a call can overwrite main's locals in
+-- a module with an array initializer.
+let answered: u8 = 0
+
+def main()
+  load(0)
+  answered = tick
+  publish()
+  draw()
+  ready = 1
+  while true
+    while tick == answered
+    end
+    answered = tick
+    turn()
+    publish()
+    draw()
+    ready = 1
+  end
+end

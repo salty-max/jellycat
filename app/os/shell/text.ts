@@ -33,10 +33,15 @@ export const shellUiText = texts(
     noLab: "gero: the Lab is not available here",
     noPrograms: "gero: could not load the programs",
     noProgram: (name: string) => `gero: no program named ${name}`,
+    /** `sectors` and `bitmap` (unlisted) in a shell with no window to open (Storybook, the tests). */
+    noSectors: "sectors: the game is not available here",
+    noBitmap: "bitmap: Bitmap is not available here",
     /** The Terminal's line when it opens a window, the window named as its title bar names it (`opened Hundo Readme`). */
     openedReadme: (window: string) => `opened ${window}`,
     openedScreenshots: (window: string) => `opened ${window}`,
     openedLab: (window: string) => `opened ${window}`,
+    openedSectors: (window: string) => `opened ${window}`,
+    openedBitmap: (window: string) => `opened ${window}`,
   },
   {
     input: "Saisie du terminal",
@@ -62,9 +67,14 @@ export const shellUiText = texts(
     noLab: "gero: le Labo n'est pas disponible ici",
     noPrograms: "gero: impossible de charger les programmes",
     noProgram: (name) => `gero: aucun programme nommé ${name}`,
+    noSectors: "sectors: le jeu n'est pas disponible ici",
+    noBitmap: "bitmap: Bitmap n'est pas disponible ici",
     // The French agrees with the window: le Lisez-moi, le Labo (ouvert), les Captures d'écran (ouvertes).
     openedReadme: (window) => `${window} ouvert`,
     openedScreenshots: (window) => `${window} ouvertes`,
     openedLab: (window) => `${window} ouvert`,
+    // A program's name takes the masculine singular: Secteurs (ouvert), Bitmap (ouvert).
+    openedSectors: (window) => `${window} ouvert`,
+    openedBitmap: (window) => `${window} ouvert`,
   },
 );

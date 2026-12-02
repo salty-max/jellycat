@@ -204,3 +204,36 @@
   height: 16px;
   padding: 3px;
 }
+
+/* The About sheet (the footer's Jelly-OS 1.0): the studio, the build's rows on the Control Panel's 8ch label column, then the credits,
+   each name at the left and its licence dim at the right. */
+.dlg-about {
+  padding: 10px 12px 14px;
+}
+.dlg-about p,
+.dlg-about dl,
+.dlg-about dd {
+  margin: 0;
+}
+.dlg-build {
+  display: grid;
+  grid-template-columns: 8ch minmax(0, 1fr);
+  column-gap: 10px;
+  margin-top: 8px;
+}
+.dlg-build dt,
+.dlg-built,
+.dlg-credits dd {
+  color: var(--phosphor-dim);
+}
+.dlg-built {
+  margin-top: 12px;
+}
+.dlg-credits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+.dlg-credits dd {
+  text-align: right;
+}

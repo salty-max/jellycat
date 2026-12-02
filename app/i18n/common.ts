@@ -47,10 +47,15 @@ export const commonText = texts(
     readme: "Readme",
     lab: "Lab",
     contact: "Contact",
+    sectors: "Sectors",
+    /** Bitmap, the paint app: its name in both languages, as French developers say it. */
+    bitmap: "Bitmap",
     /** A folder's count, on the desktop and on the phone: `4 items`, or `1 item`. */
     items: (count: number) => `${count} item${count === 1 ? "" : "s"}`,
     /** A window's close box, the phone's viewer and sheet. */
     close: "Close",
+    /** The credits' heading, in About on the desktop and in the phone's About sheet: what the visitor's browser runs comes under it. */
+    builtWith: "Built with",
     /** A project's README whose chunk didn't arrive: the desktop's Readme window, the phone's project page, the shell's `cat`. */
     readmeFailed: "README: could not be loaded",
     /** A project's windows, by its name, as the title bars, the Terminal's lines and the phone's viewer name them. */
@@ -77,9 +82,12 @@ export const commonText = texts(
     readme: "Lisez-moi",
     lab: "Labo",
     contact: "Contact",
+    sectors: "Secteurs",
+    bitmap: "Bitmap",
     // French counts 0 and 1 as singular.
     items: (count) => `${count} élément${count > 1 ? "s" : ""}`,
     close: "Fermer",
+    builtWith: "Construit avec",
     readmeFailed: "README\u00a0: chargement impossible",
     infoTitle: (name) => `Infos ${of(name)}`,
     readmeTitle: (name) => `Lisez-moi ${of(name)}`,

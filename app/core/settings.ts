@@ -82,7 +82,7 @@ export function sanitize(value: unknown): Partial<Settings> {
   return out;
 }
 
-/** The most icons a saved layout may name: the desktop has seven, so anything far past that is not ours. */
+/** The most icons a saved layout may name: the desktop has eight, so anything far past that is not ours. */
 const MAX_ICONS = 32;
 /** The farthest cell a saved layout may name, either way: far past any screen's grid. */
 const MAX_CELL = 64;

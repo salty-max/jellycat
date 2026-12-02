@@ -44,6 +44,10 @@ const LINES = [
   "date",
   "tree",
   "open hundo",
+  // The unlisted ones: the boot's log, the build, the time since the desktop started.
+  "dmesg",
+  "uname -v",
+  "uptime",
 ];
 
 /**
@@ -120,6 +124,10 @@ async function walk(page: Page, locale: Locale): Promise<string[]> {
   await expect(log.getByText(t.openedReadme(d.readme), { exact: true })).toBeVisible();
   await type("gero");
   await expect(log.getByText(t.openedLab(d.lab), { exact: true })).toBeVisible();
+  await type("sectors");
+  await expect(log.getByText(t.openedSectors(d.sectors), { exact: true })).toBeVisible();
+  await type("bitmap");
+  await expect(log.getByText(t.openedBitmap(d.bitmap), { exact: true })).toBeVisible();
   await look();
 
   // Shut down, then restart: the shut-down screen, then the boot's log over the tube, its last line in the language.

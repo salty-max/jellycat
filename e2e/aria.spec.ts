@@ -173,7 +173,7 @@ test.describe("the phone", () => {
               - paragraph: gero-lab.vercel.app
               - paragraph: Browser playground for the Gero VM.
       - contentinfo:
-        - paragraph: Jelly-OS 1.0
+        - button "Jelly-OS 1.0"
     `);
   });
 
@@ -216,7 +216,7 @@ test.describe("the phone", () => {
         - button "Send"
         - status
       - contentinfo:
-        - paragraph: Jelly-OS 1.0
+        - button "Jelly-OS 1.0"
     `);
   });
 
@@ -279,7 +279,7 @@ test.describe("the phone", () => {
             - link "Next Farseer":
               - /url: /projects/farseer
       - contentinfo:
-        - paragraph: Jelly-OS 1.0
+        - button "Jelly-OS 1.0"
     `);
   });
 
@@ -295,6 +295,34 @@ test.describe("the phone", () => {
         - button "Previous" [disabled]
         - button "Next"
         - button "Close"
+    `);
+  });
+
+  test("the About sheet", async ({ page }) => {
+    await open(page, "/", "phone");
+    await page.getByRole("button", { name: "Jelly-OS 1.0" }).tap();
+    await expect(page.getByRole("dialog")).toMatchAriaSnapshot(`
+      - dialog "Jelly-OS 1.0":
+        - heading "Jelly-OS 1.0" [level=2]
+        - button "Close"
+        - paragraph: Jellycat Studio
+        - term: Commit
+        - definition: /[0-9a-f]{7}|-/
+        - term: Date
+        - definition: /\\w{3} \\w{3} \\d{2} \\d{4} \\d{2}:\\d{2}:\\d{2}/
+        - paragraph: Built with
+        - term: /React \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /React Router \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /Base UI \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /zustand \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: VT323
+        - definition: SIL Open Font License 1.1
+        - term: /gero \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
     `);
   });
 
@@ -381,6 +409,65 @@ test.describe("the desktop", () => {
         - status: halted, 1,076 steps
         - log "Output": /Fizz/
     `);
+  });
+
+  test("Sectors' window", async ({ page }) => {
+    await open(page, "/", "desktop");
+    await page.getByRole("option", { name: "Sectors" }).dblclick();
+    const sectors = page.getByRole("dialog", { name: "Sectors" });
+    await expect(sectors.locator(".app-info")).toContainText("Disk 1 of 12");
+    await page.keyboard.press("ArrowDown");
+    await expect(sectors.getByRole("status")).toHaveText("Row 2, column 1. Free: down, right.");
+    // The screen's characters are hidden: the group is named, and the status says what they show.
+    await expect(sectors).toMatchAriaSnapshot(`
+      - dialog "Sectors":
+        - 'group "Sectors: arrows move, Shift and arrows resize"':
+          - button "Collapse"
+          - button "Zoom"
+          - button "Close"
+        - text: Disk 1 of 12 2 of 19 written
+        - group "Screen"
+        - status: "Row 2, column 1. Free: down, right."
+        - button "Disk 1"
+        - button "Undo"
+        - button "Start over"
+    `);
+  });
+
+  test("Bitmap's window", async ({ page }) => {
+    await open(page, "/", "desktop");
+    await page.getByRole("option", { name: "Jelly HD" }).dblclick();
+    await page.getByRole("dialog", { name: "Jelly HD" }).getByRole("option", { name: "Bitmap" }).dblclick();
+    const bitmap = page.getByRole("dialog", { name: "Bitmap" });
+    await expect(bitmap.getByRole("application")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(bitmap.getByRole("status")).toHaveText("x 65, y 48, ink");
+    // The drawing is an application, so a reader hands it the keys; its status says where the cursor is and what is under it.
+    await expect(bitmap).toMatchAriaSnapshot(`
+      - dialog "Bitmap":
+        - 'group "Bitmap: arrows move, Shift and arrows resize"':
+          - button "Collapse"
+          - button "Zoom"
+          - button "Close"
+        - text: Pencil, Ink x 65, y 48
+        - radiogroup "Tools":
+          - radio "Pencil" [checked]
+          - radio "Eraser"
+          - radio "Line"
+          - radio "Box"
+          - radio "Fill"
+        - radiogroup "Patterns":
+          - radio "Ink" [checked]
+          - radio "Paper"
+          - radio "Checks"
+          - radio "Dots"
+          - radio "Diagonal"
+          - radio "Stripes"
+        - application "Drawing, 128 by 96"
+        - status: x 65, y 48, ink
+    `);
+    await expect(bitmap.getByRole("application")).toHaveAccessibleDescription("x 65, y 48, ink");
   });
 
   test("a project's Info window", async ({ page }) => {
@@ -486,8 +573,31 @@ test.describe("the desktop", () => {
     await page.getByRole("menuitem", { name: "About Jelly-OS" }).press("Enter");
     await expect(page.getByRole("alertdialog")).toMatchAriaSnapshot(`
       - alertdialog "Jelly-OS 1.0":
+        - button "Credits" [expanded=false]
         - paragraph: Jelly-OS 1.0
         - text: Jellycat Studio
+        - button "OK"
+    `);
+    // The cat shows the credits: each library's name and version, and its licence.
+    await page.getByRole("alertdialog").getByRole("button", { name: "Credits" }).press("Enter");
+    await expect(page.getByRole("alertdialog")).toMatchAriaSnapshot(`
+      - alertdialog "Jelly-OS 1.0":
+        - button "Credits" [expanded]
+        - paragraph: Jelly-OS 1.0
+        - text: Jellycat Studio
+        - paragraph: Built with
+        - term: /React \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /React Router \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /Base UI \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: /zustand \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
+        - term: VT323
+        - definition: SIL Open Font License 1.1
+        - term: /gero \\d+\\.\\d+\\.\\d+/
+        - definition: MIT
         - button "OK"
     `);
   });

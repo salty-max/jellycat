@@ -16,6 +16,8 @@ import {
 import { formatDate, formatLogin } from "../i18n/format";
 import { isLocale, type Locale } from "../i18n/locale";
 import type { Text } from "../i18n/text";
+import { bootFacts, fsWalk, LABEL_WIDTH, walkText, type Machine } from "../os/boot/facts";
+import { BUILD, type BuildFacts } from "./build";
 import type { Block } from "./readme";
 import { help, shellText } from "./shell-text";
 import { OS_NAME, OS_VERSION } from "./site";
@@ -51,8 +53,8 @@ export type PageSource = { kind: "readme"; slug: string } | { kind: "lines"; lin
 
 /**
  * What the host does, in order. `clear` empties the log before this line's output is printed (the echo of the line
- * included). `openProject` comes with the card already printed. `page`, `view`, `gero`, `browse` and `logout` end the line: what
- * follows them after a `&&` is not run.
+ * included). `openProject` comes with the card already printed. `page`, `view`, `gero`, `sectors`, `bitmap`, `browse` and `logout` end
+ * the line: what follows them after a `&&` is not run.
  */
 export type Effect =
   | { kind: "openProject"; slug: string }
@@ -63,6 +65,9 @@ export type Effect =
   | { kind: "browse" }
   /** `gero`: the host opens the Lab, on `program` and running it when `run`; `help` lists the programs. The host knows the programs, so it also answers a name it has none of. */
   | { kind: "gero"; action: "open" | "run" | "help"; program?: string }
+  /** `sectors` and `bitmap` (unlisted): the host opens the game or Bitmap, or says it has none. */
+  | { kind: "sectors" }
+  | { kind: "bitmap" }
   /** `lang fr`: the host switches the site's language (app/i18n/locale.ts `setLocale`). */
   | { kind: "lang"; locale: Locale }
   | { kind: "clear" }
@@ -119,6 +124,12 @@ interface Env {
   now: Date;
   /** The site's language: the commands print in it, and `lang` names it. */
   locale: Locale;
+  /** What the browser says of the visitor's machine, read when the line is typed (`dmesg`); without it, only the clock is known. */
+  machine?: Omit<Machine, "now">;
+  /** When the desktop started in this tab, its first start or its last Restart (`uptime`); without it, now. */
+  started?: Date;
+  /** The build's commit and time (`uname -v`); the bundle's own (app/core/build.ts) without it. */
+  build?: Pick<BuildFacts, "commit" | "time">;
 }
 
 interface Out {
@@ -136,6 +147,30 @@ interface Out {
 type Handler = (args: string[], out: Out, env: Env) => void;
 
 const say = (out: Out, ...lines: Line[]) => out.lines.push(...lines);
+
+/**
+ * `dmesg`: the boot's log, which the boot itself keeps from screen readers: the banner, then each label (dim) and its value, from the
+ * boot's own facts (app/os/boot/facts.ts, plain functions the boot and the shell share).
+ */
+function dmesg(env: Env, locale: Locale): Line[] {
+  const walk = fsWalk();
+  const facts = bootFacts({ ...env.machine, now: env.now }, locale);
+  return [plain(banner()), ...facts.map(({ label, value }): Line => [{ kind: "dim", text: label.padEnd(LABEL_WIDTH) }, text(value ?? walkText(walk[walk.length - 1], locale))])];
+}
+
+const two = (value: number) => String(value).padStart(2, "0");
+
+/**
+ * `uptime`, as procps writes it, less the load average a browser doesn't give: the time now, then how long since `started` in whole
+ * minutes (`4 min`, `1:05`, `2 days, 1:05`), then the one user.
+ */
+function uptime(now: Date, started: Date, t: Out["t"]): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - started.getTime()) / 60_000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor(minutes / 60) % 24;
+  const since = [...(days ? [t.upDays(days)] : []), hours ? `${hours}:${two(minutes % 60)}` : `${minutes % 60} min`].join(", ");
+  return t.uptime(`${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`, since);
+}
 
 /** `a`, `a/b`: how `ls` joins a name to the directory it was asked about. */
 const joinTo = (target: string, name: string) => (target === "." ? name : target.replace(/\/$/, "") + "/" + name);
@@ -229,6 +264,16 @@ const COMMANDS: Record<string, Handler> = {
     else return say(out, plain(out.t.geroUse));
     out.stop = true;
   },
+  // Unlisted: the game's and Bitmap's door in the Terminal (Bitmap has no desktop icon). Their words, and the window, are the host's,
+  // printed after the line's own, so the line ends here, as `gero`'s does.
+  sectors: (_args, out) => {
+    out.effects.push({ kind: "sectors" });
+    out.stop = true;
+  },
+  bitmap: (_args, out) => {
+    out.effects.push({ kind: "bitmap" });
+    out.stop = true;
+  },
   tree: (_args, out) => {
     const projects = nodeAt(["projects"], out.locale) as FsDir;
     say(out, plain("~/projects"));
@@ -271,7 +316,16 @@ const COMMANDS: Record<string, Handler> = {
   history: (_args, out) => say(out, ...out.history.map((entry, index) => plain(String(index + 1).padStart(4) + "  " + entry))),
   whoami: (_args, out) => say(out, plain("guest")),
   date: (_args, out, env) => say(out, plain(formatDate(env.now, out.locale))),
-  uname: (args, out) => say(out, plain(args.includes("-a") ? `${OS_NAME} ${OS_VERSION} jellycat tty1` : OS_NAME)),
+  // Unlisted, with `uptime` and `uname -v`: the boot's log, readable.
+  dmesg: (_args, out, env) => say(out, ...dmesg(env, out.locale)),
+  uname: (args, out, env) => {
+    if (args.includes("-a")) return say(out, plain(`${OS_NAME} ${OS_VERSION} jellycat tty1`));
+    if (!args.includes("-v")) return say(out, plain(OS_NAME));
+    // The build: its commit and its time, in `date`'s format.
+    const { commit, time } = env.build ?? BUILD;
+    say(out, plain(`${commit} ${time ? formatDate(new Date(time), out.locale) : "-"}`));
+  },
+  uptime: (_args, out, env) => say(out, plain(uptime(env.now, env.started ?? env.now, out.t))),
   echo: (args, out) => say(out, args.length ? plain(args.join(" ")) : []),
   logout: (_args, out) => {
     out.effects.push({ kind: "logout" });

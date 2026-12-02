@@ -81,6 +81,12 @@ changes this file in the same pull request.
   the same way (ink with paper counters), and turns with the bar's titles when its menu is open; it is never redrawn.
 - They are SVG components (`app/os/icons/`), one square path per pixel, never scaled to a fraction, and hidden from screen readers:
   the label next to an icon names it.
+- Sectors' icon is a disk's surface as a grid of sectors, four across and three down: written ones solid, free ones hollow (the mockup's
+  icon sheet, `mockups/phase-3.html`). Its large grid has a two-cell gap in the middle of the row, where the mockup's has one,
+  so the art stands centred on its 24 cells as the others do (an even width can't centre on 24 cells with an odd one); its small one is the mockup's.
+- Bitmap's icon is a framed picture. Its large grid is the mockup's (`#bitmap-icons`): a patch of checks and a stroke rising across it
+  in a double frame, its rows made whole (some of the mockup's stopped a cell short of the frame). Its small one is redrawn: in the
+  mockup's double frame the picture had too little room to read at 2x, so it has one frame, round a box of checks and the stroke.
 - All four project folders (web, addons, engines, tools) use the folder icon.
 - The Control Panel's icon is the one icon with no label beside it: in the phone's header it is a 44px button named Control Panel
   (`aria-label`), the 32px icon centred in it, and inverse video (its inside turned with it) while pressed and while its sheet is open.
@@ -116,19 +122,22 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     | Another folder with items (Jelly HD, Projects) | File, View, Special, Window | File: Open, Close Window. View: by Icon, by Name |
     | The empty Trash | File, Special, Window | File: Close Window |
     | A text window (the studio's Readme, a project's Readme, the legal notice) and Contact, the Lab, the Terminal | File, Edit, Special, Window | File: Close Window. Edit: Copy, Select All |
-    | Any other window (Info, Screenshots, Control Panel) | File, Special, Window | File: Close Window |
+    | Bitmap | File, Edit, Special, Window | File: New, Save as PNG..., Close Window. Edit: Undo, Copy (the picture) |
+    | Any other window (Info, Screenshots, Control Panel, Sectors) | File, Special, Window | File: Close Window |
 
-    The cat menu, in every case: About (a dialog naming the OS, its version and the studio), the legal notice (`Legal notice`,
+    The cat menu, in every case: About (a dialog naming the OS, its version and the studio, with its credits behind the cat: see
+    the alert below), the legal notice (`Legal notice`,
     `Mentions légales`: its window, see Mentions légales) and Control Panel. Special, in every case: the three phosphors, CRT effects
     (scanlines and glow on, or every effect off), Dither pattern, Sound (a check item, see Sound), Restart and Shut Down... Window: the
     open windows in the order they opened, the one in front checked (none while the desktop is). Open and Get Info act on the selection
     in front (a desktop icon on the desktop, an item of the folder in front), Close Window on the window in front. Clean Up puts the
     icons back on their default layout and forgets the saved one, dim while there is none. Copy puts the text selected in the window in
     front on the clipboard (in the field it last had the focus in, else the page's selection inside the window; dim with none, and
-    in an e-mail field, whose selection a page can't read); Select All selects the whole of that field or text, or the window's first,
-    and puts the focus there. A press on the bar leaves a selection where it was (the bar can't be selected), so both read it as it
+    in an e-mail field, whose selection a page can't read); in Bitmap, Copy is the picture, and never dim once the window's code is there (see Bitmap). Select All
+    selects the whole of that field or text, or the window's first, and puts the focus there. A press on the bar leaves a selection where it was (the bar can't be selected), so both read it as it
     stands when the menu opens.
-  - Removed, as doing nothing: Edit's Undo, Cut and Paste and the all-dim Edit menu (Undo had nothing to undo; Paste reads the
+  - Removed, as doing nothing: Edit's Undo, Cut and Paste and the all-dim Edit menu (Undo had nothing to undo, and comes back in
+    Bitmap's Edit, where it has; Paste reads the
     clipboard, which a browser lets a page do only behind a permission prompt; the fields keep the keyboard's own Cut, Paste and Undo),
     View's two items on a window that isn't a folder, Get Info where a folder holds no project, Open where nothing can be selected,
     Close Window with no window in front, and the Window menu's `No windows`.
@@ -143,9 +152,10 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   stands on the foot of a box as tall as the tallest (51px), so the labels line up across a row; its label is 8px under it, on 30px
   lines, and 23px clear of the icon under it. A label sits on a patch of the tube's black and never wraps: a nine-letter one
   (`Corbeille`, `Lisez-moi`) is 109px, 9px clear of the cell's sides. Six rows fit a 1280x720 screen's desktop, seven a 1440x900 one,
-  four the smallest (768x520).
-  - The default layout is a desktop's: down the rightmost column from the top (Jelly HD, Projects, Readme, Terminal, Lab, Contact),
-    then down the next column to the left where the rows don't hold them all, and Trash apart in the rightmost column's bottom cell.
+  eight a desktop 896px tall (a 1280x942 screen), four the smallest (768x520).
+  - The default layout is a desktop's: down the rightmost column from the top (Jelly HD, Projects, Readme, Terminal, Lab, Contact,
+    Sectors), then down the next column to the left where the rows don't hold them all (two columns up to a desktop 895px tall, one
+    from 896px), and Trash apart in the rightmost column's bottom cell.
     Windows keep clear of the rightmost column's 128px (zoom, cascade); the Readme the desktop opens with keeps clear of every column
     the default layout takes.
   - A press and a move of 4px or more drags an icon, with a mouse or a finger (the icons take `touch-action: none`): a copy of it
@@ -156,13 +166,15 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
     over taken ones, and stop at the grid's edge; that move doesn't look at the windows, so it can take an icon under one, as a
     window can be moved over one.
   - The layout is saved with the settings (`icons`: each icon's cell), the whole of it at each move, and drawn again on the next
-    visit. A desktop too small for one of its cells shows the default layout instead and keeps the saved one for a larger window;
+    visit. A desktop too small for one of its cells shows the default layout instead and keeps the saved one for a larger window; a save from
+    before an icon was added (Sectors, the eighth) keeps every cell it has, and the new icon takes its default cell, or the free cell
+    nearest it when a visitor's icon stands there (the same rule as a drop), so no visitor's layout jumps the day an icon arrives;
     View's Clean Up (on the desktop) forgets it. The icons are placed by their cell in CSS (`right`, `top`) and the grid's size is read
     before the first paint, so nothing moves once they show.
 - The desktop starts with the studio's Readme alone (`opening` in `app/os/desktop/windows/geometry.ts`, opened by `openDesktop`), on a
   first load, on Restart and when a window first crosses into the desktop's size; Projects and the Terminal open from their icons.
   It stands centred across the room left of the icons (every column their default layout takes: two on a desktop whose rows don't
-  hold all seven, as at 1280x800), as tall as the desktop less the same margin above and below (8px on the smallest desktop, about
+  hold all eight, as at 1280x800, 1280x900 and 1440x900), as tall as the desktop less the same margin above and below (8px on the smallest desktop, about
   53px at 1280x800, 96px at most), as wide as the longest line of either language's lead (the French's 55 characters), in its large
   type where that room has the width for those lines and the desktop the height for the lead and the band under it, its compact type
   otherwise (a tablet held upright, 1024x768, 768x520), wrapped at the spaces where even that is too wide (768x520). It opens silent
@@ -220,10 +232,23 @@ by the live site, the asset exporter and the link-preview renderer; the non-cat 
   - An alert (Base UI's AlertDialog) is modal, at least 480×200: the icon beside the message, centred in the space above the
     buttons, the first line naming it, further lines in the dim ink, buttons at the bottom right.
     Focus is on the default button; Enter presses it. A click outside doesn't close it. It sits in the same place as a dialog window.
+  - About's cat is a button, `Credits` (`Crédits`), drawn as the icon is (no frame: a hidden thing), with the dashed ring on keyboard
+    focus; a click, Enter or Space shows the credits under the OS and the studio (`aria-expanded`), and again hides them. The credits
+    are under a 2px dotted rule in the dim ink, 16px down: `Built with` (`Construit avec`, dim), then a row each, the name and its
+    installed version at the left and the licence dim at the right (React, React Router, Base UI, zustand, VT323, gero:
+    `app/core/build.ts`, read at build; README Build). The dialog grows down and keeps its 480px (the mockup's `#d-about` is 600px
+    wide: at 480 the longest row, `VT323` and `SIL Open Font License 1.1`, still fits, and the cat doesn't move sideways under the
+    pointer as it opens); OK stays the default button and the focus stays on the cat. About opens with them hidden every time.
 - Selection: one click selects, a second click or a double click opens, Enter opens the focused icon.
 - ↑ and ↓ move between icons and select, in the order a reader meets them as they stand (column by column from the right, each from
   the top), Home and End to the first and the last; Shift and the arrows move one (see the grid). A click on the bare desktop deselects. The clock is drawn on the
   client only (the page is prerendered).
+- Type-to-select, as a list box does it, on the desktop's icons and in a folder's items (`app/os/desktop/typeahead.ts`): letters typed
+  in a run, each within a second of the last, select and focus the first name from the focused one on that starts with them, in the
+  page's language, case and accents aside; one letter, or the same letter again, steps to the next name starting with it, round to the
+  first. A run starts with a letter or a digit; inside one, a space or a mark counts too (`Jelly HD`, `Lisez-moi`). Never with Ctrl,
+  Cmd or Alt; any other key (an arrow, Home, Enter, a lone `?`) ends the run and keeps its own job. It lives on the items, so a text
+  field's keys never reach it.
 - Focus rings are a 1px dashed line in ink on paper and in the phosphor on the tube's black.
 - The boot screen is the dark tube: its name, `Jelly-OS 1.0` (the page's `h1`), and `Starting up` are in the page as visually hidden
   text (`sr-only`), for readers and crawlers, and nothing is painted. It is the page's first paint on a computer, and what shows until
@@ -342,7 +367,14 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   least), Previous with its arrow at the left and Next at the right; at the ends the missing one is left empty.
 - The footer, on every page: `Jelly-OS 1.0` in the dim tone on the left and the legal notice's name in the page's language on the
   right (`Legal notice`, `Mentions légales`, with no `lang` of its own), an underlined link in the dim tone to `/legal-notice`, under a
-  1px rule.
+  1px rule. `Jelly-OS 1.0` is a button (drawn as the text, a hidden thing; inverse video while pressed and while its sheet is open)
+  that opens the About sheet.
+- The About sheet: drawn as the Control Panel's (below), its title `Jelly-OS 1.0`, then `Jellycat Studio`, the build's `Commit` and
+  `Date` (the same words in both languages; a dim 8ch label column, the values as `uname -v` says them, the date in `date`'s format
+  and the page's language) and, 12px down, `Built with` (`Construit avec`, dim) and the credits as About's (a name and version at the
+  left, the licence dim at the right). A tap on the page behind, Esc, Android's back gesture and the close box close it; the focus
+  goes to the close box and comes back to the footer's button. Its code is in the Control Panel sheet's chunk (`app/os/phone/sheets.ts`),
+  fetched once the browser is idle: nothing of the desktop's loads for it.
 - The Control Panel's sheet: a window docked at the bottom, 8px from the screen's edges and at most 640px wide, with the window's
   1px frame, the hard 3px shadow in the dim tone and an inverse title bar (`Control Panel` or `Panneau de configuration`, and a close box (`Close`, `Fermer`): the desktop's glyph in a dark square, a 44×32
   target). Under it the desktop Control Panel's Phosphor (Green, Amber, White), Effects (Scanlines, Glow, Flicker), Sound (`On`) and Language (`English`, `Français`) in 44px rows;
@@ -376,12 +408,23 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
   in a listing and a command aren't. Hover is inverse video.
 - The output is `role="log"`. The first paint is the welcome and the prompt; the typed login (banner, `jellycat login: guest`, last
   login, welcome) plays on `logout` and `exit` only, and any key or click skips it, as does `prefers-reduced-motion`.
+- Unlisted, as `more` and `exit` are (left out of `help`, completed by Tab, so `d` and Tab shows `date  dmesg`): `dmesg` prints the
+  boot's log, which the boot keeps from screen readers: the banner `Jelly-OS 1.0 tty1`, then each label (dim, padded to 12) and value
+  as the boot prints them (`app/os/boot/facts.ts`), the machine read as the line runs (a value the browser doesn't give is `-`), Jelly
+  HD's count, Projects and Lab, no `Starting up`; `uname -v` prints the build, its commit and its time in `date`'s format
+  (`d74a2b3 Tue Dec 01 2026 19:21:13`; README Build), while `uname` and `uname -a` print what they did; `uptime` prints the time now
+  and how long since the desktop started in this tab (its first start, its last Restart; kept in memory only) as procps writes it,
+  less the load average a browser doesn't give (`19:41:07 up 4 min, 1 user`, `up 1:05`, `up 2 days, 1:05`; in French `en marche
+  depuis 4 min, 1 utilisateur`, procps having no French of its own for that line); `sectors` and `bitmap` open the game and Bitmap
+  (Bitmap's second door, as it has no desktop icon), print `opened Sectors`, `opened Bitmap` (`Secteurs ouvert`, `Bitmap ouvert`) and
+  end the line, as `gero` does;
+  a shell with nothing to open says `sectors: the game is not available here`, `bitmap: Bitmap is not available here`.
 - `gero` opens the Lab and prints `opened Lab`; `gero run <program>` opens it on that program and runs it (a run still going is
   ended first, as Run does); `gero help` lists the programs, each a name that runs it. A name the Lab doesn't have is
   `gero: no program named <name>`, and the programs' names (fetched the first time `gero` is typed) complete with Tab. A shell
   with no Lab to open (Storybook, the tests) says `gero: the Lab is not available here`.
 - The shell fills its box, the Terminal window on the desktop. The host plugs in through props: `onOpenProject`, `onPage`, `onView`,
-  `onOpenLab`, `onLabPrograms` and a full-screen slot for `browse`; without one it shows a placeholder that says so. A full-screen view gets every key typed, none reaching the prompt behind it.
+  `onOpenLab`, `onOpenSectors`, `onOpenBitmap`, `onLabPrograms` and a full-screen slot for `browse`; without one it shows a placeholder that says so. A full-screen view gets every key typed, none reaching the prompt behind it.
 - The status bar's clock is client-only: it is not in the markup the server renders.
 - Messages read like a Unix shell's (`jsh: foo: command not found`), never chatty.
 - In the page's language (`app/core/shell-text.ts` for what a command prints, `app/os/shell/text.ts` for the rest). The commands, their
@@ -488,7 +531,11 @@ position. Nothing on it needs a keyboard. Its code is `app/os/phone/`; the READM
     can reach without skipping it; a skipped boot doesn't play it;
   - on the phone, the high click when the viewer or the sheet opens and the lower one when it goes (not when a turned phone swaps
     the layout under it);
-  - turning Sound on plays the high click.
+  - turning Sound on plays the high click;
+  - in Sectors, each from the game's cue register: `step`, a short tick (a square at 1568 Hz, 18 ms), for a move, a pointer's run,
+    and an Undo; `bump`, a low blip (a triangle falling from 196 to 147 Hz with a square an octave below, 90 ms), for a move, a
+    run, an Undo or an Enter the game refuses; `done`, two rising notes (a square at 784 Hz then 1047 Hz, each with a triangle an octave
+    below, 260 ms in all), when a disk's last free sector is written. Loading a disk plays nothing.
 - Never autoplaying. The `AudioContext` is made by a click or a key and by nothing else: by the click that turns sound on, or by the
   first click or key after a reload with sound saved on (a finger going down, which may be a scroll, and Esc don't count: they
   don't activate the page for the browser). Until then the page is silent, and nothing a page does by itself (a window
@@ -532,6 +579,103 @@ a chunk of the desktop's loaded when the window first opens; the module it runs,
 - Differences from the mockup, which is a static frame: the editor opens at its first line, where the mockup shows it scrolled; the
   output pane scrolls, where the mockup clips its overflow; before the programs arrive the picker and the info line say `-` and the
   editor is empty and read-only.
+
+## Sectors
+
+A puzzle on a disk's surface (`mockups/phase-3.html`, `#g-sectors`; the decisions are in `docs/phase-3.md`). A desktop window only: it has
+no address and no phone version. Its code is `app/os/game/`, a chunk of the desktop's loaded when the window opens; the engine is
+`app/game/` (a Gero program, `sectors.gr`, on gero.wasm and a small device), which loads then too. Nothing is stored: the window
+remembers its disk while it is open, and a page load starts at disk 1.
+
+- The icon is the sector grid (see Icons), in the icon column after Contact, and `Sectors` (`Secteurs`) in Jelly HD is an Application.
+  One window, titled `Sectors`, its body 504x588 (520 wide outside, like the mockup's, and 642 tall: the mockup draws a screen of
+  nine rows and no status, the window holds the device's whole 40 by 14 screen and the status line under it); opening it again brings
+  it to the front and the focus to its screen. It is any other window in the menu map: File's Close Window, Special, Window.
+- The info line holds the disk and the count, `Disk 3 of 12` and `13 of 35 written` (`Disque 3 sur 12`, `13 écrits sur 35`), `-` on both
+  sides until the program has run. The screen is the tube's black in a 2px frame of ink (the Terminal's body), 16px in on each side: 40
+  characters of the 28px type across and 14 rows of 28px down (the mockup's rows are 32px: they would not fit a 1280x720 desktop with
+  the status and the buttons), each row an element of DOM text, drawn again only when it changed, inverse video as the shell draws it
+  (the stroke), the dim tone for a bad sector, both together a block of the dim tone. The program centres the disk on it: the mockup's
+  "disk 3" is an 8x5 at the left; ours is 6x4 (its 8x5 is closer to disk 7). The screen is `aria-hidden` inside a group named `Screen`
+  (`Écran`), which is a tab stop with the dashed ring and the window's focus when it opens.
+- The status under it is a polite `status` two lines tall (a French line of four directions wraps): after each move `Row 1, column 5.
+  Free: right, down.` (`Ligne 1, colonne 5. Libres : droite, bas.`, rows and columns from 1), `Free: none.` (`Libres : aucune.`) when stuck,
+  `Disk written.` (`Disque écrit.`) when the disk is done, and the same after a picker's or Start over's load; nothing on open. A
+  move that says what the last did is said again (the text is set anew each turn). A game that could not load says `could not load
+  the game` (`impossible de charger le jeu`); one that stopped says why, plainly (`build failed`, `faulted at $0123`, `the program ended`,
+  `the program did not answer`, `gero.wasm stopped`), and Start over opens it again.
+- The row: the picker (a button with `Disk 3` and the pixel arrow, 150px wide at least, disabled until the program has run), which
+  opens a menu drawn as the menu bar's drops (the 12 disks, the open one marked with the 6px square; ↑ ↓ Enter Esc) and sends the
+  program's load command; Undo; and Start over, the default button, which loads the open disk again. A button pressed with the pointer
+  hands the keys back to the screen, as does a disk picked from the menu.
+- Keys, on the screen: the arrows move, Backspace undoes, Enter and Space act (on a written disk Enter opens the next, and after
+  disk 12 disk 1: the user's answer). A press with the pointer or a finger (pointer events: the desktop on a tablet is touch) on a
+  character sends its column and row, and the program does the hit test. Tab leaves the screen, Esc closes the window (a menu's Esc
+  closes the menu only), and the focus goes back to what opened it.
+- The cues (see Sound) play after the key or press that made them and never on open; the audio is made by a click or a key like any.
+
+## Bitmap
+
+The paint app (`mockups/phase-3.html`, `#d-bitmap`; the decisions are in `docs/phase-3.md` §5). A desktop window only: it has no
+address, no phone version and no desktop icon; it opens from Jelly HD, where it is an Application. Its code is `app/os/bitmap/`, a chunk of the desktop's loaded when the window opens: the desktop's own chunk carries only its
+menu words, its commands' store and its window's sizes. Nothing is stored: the drawing (with its Undo), the tool, the pattern and the
+cursor last while the page does, so a window closed and opened again shows them as they were, and a reload starts on paper.
+
+- The drawing is 128 by 96, a bit a pixel, ink or paper: the window's own two, the phosphor its paper and the tube's black its ink. It
+  is an SVG (`viewBox="0 0 128 96"`, `shape-rendering="crispEdges"`) holding a path for each row, whose `d` is the row's ink as runs
+  (`M x y h n v1 h -n z`), set outside React for the rows a tool touched: the bench in `mockups/phase-3-bench/` chose it, as cheap as a
+  canvas and in the DOM as the icons are. No canvas. It stands at 4x (512x384) in a 2px frame of ink; at 3x (384x288) in a window too
+  small for 4x (the smallest desktop, 768x520, opens it so); in a resized window at the largest whole scale it holds, never a fraction.
+- One window, titled `Bitmap` in both languages; opened again it comes to the front and the focus to its drawing. Its body is the
+  mockup's 688x456 (704x510 outside) at 4x and 560x400 at 3x, opened at 4x where zoom's room holds it. The info line holds the tool and
+  the pattern on the left (`Fill, Diagonal`, `Remplir, Diagonales`) and on the right the pointer's place over the drawing, or the
+  cursor's when the keys last moved it (`x 90, y 30`, from 0); it is the apps' info line, 6px taller than the mockup's. Under it, in the
+  body's 10px padding, a column of 120px and, 12px on, the drawing.
+- The column: the tools, a radio group named `Tools` (`Outils`) of the window's buttons with their words at the left, 6px apart:
+  Pencil, Eraser, Line, Box, Fill (`Crayon`, `Gomme`, `Ligne`, `Cadre`, `Remplir`), the one in use in inverse video. Under a dotted rule
+  of the dim ink (10px above it, 12px under), the patterns, a radio group named `Patterns` (`Motifs`) of swatches in two columns, 8px
+  apart: Ink, Paper, Checks, Dots, Diagonal, Stripes (`Encre`, `Papier`, `Damier`, `Points`, `Diagonales`, `Rayures`), each named. A
+  swatch is 56x32: 16 by 8 of its pattern at 3x in a 2px frame of ink, and for the one in use a second frame 2px off it, as the default
+  button has, which turns dashed with the focus. The mockup's swatches are 52px wide, their pattern squeezed into them, and its swatch in
+  use is in inverse video as well, a slip of its stylesheet (the tools' rule caught the swatch): ours fill the column, their pattern on
+  whole pixels and the right way round.
+- The patterns are each a function of the pixel's own place, so a stroke and a fill in one pattern line up: Ink, Paper, Checks
+  (`(x + y) % 2 === 0`), Dots (`x` and `y` even), Diagonal (`(x + y) % 4 === 0`), Stripes (`y % 4 === 0`). Ours, from no other paint
+  app.
+- The tools: Pencil lays the pattern at the pointer and along the line from each sample to the next, so a fast stroke leaves no gap;
+  Eraser lays paper 4 by 4 pixels, the point the pixel right of and below its middle; Line (Bresenham's, the same pixels from either end)
+  and Box (an outline) follow the pointer from where it went down to where it is let go; Fill fills the paper 4-connected to the point
+  with the pattern, and on ink fills nothing. Undo goes back 20 steps (a stroke, a line, a box, a fill or New is one; a step that changed
+  nothing is not); New clears, and Undo brings the drawing back, so New asks nothing.
+- The pointer: mouse, pen and touch alike (pointer events, `touch-action: none` on the drawing, the pointer captured for a stroke), a
+  mouse's other buttons doing nothing; over the drawing it is a crosshair.
+- The keys, on the drawing: the arrows move a cursor a pixel (with Shift, 8) as far as the edges; Space or Enter lays a pixel (Pencil,
+  or the Eraser's square), sets a line's or a box's first corner and then its second, the shape following the cursor between them, or
+  fills; Esc drops a first corner, and with none waiting closes the window; Ctrl+Z (⌘Z) undoes from anywhere in the window (a waiting
+  corner it drops; during a stroke of the pointer it does nothing, the stroke not yet being a step). The cursor is
+  its pixel drawn inverted, shown while the drawing has the focus and the keys are drawing: a press of the pointer hides it until the next
+  key, so the end of a stroke shows no stray pixel. No letter keys: the tools' and the patterns' initials differ between the languages
+  (and Crayon and Cadre share theirs), so the radio groups take the arrows instead, round from the last to the first. Tab leaves the
+  drawing.
+- For a screen reader the drawing is an `application` named `Drawing, 128 by 96` (`Dessin, 128 sur 96`), not an image, from which a
+  reader in browse mode would keep the arrows, Space and Enter. Its description is a polite status, visually hidden (the info line is
+  drawn only: it follows the pointer). After a key it says where the cursor is and what the drawing holds there, `x 90, y 30, ink`
+  (`encre`, and `paper`, `papier`; a shape's preview left out), no more than once in 250 ms as the cursor moves, the last place said at
+  the end; `first corner: x 10, y 20` (`premier coin : x 10, y 20`) and `corner dropped` (`coin abandonné`); the tool and the pattern
+  when either changes (`Line, Ink`); `the browser did not allow the copy` (`le navigateur n'a pas autorisé la copie`). Nothing on open.
+  What a reader can't do is see the picture: the status says a pixel at a time, and nothing describes the whole.
+- The menus, while Bitmap is in front: File: New, Save as PNG..., Close Window (`Nouveau`, `Enregistrer en PNG...`); Edit: Undo, dim
+  with nothing to undo, and Copy, the picture, never dim (`Annuler`, `Copier`); Special and Window as everywhere. Each gives the keys
+  back to the drawing once its menu has closed. While the window's code is still on its way, they are dim.
+- Save as PNG... downloads `bitmap.png`, 512x384, a 1-bit PNG with a palette of two, the paper and the ink of the phosphor on screen, of
+  the drawing as it stands (a waiting corner's preview is not in it),
+  built by hand (`png.ts`: the signature, IHDR at bit depth 1 and colour type 3, PLTE, one IDAT of the rows zlib'd by
+  `CompressionStream("deflate")`, IEND, each with its CRC; no canvas), through a link with `download` to a `blob:` address let go 30 s
+  later. Copy puts the same PNG on the clipboard (`navigator.clipboard.write`, a `ClipboardItem` of `image/png`, from the item's click);
+  where the browser has no way to or refuses, the status says so.
+- A window whose code could not be loaded holds one line, `could not load Bitmap` (`impossible de charger Bitmap`), and the next window
+  to open tries again.
+- No sound of its own: the windows' clicks only.
 
 ## Link previews
 
@@ -671,9 +815,11 @@ The site is in English and French ([i18n-plan.md](i18n-plan.md) has the decision
 
 ## Keyboard and motion
 
-- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal and the Lab included (the Lab's
-  picker, Enter and Ctrl+Enter run), and on the
-  phone a project, the viewer and the sheet do too, Esc closing a dialog (`e2e/keyboard.spec.ts`).
+- Everything works with no mouse: each app opens and closes from the keyboard on the desktop, its Terminal, the Lab, Sectors and Bitmap included (the Lab's
+  picker, Enter and Ctrl+Enter run; Sectors' screen is played with the arrows, Backspace and Enter; Bitmap's tools and patterns are
+  radio groups, and its drawing is drawn with the arrows, Space and Enter), About's credits (its cat, `Credits`, by Enter or Space) and
+  type-to-select on the icons and in a folder (see Desktop), and on the phone a project, the viewer and the two sheets do too, Esc
+  closing a dialog (`e2e/keyboard.spec.ts`, `e2e/hidden.spec.ts`).
 - Every tab stop shows its focus, on keyboard focus only (`:focus-visible`): a 1px dashed ring in the phosphor on the desktop,
   dotted in the shell, dashed on the phone. The shell's input is the exception: its cursor shows any focus, a tap's too, solid when focused and hollow
   when not (`e2e/focus.spec.ts`).

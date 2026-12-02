@@ -1,0 +1,28 @@
+
+== CPU x1 ==
+128x96@4 dom    mount   30 ms (12297 nodes) | stroke: script p95 0.10 ms, main thread 3.71 ms/frame (style+layout 0.10), gaps p95 16.7 ms, >20ms 0/120 | fill: script 4.5 ms, frame 16.7 ms
+128x96@4 svg    mount   27 ms (105 nodes) | stroke: script p95 0.10 ms, main thread 0.53 ms/frame (style+layout 0.08), gaps p95 16.7 ms, >20ms 0/120 | fill: script 1.8 ms, frame 16.7 ms
+128x96@4 img    mount   31 ms (9 nodes) | stroke: script p95 0.30 ms, main thread 0.69 ms/frame (style+layout 0.00), gaps p95 16.7 ms, >20ms 0/120 | fill: script 1.0 ms, frame 16.7 ms
+128x96@4 canvas mount   27 ms (9 nodes) | stroke: script p95 0.20 ms, main thread 0.28 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.0 ms, frame 16.7 ms
+160x120@3 dom    mount   38 ms (19209 nodes) | stroke: script p95 0.10 ms, main thread 4.96 ms/frame (style+layout 0.13), gaps p95 16.7 ms, >20ms 0/120 | fill: script 3.4 ms, frame 16.7 ms
+160x120@3 svg    mount   30 ms (129 nodes) | stroke: script p95 0.10 ms, main thread 0.25 ms/frame (style+layout 0.04), gaps p95 16.7 ms, >20ms 0/120 | fill: script 1.6 ms, frame 16.6 ms
+160x120@3 img    mount   26 ms (9 nodes) | stroke: script p95 0.30 ms, main thread 0.71 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.0 ms, frame 16.7 ms
+160x120@3 canvas mount   30 ms (9 nodes) | stroke: script p95 0.20 ms, main thread 0.32 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.4 ms, frame 16.7 ms
+192x144@3 dom    mount   47 ms (27657 nodes) | stroke: script p95 0.10 ms, main thread 5.95 ms/frame (style+layout 0.16), gaps p95 16.8 ms, >20ms 0/120 | fill: script 4.4 ms, frame 16.6 ms
+192x144@3 svg    mount   23 ms (153 nodes) | stroke: script p95 0.20 ms, main thread 0.61 ms/frame (style+layout 0.09), gaps p95 16.7 ms, >20ms 0/120 | fill: script 5.9 ms, frame 16.6 ms
+192x144@3 img    mount   30 ms (9 nodes) | stroke: script p95 0.40 ms, main thread 0.84 ms/frame (style+layout 0.00), gaps p95 16.7 ms, >20ms 0/120 | fill: script 1.2 ms, frame 16.5 ms
+192x144@3 canvas mount   30 ms (9 nodes) | stroke: script p95 0.20 ms, main thread 0.33 ms/frame (style+layout 0.00), gaps p95 16.7 ms, >20ms 0/120 | fill: script 1.6 ms, frame 16.7 ms
+
+== CPU x4 ==
+128x96@4 dom    mount   80 ms (12297 nodes) | stroke: script p95 0.10 ms, main thread 8.58 ms/frame (style+layout 0.17), gaps p95 16.7 ms, >20ms 0/120 | fill: script 6.7 ms, frame 16.6 ms
+128x96@4 svg    mount   17 ms (105 nodes) | stroke: script p95 0.10 ms, main thread 0.24 ms/frame (style+layout 0.04), gaps p95 16.7 ms, >20ms 0/120 | fill: script 4.5 ms, frame 16.7 ms
+128x96@4 img    mount   21 ms (9 nodes) | stroke: script p95 0.60 ms, main thread 0.53 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 0.9 ms, frame 16.7 ms
+128x96@4 canvas mount   22 ms (9 nodes) | stroke: script p95 0.20 ms, main thread 0.32 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 2.3 ms, frame 16.8 ms
+160x120@3 dom    mount  128 ms (19209 nodes) | stroke: script p95 0.10 ms, main thread 13.45 ms/frame (style+layout 0.32), gaps p95 16.7 ms, >20ms 0/120 | fill: script 8.0 ms, frame 16.7 ms
+160x120@3 svg    mount   14 ms (129 nodes) | stroke: script p95 0.20 ms, main thread 0.29 ms/frame (style+layout 0.04), gaps p95 16.8 ms, >20ms 0/120 | fill: script 5.9 ms, frame 16.7 ms
+160x120@3 img    mount   17 ms (9 nodes) | stroke: script p95 0.40 ms, main thread 0.53 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.0 ms, frame 16.7 ms
+160x120@3 canvas mount   26 ms (9 nodes) | stroke: script p95 0.10 ms, main thread 0.14 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.5 ms, frame 16.6 ms
+192x144@3 dom    mount  188 ms (27657 nodes) | stroke: script p95 0.50 ms, main thread 19.14 ms/frame (style+layout 0.58), gaps p95 33.3 ms, >20ms 17/120 | fill: script 11.4 ms, frame 16.7 ms
+192x144@3 svg    mount   14 ms (153 nodes) | stroke: script p95 0.10 ms, main thread 0.29 ms/frame (style+layout 0.04), gaps p95 16.7 ms, >20ms 0/120 | fill: script 6.8 ms, frame 16.7 ms
+192x144@3 img    mount   13 ms (9 nodes) | stroke: script p95 0.90 ms, main thread 0.64 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 1.6 ms, frame 16.6 ms
+192x144@3 canvas mount   25 ms (9 nodes) | stroke: script p95 0.10 ms, main thread 0.14 ms/frame (style+layout 0.00), gaps p95 16.8 ms, >20ms 0/120 | fill: script 2.0 ms, frame 16.7 ms

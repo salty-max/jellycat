@@ -1,5 +1,6 @@
 // A typed binding over gero.wasm, ported from gero-lab's src/worker/module.ts (https://github.com/salty-max/gero-lab), cut down
-// to the calls the Lab makes: files, build, check, and the VM's create, load, reset, step, take output and destroy. Both
+// to the calls the Lab makes: files, build, check, and the VM's create, load, reset, step, take output and destroy, and the two
+// Sectors adds, peek and poke, which read and write the VM's memory for a host's device (app/game/device.ts). Both
 // repositories are the same author's; the notice gero-lab's license asks for:
 //
 //   MIT License
@@ -77,6 +78,8 @@ interface Exports {
   gero_vm_reset(handle: number): number;
   gero_vm_step(handle: number, budget: number): number;
   gero_vm_take_output(handle: number): number;
+  gero_vm_peek(handle: number, addr: number, len: number): number;
+  gero_vm_poke(handle: number, addr: number, ptr: number, len: number): number;
 }
 
 /** A call the module answered with a status the caller can't go on from. */
@@ -248,6 +251,26 @@ export class GeroModule {
     if (!payload || payload.length < STEP_OUTCOME_SIZE) throw new ModuleError(status, "gero_vm_step");
     const view = new DataView(payload.buffer, payload.byteOffset);
     return { reason: view.getUint32(0, true), ip: view.getUint32(4, true), fault: view.getUint32(8, true), steps: view.getUint32(12, true) };
+  }
+
+  /**
+   * `len` bytes of the VM's memory from `addr`, read through its mapper (a banked address reads what the program sees). Throws
+   * when the module refuses (a handle that isn't a VM's).
+   */
+  vmPeek(handle: number, addr: number, len: number): Uint8Array {
+    const { status, payload } = this.result(this.ex.gero_vm_peek(handle, addr, len));
+    if (status !== Status.ok) throw new ModuleError(status, "gero_vm_peek");
+    return payload ?? new Uint8Array(0);
+  }
+
+  /**
+   * Writes `bytes` into the VM's memory at `addr`, through its mapper. The bytes pass through the arena's input region, which only
+   * `reset` reclaims: a host that pokes on every turn resets the arena between turns. Throws when the module refuses.
+   */
+  vmPoke(handle: number, addr: number, bytes: Uint8Array): void {
+    if (bytes.length === 0) return;
+    const status = this.ex.gero_vm_poke(handle, addr, this.put(bytes), bytes.length);
+    if (status !== Status.ok) throw new ModuleError(status, "gero_vm_poke");
   }
 
   /**

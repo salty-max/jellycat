@@ -74,15 +74,20 @@ test("a phosphor and an effect chosen in the phone's sheet hold after a reload, 
   await expect(panel.getByRole("checkbox", { name: "Scanlines" })).not.toBeChecked();
 });
 
-test("when the sheet's code can't be loaded, the button goes back to closed, and the next press tries again", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "the phone's sheet");
-  const chunk = /\/assets\/control-panel-sheet-[^/]+\.js$/;
+test("when the sheets' code can't be loaded, the button goes back to closed, and the next press tries again", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the phone's sheets");
+  // The Control Panel's sheet and the About sheet are one chunk.
+  const chunk = /\/assets\/sheets-[^/]+\.js$/;
   await page.route(chunk, (route) => route.abort());
   await page.goto("/");
   await expect(page.locator("[data-layout]")).toHaveAttribute("data-layout", "phone");
   const button = page.getByRole("button", { name: "Control Panel" });
   await button.tap();
   await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const about = page.getByRole("button", { name: "Jelly-OS 1.0" });
+  await about.tap();
+  await expect(about).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.unroute(chunk);
   await button.tap();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DesktopContext } from "./apps/context";
 import type { OsPage } from "../os-route";
+import { markStarted } from "../boot/started";
 import { ICON_TARGETS, openDesktop, openTarget } from "./apps/launch";
 import { closesOnMove, pageWindow, type PageWindow } from "./apps/page-windows";
 import { SystemMenus } from "./menubar/menus";
@@ -63,7 +64,11 @@ export function Desktop({ registry, route, onOpenPage, onClosePage, onRestart, o
   // desktop that remounts (the window crossed the breakpoint) keeps its windows as they were.
   const namedId = named?.id;
   useEffect(() => {
-    if (useWindows.getState().opened === 0) openDesktop();
+    // A fresh start (the first in the tab, a Restart): `uptime` counts from here.
+    if (useWindows.getState().opened === 0) {
+      markStarted();
+      openDesktop();
+    }
     const asked = namedId === host.current.wanted;
     host.current.wanted = namedId;
     const { windows, close } = useWindows.getState();

@@ -1,0 +1,141 @@
+body{margin:20px;width:1100px;font-family:sans-serif;color:#222}
+h1{font-size:20px;margin:0 0 4px}
+.lead{font-size:13px;color:#555;margin:0 0 16px;max-width:900px}
+.frames{display:flex;flex-direction:column;gap:28px;align-items:flex-start}
+.frames>figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figcaption{font-size:13px;color:#555}
+:root{--fg:#33ff66;--dim:#1a9c40;--bg:#031208;--paper:var(--fg);--ink:var(--bg);--ink-dim:color-mix(in srgb,var(--bg) 70%,var(--fg))}
+.dk,.gk,.ph{font:28px/32px VT323,monospace;font-variant-ligatures:none;-webkit-font-smoothing:antialiased;text-align:left;cursor:default;user-select:none}
+.dk p,.gk p,.ph p,.ph h2,.ph dl,.ph dd{margin:0}
+.dither{background-color:var(--bg);background-image:conic-gradient(at 1px 1px,transparent 75%,var(--dim) 0),conic-gradient(at 1px 1px,transparent 75%,var(--dim) 0);background-size:4px 4px;background-position:0 0,2px 2px}
+.dk{position:relative;overflow:hidden;color:var(--fg)}
+.gk{position:relative;width:560px;height:600px;overflow:hidden;color:var(--fg)}
+/* the desktop's CRT layer: scanlines at 7%, a vignette from 78% to 20% black */
+.crt-d{position:absolute;inset:0;z-index:9999;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 78%,rgba(0,0,0,.2) 100%)}
+/* pixel icons */
+.px{display:block;flex:none}
+.px .po{fill:currentColor}.px .pi{fill:var(--in,var(--bg))}
+.on-paper{color:var(--ink);--in:var(--paper)}
+.on-inv{color:var(--bg);--in:var(--fg)}
+/* the menu bar: paper, 44px over a 2px rule of ink */
+.mb{position:absolute;left:0;right:0;top:0;height:44px;box-sizing:border-box;display:flex;align-items:stretch;padding:0 8px;background:var(--paper);color:var(--ink);border-bottom:2px solid var(--ink);z-index:9000}
+.mt{display:flex;align-items:center;padding:0 12px}
+.mt.cat{color:var(--ink)}
+.mt.end{margin-left:auto}
+/* desktop icons: 128x112 cells from the top-right corner, the icon at 3x on a 51px foot, its label on a patch of black */
+.dic{position:absolute;width:128px;height:112px;display:flex;flex-direction:column;align-items:center}
+.dbox{height:51px;margin-top:10px;display:flex;align-items:flex-end}
+.dl{margin-top:8px;line-height:30px;padding:0 4px;background:var(--bg);text-shadow:0 0 2px var(--dim);white-space:nowrap}
+.dic.sel .px{color:var(--bg);--in:var(--fg)}
+.dic.sel .dl{background:var(--fg);color:var(--bg);text-shadow:none}
+/* windows (app/os/desktop/windows/windows.css) */
+.win{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;padding:0 4px 4px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);z-index:10}
+.bar{flex:none;box-sizing:border-box;height:42px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center}
+.win.act .bar{background:repeating-linear-gradient(to bottom,var(--ink) 0 2px,transparent 2px 5px) 0 5px/100% 32px no-repeat}
+.ttl{grid-column:2;box-sizing:border-box;height:34px;padding:0 12px;line-height:30px;white-space:nowrap;background:var(--paper);border:2px solid transparent}
+.win.act .ttl{border-color:var(--ink)}
+.boxes{grid-column:3;justify-self:end;display:flex;gap:4px;padding-left:6px;background:var(--paper)}
+.boxes>span{box-sizing:border-box;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink)}
+.gl{color:var(--ink)}
+.body{flex:1;min-height:0;overflow:hidden;padding:10px;display:flex;flex-direction:column;border:2px solid var(--ink)}
+.win[data-app="terminal"] .body{background:var(--bg);color:var(--fg);text-shadow:0 0 2px var(--dim);padding:6px 0 0}
+.grip{position:absolute;right:6px;bottom:6px;box-sizing:border-box;width:16px;height:16px;border-left:2px solid var(--ink);border-top:2px solid var(--ink);background:linear-gradient(135deg,transparent 0 57%,var(--ink) 57% 71%,transparent 71%),linear-gradient(135deg,transparent 0 28%,var(--ink) 28% 42%,transparent 42%),var(--paper)}
+.win[data-app="terminal"] .grip{display:none}
+.info{flex:none;display:flex;justify-content:space-between;margin:-10px -10px 0;padding:0 12px;border-bottom:2px solid var(--ink)}
+.idim,.win .dim{color:var(--ink-dim)}
+/* the 1-bit scroll bar (apps.css) */
+.scrollv{flex:1;min-height:0;overflow-y:scroll;margin:0 -10px -10px;padding:8px 12px 10px}
+.scrollv::-webkit-scrollbar{width:16px}
+.scrollv::-webkit-scrollbar-track{background:repeating-conic-gradient(var(--ink) 0 25%,transparent 0 50%) 0 0/2px 2px;border-left:2px solid var(--ink)}
+.scrollv{--arrow:linear-gradient(var(--ink) 0 0),linear-gradient(var(--ink) 0 0),linear-gradient(var(--ink) 0 0),linear-gradient(var(--ink) 0 0),linear-gradient(var(--ink) 0 0)}
+.scrollv::-webkit-scrollbar-button{display:none}
+.scrollv::-webkit-scrollbar-button:vertical:start:decrement,.scrollv::-webkit-scrollbar-button:vertical:end:increment{display:block;width:16px;height:16px;box-sizing:border-box;background-color:var(--paper);background-repeat:no-repeat;border-left:2px solid var(--ink);background-image:var(--arrow)}
+.scrollv::-webkit-scrollbar-button:vertical:start:decrement{border-bottom:2px solid var(--ink);background-size:2px 1px,4px 1px,6px 1px,8px 1px,10px 1px;background-position:6px 4px,5px 5px,4px 6px,3px 7px,2px 8px}
+.scrollv::-webkit-scrollbar-button:vertical:end:increment{border-top:2px solid var(--ink);background-size:10px 1px,8px 1px,6px 1px,4px 1px,2px 1px;background-position:2px 3px,3px 4px,4px 5px,5px 6px,6px 7px}
+.scrollv::-webkit-scrollbar-thumb{min-height:24px;background:var(--paper);border:2px solid var(--ink)}
+/* the Log window */
+.lday{color:var(--ink-dim);margin-top:10px;border-bottom:2px dotted var(--ink-dim)}
+.lday:first-child{margin-top:0}
+.lent{margin-top:6px}
+.lhead{display:flex;gap:14px}
+.lname{min-width:0}
+.lsub{padding-left:2ch}
+/* buttons: square, a 2px frame of ink, 36px tall; the default one has a second frame 2px off */
+.win button{all:unset;box-sizing:border-box;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;white-space:nowrap}
+.win button.dflt{outline:2px solid var(--ink);outline-offset:2px}
+.win button[disabled]{color:var(--ink-dim);border-color:var(--ink-dim);outline-color:var(--ink-dim)}
+.win button.pick{min-width:150px;justify-content:space-between}
+.arr{color:var(--ink);--in:var(--paper)}
+.row{flex:none;display:flex;align-items:center;gap:12px;margin-top:12px;padding:0 4px 4px}
+.sp{flex:1}
+/* the Terminal's shell */
+.sh{flex:1;min-height:0;overflow:hidden;padding:0 22px;white-space:pre-wrap;display:flex;flex-direction:column;justify-content:flex-end}
+.sh .dim{color:var(--dim)}
+.cmdl{color:var(--fg)}
+.cur{display:inline-block;width:12px;height:26px;vertical-align:-5px;background:var(--fg)}
+.shbar{flex:none;height:32px;display:flex;justify-content:space-between;padding:0 22px;background:var(--fg);color:var(--bg);text-shadow:none;margin-top:4px}
+/* the games' screen: the tube inside the paper frame, as the Terminal's body */
+.scr{flex:1;min-height:0;margin:2px 0 0;padding:18px 20px;background:var(--bg);color:var(--fg);text-shadow:0 0 2px var(--dim);border:2px solid var(--ink);white-space:pre;overflow:hidden}
+.scr.center{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.scr b,.scr i{font-weight:400;font-style:normal}
+.scr .iv{background:var(--fg);color:var(--bg);text-shadow:none}
+.scr .ivd{background:var(--dim);color:var(--bg);text-shadow:none}
+.scr .dm{color:var(--dim)}
+.status{flex:none;margin-top:10px;padding:0 4px}
+/* the alert (About): a double frame, the hard shadow */
+.alert{position:absolute;z-index:20;box-sizing:border-box;min-height:200px;display:flex;flex-direction:column;padding:14px 18px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--ink),6px 6px 0 var(--ink)}
+.amsg{display:flex;gap:18px;align-items:center;padding:12px 6px 0}
+.acat{all:unset;display:flex;padding:4px;color:var(--bg);background:var(--fg);outline:1px dashed var(--ink);outline-offset:2px}
+.credits{margin:16px 6px 0;padding-top:8px;border-top:2px dotted var(--ink-dim)}
+.credits p{display:flex;justify-content:space-between;gap:24px}
+.alert button{all:unset;box-sizing:border-box;height:36px;padding:0 22px;display:inline-flex;align-items:center;border:2px solid var(--ink);outline:2px solid var(--ink);outline-offset:2px}
+.alert .row{margin-top:16px}
+/* the phone (docs/design.md Phone): 20px on 24px, the glow on all of it */
+.ph{position:relative;width:412px;height:839px;overflow:hidden;background:var(--bg);color:var(--fg);font-size:20px;line-height:24px;text-shadow:0 0 2px var(--dim)}
+.ph .dim{color:var(--dim)}
+.ph a{color:inherit}
+.u{text-decoration:underline}
+.inv{background:var(--fg);color:var(--bg);text-shadow:none}
+.crt-p{position:absolute;inset:0;z-index:9999;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.6) 100%)}
+.phd{position:relative;z-index:20;height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--fg);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px}
+.sw{margin-left:auto}
+.cpb{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-right:-6px;margin-left:8px}
+.pan{color:var(--fg)}
+.pwrap{padding:12px 16px 20px}
+.psec{margin-top:30px}
+.fh{display:flex;align-items:center;gap:8px;height:32px;margin:0 -16px;padding:0 16px;font:inherit;font-weight:400}
+.fh .n{margin-left:auto}
+.ph .pday{color:var(--dim);margin-top:16px;border-bottom:1px dotted var(--dim)}
+.ph .pent{margin-top:8px}
+.ph .pmore{margin-top:16px}
+.pft{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:14px 16px 20px;border-top:1px solid var(--fg)}
+.pv{background:var(--fg);color:var(--bg)!important;text-shadow:none}
+.bd{position:absolute;inset:0;z-index:8500;background:repeating-conic-gradient(rgba(0,0,0,.72) 0 25%,transparent 0 50%) 0 0/2px 2px}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:8600;background:var(--bg);border:1px solid var(--fg);box-shadow:3px 3px 0 var(--dim)}
+.stb{height:32px;display:flex;align-items:center;padding-left:12px}
+.stb h2{flex:1;font:inherit}
+.xb{width:44px;height:32px;display:flex;align-items:center;justify-content:center}
+.xb>span{width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg)}
+.xb .gl{color:var(--fg)}
+.sbody{padding:10px 12px 14px}
+.kv,.kv2{display:grid;grid-template-columns:8ch minmax(0,1fr);column-gap:10px;margin-top:8px}
+.kv dt{color:var(--dim)}
+.kv2{grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+.kv2 dd{text-align:right}
+.iconsheet{display:flex;gap:24px;align-items:flex-end;padding:16px;background:var(--bg);color:var(--fg)}
+.iconsheet .on-paper{background:var(--paper);padding:6px}
+
+/* Bitmap: the tools in a column of words, the surface in a 2px frame of ink, the patterns under it */
+.bmx{flex:1;min-height:0;display:flex;gap:12px;margin-top:10px}
+.tools{display:flex;flex-direction:column;gap:6px;width:120px}
+.tools button{justify-content:flex-start}
+.win .tools button.on{background:var(--ink);color:var(--paper)}
+.surf{flex:none;align-self:flex-start;border:2px solid var(--ink);line-height:0}
+.surf svg{display:block;background:var(--paper)}
+.surf path{fill:var(--ink)}
+.surf .cur{fill:none;stroke:var(--paper);stroke-width:.25;outline:none}
+.pats{display:grid;grid-template-columns:repeat(2,52px);gap:8px;margin-top:10px;padding-top:12px;border-top:2px dotted var(--ink-dim)}
+.win button.sw{height:auto;padding:2px;border:2px solid var(--ink)}
+.win button.sw.on{outline:2px solid var(--ink);outline-offset:2px}
+.swp{fill:var(--paper)}.swi{fill:var(--ink)}

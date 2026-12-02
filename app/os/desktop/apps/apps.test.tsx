@@ -59,11 +59,11 @@ describe("the desktop's first windows", () => {
     for (const name of ["Web", "Addons", "Engines", "Tools"]) expect(within(projects).getByRole("option", { name })).toBeInTheDocument();
   });
 
-  it("opens Jelly HD from its icon, holding Projects, Readme, the legal notice, Terminal, Lab, Contact and Control Panel", async () => {
+  it("opens Jelly HD from its icon, holding Projects, Readme, the legal notice, Terminal, Lab, Contact, Sectors, Bitmap and Control Panel", async () => {
     render(<Desktop />);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Legal notice", "Terminal", "Lab", "Contact", "Control Panel"]);
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projects", "Readme", "Legal notice", "Terminal", "Lab", "Contact", "Sectors", "Bitmap", "Control Panel"]);
   });
 
   it("opens the Lab from its icon and from Jelly HD, one window for both", async () => {
@@ -123,6 +123,17 @@ describe("folder windows", () => {
     await userEvent.keyboard("{Enter}");
     const web = await win("Web");
     await waitFor(() => expect(within(web).getAllByRole("option")[0]).toHaveFocus());
+  });
+
+  it("selects the item whose name starts with the letters typed", async () => {
+    render(<Desktop />);
+    const projects = await openProjects();
+    await waitFor(() => expect(within(projects).getByRole("option", { name: "Web" })).toHaveFocus());
+    await userEvent.keyboard("t");
+    expect(within(projects).getByRole("option", { name: "Tools" })).toHaveFocus();
+    expect(within(projects).getByRole("option", { name: "Tools" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(await win("Tools")).toBeInTheDocument();
   });
 
   it("moves between items with the arrows and opens with Enter", async () => {
@@ -464,7 +475,7 @@ describe("the desktop in French", () => {
   it("names its icons, its folders and their items in French", async () => {
     render(<InLanguage locale="fr" />);
     expect(screen.getByRole("listbox", { name: "Bureau" })).toBeInTheDocument();
-    expect(screen.getAllByRole("option", { name: /./ }).slice(0, 7).map((icon) => icon.textContent)).toEqual(["Jelly HD", "Projets", "Lisez-moi", "Terminal", "Labo", "Contact", "Corbeille"]);
+    expect(screen.getAllByRole("option", { name: /./ }).slice(0, 8).map((icon) => icon.textContent)).toEqual(["Jelly HD", "Projets", "Lisez-moi", "Terminal", "Labo", "Contact", "Secteurs", "Corbeille"]);
     expect(await win("Lisez-moi")).toBeInTheDocument();
     const projects = await openProjects("Projets");
     expect(within(projects).getByText("4 éléments")).toBeInTheDocument();
@@ -472,8 +483,8 @@ describe("the desktop in French", () => {
     expect(within(projects).getAllByRole("option").map((option) => option.textContent)).toEqual(["Web", "Addons", "Moteurs", "Outils"]);
     await userEvent.dblClick(screen.getByRole("option", { name: "Jelly HD" }));
     const hd = await win("Jelly HD");
-    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projets", "Lisez-moi", "Mentions légales", "Terminal", "Labo", "Contact", "Panneau de configuration"]);
-    expect(within(hd).getByText("7 éléments")).toBeInTheDocument();
+    expect(within(hd).getAllByRole("option").map((option) => option.textContent)).toEqual(["Projets", "Lisez-moi", "Mentions légales", "Terminal", "Labo", "Contact", "Secteurs", "Bitmap", "Panneau de configuration"]);
+    expect(within(hd).getByText("9 éléments")).toBeInTheDocument();
     await userEvent.dblClick(screen.getByRole("option", { name: "Corbeille" }));
     expect(within(await win("Corbeille")).getByText("Aucun élément")).toBeInTheDocument();
   });

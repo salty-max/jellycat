@@ -321,6 +321,38 @@ describe("gero", () => {
   });
 });
 
+describe("sectors and bitmap, unlisted", () => {
+  test("without a window to open they say so", async () => {
+    const { log, type } = setup();
+    await type("sectors");
+    expect(await within(log).findByText("sectors: the game is not available here")).toBeInTheDocument();
+    await type("bitmap");
+    expect(await within(log).findByText("bitmap: Bitmap is not available here")).toBeInTheDocument();
+  });
+
+  test("with one they open it and print what the host says; the line ends there", async () => {
+    const onOpenSectors = vi.fn(() => [[{ kind: "text" as const, text: "opened Sectors" }]]);
+    const onOpenBitmap = vi.fn(() => [[{ kind: "text" as const, text: "opened Bitmap" }]]);
+    const { log, type } = setup({ onOpenSectors, onOpenBitmap });
+    await type("sectors && whoami");
+    expect(await within(log).findByText("opened Sectors")).toBeInTheDocument();
+    expect(within(log).queryByText("guest")).toBeNull();
+    await type("bitmap");
+    expect(await within(log).findByText("opened Bitmap")).toBeInTheDocument();
+    expect(onOpenSectors).toHaveBeenCalledOnce();
+    expect(onOpenBitmap).toHaveBeenCalledOnce();
+  });
+});
+
+test("dmesg reads the machine when the line runs: what the browser doesn't give is `-`", async () => {
+  const { log, type } = setup();
+  await type("dmesg");
+  expect(await within(log).findByText("Jelly-OS 1.0 tty1")).toBeInTheDocument();
+  // jsdom has no deviceMemory; its hardwareConcurrency and screen are its own.
+  expect(log.textContent).toMatch(/Memory\s+-/);
+  expect(log.textContent).toMatch(/Clock\s+\w{3} \w{3} \d{2} \d{4} \d{2}:\d{2}:\d{2}/);
+});
+
 describe("in French", () => {
   // The switch's choice is global: a test that fails before putting it back must not leave the next ones in French.
   afterEach(() => act(() => useLocaleChoice.setState({ chosen: null })));

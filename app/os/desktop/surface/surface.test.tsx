@@ -60,6 +60,24 @@ test("the arrows move between icons, and stop at the ends", async () => {
   expect(option("Trash")).toHaveFocus();
 });
 
+test("letters typed select the icon whose name starts with them, and the focus moves with it", async () => {
+  render(<DesktopSurface onOpen={() => {}} />);
+  await userEvent.tab();
+  await userEvent.keyboard("t");
+  expect(option("Terminal")).toHaveFocus();
+  expect(option("Terminal")).toHaveAttribute("aria-selected", "true");
+  await userEvent.keyboard("t");
+  expect(option("Trash")).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  await userEvent.keyboard("se");
+  expect(option("Sectors")).toHaveFocus();
+  // A shortcut is no letter, and the arrows keep their job.
+  await userEvent.keyboard("{Control>}r{/Control}");
+  expect(option("Sectors")).toHaveFocus();
+  await userEvent.keyboard("{ArrowUp}");
+  expect(option("Contact")).toHaveFocus();
+});
+
 test("only one icon is a tab stop", () => {
   render(<DesktopSurface onOpen={() => {}} />);
   expect(screen.getAllByRole("option").filter((o) => o.tabIndex === 0)).toHaveLength(1);
@@ -101,7 +119,7 @@ describe("on the icon grid", () => {
     }
   }
 
-  test("lays the icons out down the right edge, Contact at the next column's top and Trash at the foot", () => {
+  test("lays the icons out down the right edge, Contact and Sectors at the next column's top and Trash at the foot", () => {
     render(<DesktopSurface onOpen={() => {}} />);
     expect(at("Jelly HD")).toEqual({ right: "0px", top: "0px" });
     expect(at("Lab")).toEqual({ right: "0px", top: "448px" });
@@ -137,9 +155,9 @@ describe("on the icon grid", () => {
 
   test("a drop on a taken cell goes to the nearest free one", () => {
     render(<DesktopSurface onOpen={() => {}} />);
-    // Lab (row 4) let go on Jelly HD (row 0): Contact holds the cell beside it, so the one under Contact.
+    // Lab (row 4) let go on Jelly HD (row 0): Contact and Sectors hold the cells beside it, so the next free one across.
     act(() => drag("Lab", 0, -448));
-    expect(at("Lab")).toEqual({ right: "128px", top: "112px" });
+    expect(at("Lab")).toEqual({ right: "256px", top: "0px" });
     expect(at("Jelly HD")).toEqual({ right: "0px", top: "0px" });
   });
 

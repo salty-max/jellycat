@@ -184,8 +184,45 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(contact).toHaveCount(0);
 
-    // The Control Panel: the arrows pick a phosphor.
+    // Sectors: the screen has the focus, the arrows play, Esc closes and the focus goes back to Jelly HD's item.
     await tabTo(page, hd.getByRole("option", { name: "Contact" }));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const sectors = win(page, "Sectors");
+    await expect(sectors.getByRole("group", { name: "Screen" })).toBeFocused();
+    await expect(sectors.locator(".app-info")).toContainText("Disk 1 of 12");
+    await page.keyboard.press("ArrowDown");
+    await expect(sectors.getByRole("status")).toHaveText("Row 2, column 1. Free: down, right.");
+    await page.keyboard.press("Escape");
+    await expect(sectors).toHaveCount(0);
+
+    // Bitmap: the drawing has the focus, the arrows move its cursor and Space lays a pixel; the tools are a radio group the arrows
+    // move through; a line is drawn corner to corner; Esc closes and the focus goes back to Jelly HD's item.
+    await tabTo(page, hd.getByRole("option", { name: "Sectors" }));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const bitmap = win(page, "Bitmap");
+    const drawing = bitmap.getByRole("application", { name: "Drawing, 128 by 96" });
+    await expect(drawing).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Space");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 47, ink");
+    await tabTo(page, bitmap.getByRole("radio", { name: "Pencil" }), { back: true });
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(bitmap.getByRole("radio", { name: "Line" })).toBeChecked();
+    await tabTo(page, drawing);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Shift+ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 55, ink");
+    await page.keyboard.press("Control+z");
+    await expect(bitmap.getByRole("status")).toHaveText("x 64, y 55, paper");
+    await page.keyboard.press("Escape");
+    await expect(bitmap).toHaveCount(0);
+
+    // The Control Panel: the arrows pick a phosphor.
+    await tabTo(page, hd.getByRole("option", { name: "Bitmap" }));
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     const panel = win(page, "Control Panel");
@@ -210,10 +247,12 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(hd).toHaveCount(0);
 
-    // The Trash, at the foot of the right column: End reaches the last icon a reader meets (Contact, alone in the second column at
-    // 1280x720), ↑ the Trash.
+    // The Trash, at the foot of the right column: End reaches the last icon a reader meets (Sectors, under Contact in the second
+    // column at 1280x720), ↑ twice the Trash (Contact, then the Trash above it in reading order).
     await tabTo(page, page.getByRole("listbox", { name: "Desktop" }).getByRole("option", { name: "Jelly HD" }));
     await page.keyboard.press("End");
+    await expect(page.getByRole("option", { name: "Sectors" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("option", { name: "Contact" })).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("option", { name: "Trash" })).toBeFocused();
@@ -224,9 +263,16 @@ test.describe("the desktop", () => {
     await page.keyboard.press("Enter");
     await expect(trash).toHaveCount(0);
 
-    // The menu bar's dialogs: About closes on Enter (OK), Shut Down... on Esc (Cancel), then shuts down on Enter.
+    // The menu bar's dialogs: About's cat (Credits) shows the credits on Enter, About closes on Enter (OK), Shut Down... on Esc (Cancel),
+    // then shuts down on Enter.
     await pick(page, "Jelly-OS", "About Jelly-OS");
     const about = page.getByRole("alertdialog", { name: "Jelly-OS 1.0" });
+    await expect(about.getByRole("button", { name: "OK" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(about.getByRole("button", { name: "Credits" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(about.getByText("Built with")).toBeVisible();
+    await page.keyboard.press("Tab");
     await expect(about.getByRole("button", { name: "OK" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(about).toHaveCount(0);
@@ -317,6 +363,16 @@ test.describe("the phone", () => {
     await page.keyboard.press("Enter");
     await expect(sheet).toHaveCount(0);
     await expect(button).toBeFocused();
+
+    // The footer's Jelly-OS 1.0 opens the About sheet with the focus on its close box; Esc closes it.
+    const os = page.getByRole("contentinfo").getByRole("button", { name: "Jelly-OS 1.0" });
+    await tabTo(page, os, { back: true });
+    await page.keyboard.press("Enter");
+    const about = page.getByRole("dialog", { name: "Jelly-OS 1.0" });
+    await expect(about.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(about).toHaveCount(0);
+    await expect(os).toBeFocused();
   });
 });
 

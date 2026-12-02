@@ -12,7 +12,7 @@ type Note = {
 };
 
 /** The cues, one for each thing the system says aloud (docs/design.md Sound). */
-export const CUE_NAMES = ["alert", "open", "close", "up", "down", "post"] as const;
+export const CUE_NAMES = ["alert", "open", "close", "up", "down", "post", "step", "bump", "done"] as const;
 export type Cue = (typeof CUE_NAMES)[number];
 
 /**
@@ -41,5 +41,18 @@ export const CUES: Record<Cue, readonly Note[]> = {
   down: [
     { wave: "triangle", freq: 660, to: 110, at: 0, duration: 0.6, gain: 0.7 },
     { wave: "square", freq: 330, to: 55, at: 0, duration: 0.5, gain: 0.15 },
+  ],
+  // Sectors: a move is a short square tick; a refused one a low blip, a triangle falling a fourth with its octave below in a square;
+  // a written disk two rising notes, each a square with a triangle an octave below.
+  step: [{ wave: "square", freq: 1568, at: 0, duration: 0.018, gain: 0.3 }],
+  bump: [
+    { wave: "triangle", freq: 196, to: 147, at: 0, duration: 0.09, gain: 0.8 },
+    { wave: "square", freq: 98, at: 0, duration: 0.06, gain: 0.12 },
+  ],
+  done: [
+    { wave: "square", freq: 784, at: 0, duration: 0.09, gain: 0.35 },
+    { wave: "triangle", freq: 392, at: 0, duration: 0.09, gain: 0.5 },
+    { wave: "square", freq: 1047, at: 0.1, duration: 0.16, gain: 0.35 },
+    { wave: "triangle", freq: 523, at: 0.1, duration: 0.16, gain: 0.5 },
   ],
 };

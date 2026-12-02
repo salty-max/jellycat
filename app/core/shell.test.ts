@@ -1,3 +1,4 @@
+import { BUILD } from "./build";
 import { COMMAND_NAMES, banner, lastLogin, newSession, prompt, run, welcome, type Line, type Session } from "./shell";
 import { OS_NAME, OS_VERSION } from "./site";
 import { PROJECTS } from "./projects";
@@ -9,7 +10,10 @@ const words = (lines: readonly Line[]) => lines.map((l) => l.map((s) => ("text" 
 const at = (...cwd: string[]): Session => ({ cwd, history: [] });
 
 test("the commands, in the order Tab lists them", () => {
-  expect(COMMAND_NAMES).toEqual(["help", "ls", "cd", "pwd", "cat", "less", "more", "open", "view", "gero", "tree", "browse", "theme", "lang", "crt", "clear", "history", "whoami", "date", "uname", "echo", "logout", "exit"]);
+  expect(COMMAND_NAMES).toEqual([
+    "help", "ls", "cd", "pwd", "cat", "less", "more", "open", "view", "gero", "sectors", "bitmap", "tree", "browse", "theme", "lang", "crt", "clear",
+    "history", "whoami", "date", "dmesg", "uname", "uptime", "echo", "logout", "exit",
+  ]);
 });
 
 test("the prompt, the banner and the welcome", () => {
@@ -235,6 +239,90 @@ test("whoami, date, uname, echo", () => {
   expect(words(go("uname -a").lines)).toEqual([`${OS_NAME} ${OS_VERSION} jellycat tty1`]);
   expect(words(go("echo a   b  c").lines)).toEqual(["a b c"]);
   expect(go("echo").lines).toEqual([[]]);
+});
+
+describe("the hidden commands, unlisted", () => {
+  // A fake machine (all a browser can give) and one that gives nothing, as Firefox gives no memory and a test's DOM no screen.
+  const MACHINE = { memory: 16, processors: 8, width: 1280, height: 800 };
+  const BUILT = { commit: "d74a2b3", time: new Date(2026, 11, 1, 19, 21, 13).toISOString() };
+  const env = (locale: "en" | "fr", extra: object = {}) => ({ now: NOW, locale, machine: MACHINE, build: BUILT, ...extra });
+  const say = (line: string, locale: "en" | "fr" = "en", extra?: object) => words(run(line, newSession(), env(locale, extra)).lines);
+
+  test("the build's facts reach the tests, as the build writes them (vitest.config.ts's define)", () => {
+    expect(BUILD.commit).toMatch(/^([0-9a-f]{7}|-)$/);
+    expect(BUILD.time).not.toBeNull();
+    expect(BUILD.credits.map((credit) => credit.name)).toEqual(["React", "React Router", "Base UI", "zustand", "VT323", "gero"]);
+  });
+
+  test("help doesn't list them", () => {
+    const out = go("help").lines.flat().map((segment) => ("text" in segment ? segment.text : "")).join(" ");
+    for (const name of ["dmesg", "uptime", "sectors", "bitmap", "-v"]) expect(out).not.toContain(name);
+  });
+
+  test("dmesg prints the boot's log: the banner, the labels dim and padded, the machine read now, the OS's counts", () => {
+    expect(say("dmesg")).toEqual([
+      "Jelly-OS 1.0 tty1",
+      "Memory      at least 16 GB",
+      "Processors  at least 8",
+      "Screen      1280 x 800",
+      "Clock       Fri Nov 20 2026 02:55:00",
+      "Jelly HD    files 22, directories 25",
+      "Projects    19: web 4, addons 11, engines 1, tools 3",
+      "Lab         gero 0.5.5",
+    ]);
+    const lines = run("dmesg", newSession(), env("en")).lines;
+    expect(lines[1]).toEqual([{ kind: "dim", text: "Memory      " }, { kind: "text", text: "at least 16 GB" }]);
+    expect(lines.some((line) => words([line])[0].includes("Starting up"))).toBe(false);
+  });
+
+  test("dmesg in French, a machine that gives nothing is `-`", () => {
+    expect(say("dmesg", "fr", { machine: {} })).toEqual([
+      "Jelly-OS 1.0 tty1",
+      "Mémoire     -",
+      "Processeurs -",
+      "Écran       -",
+      "Horloge     ven. 20 nov. 2026 02:55:00",
+      "Jelly HD    fichiers 22, dossiers 25",
+      "Projets     19\u00a0: web 4, addons 11, moteurs 1, outils 3",
+      "Labo        gero 0.5.5",
+    ]);
+    expect(say("dmesg", "en", { machine: undefined })[1]).toBe("Memory      -");
+  });
+
+  test("uname -v is the build: its commit and its time in date's format; uname and uname -a are as they were", () => {
+    expect(say("uname -v")).toEqual(["d74a2b3 Tue Dec 01 2026 19:21:13"]);
+    expect(say("uname -v", "fr")).toEqual(["d74a2b3 mar. 1 déc. 2026 19:21:13"]);
+    expect(say("uname -v", "en", { build: { commit: "-", time: null } })).toEqual(["- -"]);
+    expect(say("uname")).toEqual([OS_NAME]);
+    expect(say("uname -a")).toEqual([`${OS_NAME} ${OS_VERSION} jellycat tty1`]);
+    expect(say("uname -a -v")).toEqual([`${OS_NAME} ${OS_VERSION} jellycat tty1`]);
+    // Without one given, the bundle's own.
+    expect(words(go("uname -v").lines)[0]).toMatch(new RegExp(`^${BUILD.commit} `));
+  });
+
+  test("uptime is the time now and how long since the desktop started, as procps writes it", () => {
+    const since = (minutes: number) => ({ started: new Date(NOW.getTime() - minutes * 60_000 - 7_000) });
+    expect(say("uptime", "en", since(4))).toEqual(["02:55:00 up 4 min, 1 user"]);
+    expect(say("uptime", "en", since(0))).toEqual(["02:55:00 up 0 min, 1 user"]);
+    expect(say("uptime", "en", since(65))).toEqual(["02:55:00 up 1:05, 1 user"]);
+    expect(say("uptime", "en", since(24 * 60 + 3))).toEqual(["02:55:00 up 1 day, 3 min, 1 user"]);
+    expect(say("uptime", "en", since(2 * 24 * 60 + 65))).toEqual(["02:55:00 up 2 days, 1:05, 1 user"]);
+    expect(say("uptime")).toEqual(["02:55:00 up 0 min, 1 user"]);
+  });
+
+  test("uptime in French", () => {
+    const since = (minutes: number) => ({ started: new Date(NOW.getTime() - minutes * 60_000) });
+    expect(say("uptime", "fr", since(4))).toEqual(["02:55:00 en marche depuis 4 min, 1 utilisateur"]);
+    expect(say("uptime", "fr", since(24 * 60 + 65))).toEqual(["02:55:00 en marche depuis 1 jour, 1:05, 1 utilisateur"]);
+    expect(say("uptime", "fr", since(3 * 24 * 60))).toEqual(["02:55:00 en marche depuis 3 jours, 0 min, 1 utilisateur"]);
+  });
+
+  test("sectors and bitmap ask the host for their windows, and end the line as gero does", () => {
+    expect(go("sectors")).toMatchObject({ lines: [], effects: [{ kind: "sectors" }] });
+    expect(go("bitmap")).toMatchObject({ lines: [], effects: [{ kind: "bitmap" }] });
+    expect(go("bitmap && whoami")).toMatchObject({ lines: [], effects: [{ kind: "bitmap" }] });
+    expect(go("whoami && sectors")).toMatchObject({ effects: [{ kind: "sectors" }] });
+  });
 });
 
 test("logout and exit both log out and end the line", () => {

@@ -82,6 +82,14 @@ async function walkPhone(page: Page, locale: Locale): Promise<string[]> {
   await sheet.getByRole("button", { name: t.close }).click();
   await expect(sheet).toHaveCount(0);
 
+  // The About sheet, from the footer's Jelly-OS 1.0: the build's rows and the credits.
+  await page.getByRole("contentinfo").getByRole("button", { name: "Jelly-OS 1.0" }).click();
+  const about = page.getByRole("dialog", { name: "Jelly-OS 1.0" });
+  await expect(about.getByText(t.builtWith)).toBeVisible();
+  await look();
+  await about.getByRole("button", { name: t.close }).click();
+  await expect(about).toHaveCount(0);
+
   // A project's page and its viewer, stepped once.
   await page.goto("/projects/hundo");
   await expect(page.getByRole("heading", { level: 1, name: "Hundo" })).toBeVisible();

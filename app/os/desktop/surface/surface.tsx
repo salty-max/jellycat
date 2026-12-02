@@ -5,6 +5,7 @@ import { LargeIcon } from "../../icons/icon";
 import { LARGE_ICON_GRIDS } from "../../icons/grids";
 import { useReportSelection } from "../menubar/selection";
 import { desktopText } from "../text";
+import { useTypeahead } from "../typeahead";
 import type { Size } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import { desktopIcons, type DesktopIcon } from "./desktop-icons";
@@ -32,7 +33,7 @@ const place = (cell: IconCell) => ({ right: cell.col * ICON_CELL.w, top: cell.ro
  * bottom until the visitor moves them. A press and a move drags an icon: a copy of it follows the pointer over the windows, and on release
  * the icon snaps to the cell under it, or to the nearest free one (let go over a window, it stays where it was); the layout is saved
  * with the settings. Shift and the arrows move the
- * focused icon a cell by the keyboard.
+ * focused icon a cell by the keyboard. Letters typed select the icon whose name starts with them (typeahead.ts).
  */
 export function DesktopSurface({ onOpen, icons: given, children }: SurfaceProps) {
   const locale = useLocale();
@@ -76,6 +77,7 @@ export function DesktopSurface({ onOpen, icons: given, children }: SurfaceProps)
 
   // Tab lands on the selected icon, or on the first the reader meets when none is.
   const tabStop = selected ?? order[0];
+  const typeahead = useTypeahead(locale);
 
   const select = (id: string, focus = false) => {
     setSelected(id);
@@ -91,7 +93,11 @@ export function DesktopSurface({ onOpen, icons: given, children }: SurfaceProps)
   const onKeyDown = (event: KeyboardEvent, id: string) => {
     const index = order.indexOf(id);
     const direction = SHIFT_ARROWS[event.key];
-    if (event.key === "Enter") {
+    // Every key goes by the typeahead, so one that isn't a letter ends its run; a letter goes no further.
+    const found = typeahead(event, order.map((each) => byId.get(each)!.label), index);
+    if (found !== null) {
+      if (found >= 0) select(order[found], true);
+    } else if (event.key === "Enter") {
       event.preventDefault();
       if (!event.repeat) onOpen(id);
     } else if (direction && event.shiftKey) {

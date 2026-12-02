@@ -18,7 +18,7 @@ export function folderTitle(id: FolderId, locale: Locale): string {
 }
 
 /** What opening an item does. */
-export type Target = { type: "folder"; id: FolderId } | { type: "app"; app: "readme" | "terminal" | "lab" | "panel" | "contact" | "legal" } | { type: "project"; slug: string };
+export type Target = { type: "folder"; id: FolderId } | { type: "app"; app: "readme" | "terminal" | "lab" | "panel" | "contact" | "legal" | "sectors" | "bitmap" } | { type: "project"; slug: string };
 
 /** An item of a folder, named in the page's language. */
 export type FolderItem = { key: string; name: string; icon: PixelIconName; kind: string; target: Target };
@@ -34,6 +34,8 @@ function hd(locale: Locale): readonly FolderItem[] {
     { key: "terminal", name: t.terminal, icon: "term", kind: t.application, target: { type: "app", app: "terminal" } },
     { key: "lab", name: common.lab, icon: "lab", kind: t.application, target: { type: "app", app: "lab" } },
     { key: "contact", name: common.contact, icon: "mail", kind: t.application, target: { type: "app", app: "contact" } },
+    { key: "sectors", name: common.sectors, icon: "sectors", kind: t.application, target: { type: "app", app: "sectors" } },
+    { key: "bitmap", name: common.bitmap, icon: "bitmap", kind: t.application, target: { type: "app", app: "bitmap" } },
     { key: "panel", name: common.controlPanel, icon: "panel", kind: t.application, target: { type: "app", app: "panel" } },
   ];
 }

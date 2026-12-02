@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { cellAt, cellOrigin, defaultColumns, defaultLayout, dropCell, gridOf, ICON_CELL, layoutFor, readingOrder, stepCell } from "./icon-grid";
 
 const IDS = ["hd", "projects", "readme", "terminal", "lab", "contact", "trash"];
+// The desktop's eight, as Sectors makes them; BEFORE is what a visitor who moved their icons before it shipped has saved.
+const EIGHT = ["hd", "projects", "readme", "terminal", "lab", "contact", "sectors", "trash"];
+const BEFORE = IDS;
 
 describe("the icon grid", () => {
   it("holds 128x112 cells from the desktop's top-right corner: six rows at 1280x720, seven at 1440x900, four at 768x520", () => {
@@ -42,26 +45,60 @@ describe("the default layout", () => {
   });
 });
 
-it("counts the columns the default layout takes: one where the rows hold all seven, two where they don't", () => {
-  expect(defaultColumns(7, { cols: 6, rows: 8 })).toBe(1);
-  expect(defaultColumns(7, { cols: 6, rows: 7 })).toBe(1);
-  expect(defaultColumns(7, { cols: 10, rows: 6 })).toBe(2);
-  expect(defaultColumns(7, { cols: 6, rows: 4 })).toBe(2);
+it("counts the columns the default layout takes: one where the rows hold all eight, two where they don't", () => {
+  expect(defaultColumns(8, { cols: 6, rows: 9 })).toBe(1);
+  expect(defaultColumns(8, { cols: 6, rows: 8 })).toBe(1);
+  expect(defaultColumns(8, { cols: 6, rows: 7 })).toBe(2);
+  expect(defaultColumns(8, { cols: 10, rows: 6 })).toBe(2);
+  expect(defaultColumns(8, { cols: 6, rows: 4 })).toBe(2);
 });
 
 describe("a saved layout", () => {
   const grid = { cols: 10, rows: 6 };
-  const saved = { ...defaultLayout(IDS, grid), lab: { col: 5, row: 2 } };
+  const saved: Record<string, { col: number; row: number }> = { ...defaultLayout(EIGHT, grid), lab: { col: 5, row: 2 } };
 
   it("is drawn where every icon's cell is on this desktop", () => {
-    expect(layoutFor(saved, IDS, grid)).toEqual(saved);
+    expect(layoutFor(saved, EIGHT, grid)).toEqual(saved);
   });
 
-  it("gives way to the default layout on a desktop too small for one of its cells, or when it misses an icon", () => {
-    expect(layoutFor(saved, IDS, { cols: 5, rows: 6 })).toEqual(defaultLayout(IDS, { cols: 5, rows: 6 }));
-    const missing = Object.fromEntries(Object.entries(saved).filter(([id]) => id !== "lab"));
-    expect(layoutFor(missing, IDS, grid)).toEqual(defaultLayout(IDS, grid));
-    expect(layoutFor(null, IDS, grid)).toEqual(defaultLayout(IDS, grid));
+  it("gives way to the default layout on a desktop too small for one of its cells", () => {
+    expect(layoutFor(saved, EIGHT, { cols: 5, rows: 6 })).toEqual(defaultLayout(EIGHT, { cols: 5, rows: 6 }));
+    expect(layoutFor(null, EIGHT, grid)).toEqual(defaultLayout(EIGHT, grid));
+  });
+
+  describe("from before the eighth icon", () => {
+    const before = (layout: Record<string, { col: number; row: number }>) => Object.fromEntries(BEFORE.map((id) => [id, layout[id]]));
+
+    it("keeps every saved cell and puts the new icon on its default cell when that one is free", () => {
+      // The seven as the desktop drew them with seven: Trash at the foot of the right column, the rest from the top, in two columns.
+      const seven = defaultLayout(BEFORE, grid);
+      const layout = layoutFor(seven, EIGHT, grid);
+      for (const id of BEFORE) expect(layout[id]).toEqual(seven[id]);
+      expect(new Set(EIGHT.map((id) => `${layout[id].col},${layout[id].row}`)).size).toBe(EIGHT.length);
+      expect(layout.sectors).toEqual(defaultLayout(EIGHT, grid).sectors);
+    });
+
+    it("puts it on the free cell nearest its default one when a visitor has an icon there", () => {
+      const fallback = defaultLayout(EIGHT, grid).sectors;
+      const moved: Record<string, { col: number; row: number }> = { ...before(saved), lab: fallback };
+      const layout = layoutFor(moved, EIGHT, grid);
+      expect(layout.lab).toEqual(fallback);
+      expect(layout.sectors).toEqual(dropCell("sectors", fallback, layout, grid));
+      expect(layout.sectors).not.toEqual(fallback);
+      for (const id of BEFORE) expect(layout[id]).toEqual(moved[id]);
+    });
+
+    it("keeps nothing a desktop too small for a saved cell can't show, and leaves the save as it is", () => {
+      const copy = JSON.stringify(before(saved));
+      expect(layoutFor(before(saved), EIGHT, { cols: 5, rows: 6 })).toEqual(defaultLayout(EIGHT, { cols: 5, rows: 6 }));
+      expect(JSON.stringify(before(saved))).toBe(copy);
+    });
+
+    it("takes the one free cell left on a grid of exactly eight", () => {
+      const tiny = { cols: 2, rows: 4 };
+      const full = defaultLayout(EIGHT, tiny);
+      expect(layoutFor(before(full), EIGHT, tiny)).toEqual(full);
+    });
   });
 });
 

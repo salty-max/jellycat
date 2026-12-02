@@ -1,18 +1,21 @@
 import { projectBySlug } from "../../../core/projects";
+import { BODY } from "../../bitmap/layout";
 import { useLabRequests } from "../../lab/request";
 import { desktopIcons } from "../surface/desktop-icons";
 import { defaultColumns, gridOf } from "../surface/icon-grid";
-import { framed, opening } from "../windows/geometry";
+import { framed, opening, zoomRect } from "../windows/geometry";
 import { useWindows } from "../windows/store";
 import type { FolderId, Target } from "./folder-model";
 
 /** The window ids, one per thing: a second open of the same thing brings its window forward. */
 export const ids = {
+  bitmap: "bitmap",
   contact: "contact",
   folder: (id: FolderId) => `folder:${id}`,
   info: (slug: string) => `info:${slug}`,
   legal: "legal",
   readme: (slug: string) => `readme:${slug}`,
+  sectors: "sectors",
   viewer: (slug: string) => `viewer:${slug}`,
 };
 
@@ -60,6 +63,19 @@ export function openLab(request?: { program: string; run: boolean }) {
   return open({ app: "lab", size: framed(780, 600) });
 }
 
+/** The Sectors window: the game. One window, opened again it comes to the front. */
+export const openSectors = () => open({ id: ids.sectors, app: "sectors", size: framed(504, 588) });
+
+/**
+ * Bitmap, the paint app: one window, opened again it comes to the front. Its body holds the drawing at 4x where the room zoom fills has
+ * it, and at 3x where it doesn't (the smallest desktop, 768x520); the window picks its scale again when it is resized (layout.ts).
+ */
+export function openBitmap() {
+  const room = zoomRect(useWindows.getState().desk);
+  const large = framed(BODY.large.w, BODY.large.h);
+  return open({ id: ids.bitmap, app: "bitmap", size: large.w <= room.w && large.h <= room.h ? large : framed(BODY.small.w, BODY.small.h) });
+}
+
 /** The Contact window: the form. `/contact` opens it too (page-windows.ts). */
 export const openContact = () => open({ id: ids.contact, app: "contact", size: framed(540, 440) });
 
@@ -77,6 +93,8 @@ export function openTarget(target: Target, openProject: (slug: string) => void) 
   else if (target.app === "terminal") openTerminal();
   else if (target.app === "lab") openLab();
   else if (target.app === "contact") openContact();
+  else if (target.app === "sectors") openSectors();
+  else if (target.app === "bitmap") openBitmap();
   else if (target.app === "legal") openLegal();
   else openControlPanel();
 }
@@ -89,5 +107,6 @@ export const ICON_TARGETS: Record<string, Target> = {
   terminal: { type: "app", app: "terminal" },
   lab: { type: "app", app: "lab" },
   contact: { type: "app", app: "contact" },
+  sectors: { type: "app", app: "sectors" },
   trash: { type: "folder", id: "trash" },
 };

@@ -12,7 +12,7 @@ import { cancelDialog, stubDialog } from "./test-dialog";
 
 // The sheet is a chunk of its own, loaded on first use: loaded here once, so a test doesn't wait on a busy machine's import.
 beforeAll(async () => {
-  await import("./control-panel-sheet");
+  await import("./sheets");
 });
 
 beforeEach(() => {

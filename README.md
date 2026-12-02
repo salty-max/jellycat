@@ -9,7 +9,9 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   page under 768x520, the desktop from there, held while a text field has the focus), `routes.ts` the routes, `routes/` one
   module per route, `os/` the OS's parts (`os/phone/` the phone's page and its two dialogs, the viewer and the Control Panel's
   sheet; `os/boot/` the boot animation; `os/desktop/` the desktop, whose Terminal is the shell, `os/shell/`; `os/contact/` the contact form, one component in
-  the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page), `app.css` Tailwind and the phosphor tokens.
+  the Contact window and on the `/contact` page; `os/legal/` the legal notice, its window and the `/legal-notice` page; `os/game/` Sectors' window; `os/bitmap/` Bitmap, the paint app: its 128 by 96 1-bit model and tools, its
+  window with the surface drawn as an SVG path a row, and its PNG encoder, a chunk of the desktop's loaded when it opens), `app.css`
+  Tailwind and the phosphor tokens.
 - `app/i18n/`: the two languages ([docs/i18n-plan.md](docs/i18n-plan.md)). `locale.ts` is how a page gets one (the root loader's,
   from the build's request; the switch's, `setLocale`, which writes the `jc-lang` cookie), `text.ts` the typed pairs of words a surface
   keeps beside its code (`texts(en, fr)`, `useText`), `common.ts` the words several surfaces say, `format.ts` dates and numbers,
@@ -36,6 +38,11 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   SHA-256s), `module.ts` the typed binding over `gero.wasm` (ported from gero-lab, its MIT notice kept), `run.ts` the run (built,
   loaded into a VM, stepped in slices on the main thread, with a cap of steps and of output), `samples.ts` the twelve programs'
   manifest and its one fetch, `use-gero.ts` the hook the window uses.
+- `app/game/`: Sectors (its window is `app/os/game/`, a chunk of the desktop's loaded when it opens), a Gero program on the Lab's `gero.wasm` and a text device of our own. `sectors.gr` is the program and its
+  twelve disks, `device.ts` the device (a 40 by 14 screen at `$8000`, an attribute a character at `$8230`, the keys, the pointer,
+  the step counter, "screen ready", the cue and the load command at `$FE00` to `$FE07`, the state the window words from `$FE10`),
+  `run.ts` the game (built when it opens, a turn for each input, stepped until the screen is ready, with a cap), `solutions.ts` a
+  stroke for each disk and `player.ts` the headless player the tests drive.
 - `public/`: files served as they are: the favicon, and `screenshots/<slug>/`, each project's pictures as AVIF and WebP, which
   `projects.ts` lists with their alt text and size. `public/gero/` is not in git: the build puts gero's module and programs there
   ([Build](#build)).
@@ -53,7 +60,8 @@ phosphor on phones, one page per project. [docs/plan.md](docs/plan.md) has the d
   `gero-assets.mjs` (fetches gero's module and programs from the pinned release) and `screenshots.mjs` (the projects' pictures:
   the web apps' live sites opened logged out in the system Chrome at a desktop and a phone size, or a picture taken by hand with
   `--from`, written to `public/screenshots/`; run by hand, never by the build).
-- `mockups/`: the HTML mockups that settled the look. Not part of the build.
+- `mockups/`: the HTML mockups that settled the look, and beside Phase 3's the script that draws it (`phase-3-src/`) and the bench
+  that chose Bitmap's surface (`phase-3-bench/`). Not part of the build, nor linted or typechecked.
 - `docs/`: the plan and the design rules.
 - `harness/`, `harness.toml`, `.claude/`: the git hooks, the task board and the review helpers sessions work under
   ([CLAUDE.md](CLAUDE.md)).
@@ -165,6 +173,16 @@ The version in the file names makes each one immutable (so a pin that changes a 
 `/assets/*`. pnpm runs no `pre` scripts, so `dev`, `build` and `check` call `pnpm gero` first, Vitest's `globalSetup` is the script
 (the Lab's tests run the real module), and `ci.yml` runs it before the check job's steps and caches `.cache/gero/` on the pin. Stories
 don't need it. So CI and Vercel need GitHub reachable at build.
+
+**The build's facts.** `uname -v` and both Abouts say what the site was built from, and `scripts/build-facts.ts` works it out when
+Vite loads its config, into one `define` (`__JELLY_BUILD__`, read by `app/core/build.ts`): the commit's short sha, from Vercel's
+`VERCEL_GIT_COMMIT_SHA`, else GitHub Actions' `GITHUB_SHA`, else `git rev-parse HEAD`, else `-` (Vercel's checkout has no `.git`); the
+time of the build, kept in the process's environment (`JELLY_BUILD_TIME`) so the client and the server bundles of one build agree; and
+the credits, what the visitor's browser runs, each version read from its package in `node_modules`: React (`react` and `react-dom`,
+which must be one version, or the build stops), React Router, Base UI and zustand with their licences, VT323 with
+`@fontsource/vt323`'s (OFL-1.1, named `SIL Open Font License 1.1`), and gero at the Lab's pin with its licence (MIT, gero's
+`LICENSE`). Not `isbot` nor `@react-router/node`, which run only at build. `vitest.config.ts` passes the same `define`, so the tests
+and the stories see the real facts. Only the desktop's chunk and the phone's sheets' read them, so no page carries them.
 
 To move to a new gero release: edit the pin (`GERO_TAG`, `GERO_VERSION`, and in `GERO_ASSETS` the two `sha256`s, which `shasum -a 256`
 gives for the release's `gero.wasm` and `samples.json`; the file names follow the version), update `app/lab/expected.json` if gero's

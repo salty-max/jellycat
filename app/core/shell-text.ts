@@ -51,6 +51,9 @@ export const shellText = texts(
     themeUse: "theme: use green, amber or white",
     langUse: "lang: use en or fr",
     crtUse: "crt: use on or off",
+    /** `uptime` (unlisted), as procps writes it less the load average: `19:41:07 up 4 min, 1 user`; `since` is `4 min`, `1:05`, `2 days, 1:05`. */
+    uptime: (time: string, since: string) => `${time} up ${since}, 1 user`,
+    upDays: (count: number) => (count === 1 ? `${count} day` : `${count} days`),
   },
   {
     argDir: "dossier",
@@ -89,6 +92,10 @@ export const shellText = texts(
     themeUse: "theme: utilisez green, amber ou white",
     langUse: "lang: utilisez en ou fr",
     crtUse: "crt: utilisez on ou off",
+    // procps prints uptime's line in English whatever the language (its words aren't marked for translation): this is ours.
+    uptime: (time, since) => `${time} en marche depuis ${since}, 1 utilisateur`,
+    // French counts 0 and 1 as singular.
+    upDays: (count) => (count > 1 ? `${count} jours` : `${count} jour`),
   },
 );
 

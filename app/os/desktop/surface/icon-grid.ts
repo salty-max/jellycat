@@ -68,13 +68,22 @@ export function defaultColumns(count: number, grid: Grid): number {
 }
 
 /**
- * The layout to draw: the saved one when it places every icon on a cell this desktop has, the default otherwise (a screen too small
- * for a saved cell, an icon the save doesn't know). The saved one is kept as it is, so a larger window shows it again.
+ * The layout to draw: the saved one when it places every icon it knows on a cell this desktop has, the default otherwise (a screen
+ * too small for a saved cell). An icon the save doesn't know (one added since it was saved, as Sectors was) takes its place in the
+ * default layout when that cell is free, else the free cell nearest it (as `dropCell` chooses), and every saved cell stays where it
+ * was. The saved one is kept as it is, so a larger window shows it again, and the next move saves the whole layout.
  */
 export function layoutFor(saved: IconCells | null, ids: readonly string[], grid: Grid): Record<string, IconCell> {
-  if (saved && ids.every((id) => saved[id] && inside(saved[id], grid))) {
-    const cells = ids.map((id) => key(saved[id]));
-    if (new Set(cells).size === cells.length) return Object.fromEntries(ids.map((id) => [id, saved[id]]));
+  const known = saved ? ids.filter((id) => saved[id]) : [];
+  if (saved && known.length > 0 && known.every((id) => inside(saved[id], grid))) {
+    const cells = known.map((id) => key(saved[id]));
+    if (new Set(cells).size === cells.length) {
+      const layout: Record<string, IconCell> = Object.fromEntries(known.map((id) => [id, saved[id]]));
+      const fallback = defaultLayout(ids, grid);
+      for (const id of ids.filter((each) => !layout[each])) layout[id] = dropCell(id, fallback[id], layout, grid);
+      // A grid with no free cell left for the new icon (none is that small) falls back to the default.
+      if (new Set(ids.map((id) => key(layout[id]))).size === ids.length) return layout;
+    }
   }
   return defaultLayout(ids, grid);
 }

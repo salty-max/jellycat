@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { BUILD, creditName } from "../../../core/build";
 import { useSettings } from "../../../core/settings";
+import { commonText } from "../../../i18n/common";
 import { Crt } from "../../crt";
 import { storyLocale } from "../../story-locale";
 import { Desktop } from "../desktop";
@@ -135,6 +137,27 @@ export const About: Story = {
     await openMenu(canvasElement, "Jelly-OS");
     await userEvent.click(within(canvasElement).getByRole("menuitem", { name: words(globals).about("Jelly-OS") }));
     await expect(await within(canvasElement).findByRole("alertdialog", { name: "Jelly-OS 1.0" })).toBeVisible();
+  },
+};
+
+/** About's cat is a button, `Credits`: pressed, the credits show under the OS and the studio; OK stays the default, the focus stays on the cat. */
+export const AboutCredits: Story = {
+  play: async ({ canvasElement, globals }) => {
+    const t = words(globals);
+    await openMenu(canvasElement, "Jelly-OS");
+    await userEvent.click(within(canvasElement).getByRole("menuitem", { name: t.about("Jelly-OS") }));
+    const about = await within(canvasElement).findByRole("alertdialog", { name: "Jelly-OS 1.0" });
+    const cat = within(about).getByRole("button", { name: t.credits });
+    await expect(cat).toHaveAttribute("aria-expanded", "false");
+    await expect(within(about).getByText(commonText[storyLocale(globals)].builtWith)).not.toBeVisible();
+    await userEvent.click(cat);
+    await expect(cat).toHaveAttribute("aria-expanded", "true");
+    await expect(cat).toHaveFocus();
+    await expect(within(about).getByText(commonText[storyLocale(globals)].builtWith)).toBeVisible();
+    // The build's facts reach the stories (vitest.config.ts's define): the credits are there to show.
+    await expect(BUILD.credits.length).toBeGreaterThan(0);
+    for (const credit of BUILD.credits) await expect(within(about).getByText(creditName(credit))).toBeVisible();
+    await expect(within(about).getByRole("button", { name: t.ok })).toHaveAttribute("data-default");
   },
 };
 

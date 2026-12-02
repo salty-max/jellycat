@@ -16,6 +16,7 @@ export function desktopIcons(locale: Locale): readonly DesktopIcon[] {
     { id: "terminal", label: t.terminal, icon: "term" },
     { id: "lab", label: common.lab, icon: "lab" },
     { id: "contact", label: common.contact, icon: "mail" },
+    { id: "sectors", label: common.sectors, icon: "sectors" },
     { id: "trash", label: t.trash, icon: "trash" },
   ];
 }

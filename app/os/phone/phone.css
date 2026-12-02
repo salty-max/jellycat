@@ -351,3 +351,14 @@
   justify-content: space-between;
   gap: 16px;
 }
+/* The OS's name, a button that opens the About sheet: drawn as the text it was, dim; pressed, and while the sheet is open, inverse
+   video. */
+.ph .ph-about {
+  color: var(--phosphor-dim);
+}
+.ph .ph-about:active,
+.ph .ph-about[aria-expanded="true"] {
+  background: var(--phosphor-fg);
+  color: var(--phosphor-bg);
+  text-shadow: none;
+}
